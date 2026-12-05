@@ -12,6 +12,7 @@ import { StorageError } from '../ports/storage.js';
 import { DEFAULT_CATEGORIES } from '../domain/defaults.js';
 import { normalize as normalizeCategories, categoryNames } from '../domain/categories.js';
 import { normalizeLibrary } from '../domain/moves.js';
+import { linkPlacementsToMoves } from '../domain/placements.js';
 import { normalizeLinks, serializeLinks } from '../domain/links.js';
 import { DOC_FIELDS } from '../domain/project/schema.js';
 import { docView, writeDoc, docDirty } from './docFields.js';
@@ -549,6 +550,10 @@ function applyMoveListData(deps, data, rawMoves) {
   }
   const categories = store.get().categories;
   store.update({ library: normalizeLibrary(rawMoves, categories, env) }); // 4435·4299
+  // 목록을 통째로 바꿨으니 배치의 moveId 를 새 목록에 다시 잇는다(RM-76) — 새 목록에 없는 id 는 이름으로 이어진다.
+  const main = boardOf(store.get(), BOARD_MAIN);
+  const linked = linkPlacementsToMoves(main.placements, store.get().library);
+  if (linked !== main.placements) store.setBoard(BOARD_MAIN, { placements: linked });
 
   const dirty = {
     categorySelect: true,                                            // 4434·4298

@@ -286,7 +286,7 @@ export function setGroupMove(store, args) {
   const board = boardOf(state, boardId);
   const rows = affectedRowsByGroup(board.placements, groupId);
   if (!rows.length) return NONE;
-  const placements = nameGroup(board.placements, groupId, move.name, move.category);
+  const placements = nameGroup(board.placements, groupId, move.name, move.category, move.id);
   if (placements === board.placements) return NONE;
   store.setBoard(boardId, { placements });
   return { boards: { [boardId]: { rows: [...new Set(rows)] } } };

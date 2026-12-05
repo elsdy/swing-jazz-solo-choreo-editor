@@ -10,7 +10,7 @@
 //     그중 루틴 규칙의 본체만 domain/routines.js 소유이고 여기서는 위임 호출한다.
 
 import { findFreeLane } from '../lanes.js';
-import { groupsOf } from '../placements.js';
+import { groupsOf, linkPlacementsToMoves } from '../placements.js';
 import { normalize as normalizeCategories } from '../categories.js';
 import { normalizeLibrary } from '../moves.js';
 import { mergeRoutines as mergeRoutinesDomain } from '../routines.js';
@@ -197,5 +197,7 @@ export function mergeProject(current, data, deps) {
     current.placements, data.placements, { rows: current.rows, cols: current.cols }, categories, ids
   );
 
-  return { ok: true, categories, moveLibrary, routines, placements, added, stacked };
+  // 들어온 배치는 moveId 를 가져오지 않는다 — 들어온 동작은 이름이 겹치면 버려져(mergeMoveLibrary) 그 id 가
+  // 여기 목록에 없을 수 있다. 그래서 병합이 끝난 목록에 **이름으로** 다시 잇는다(RM-76).
+  return { ok: true, categories, moveLibrary, routines, placements: linkPlacementsToMoves(placements, moveLibrary), added, stacked };
 }

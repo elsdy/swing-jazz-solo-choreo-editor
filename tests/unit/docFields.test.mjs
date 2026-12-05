@@ -41,7 +41,8 @@ const SAMPLES = {
   cols: 6,
   categories: { ...DEFAULT_CATEGORIES, lindy: { label: '린디', color: '#e3b341' } },
   moveLibrary: [{ id: 'm1', name: 'Swing Out', category: 'lindy' }],
-  placements: [{ id: 'p1', groupId: 'g1', name: 'Swing Out', category: 'lindy', row: 2, startIndex: 0, length: 2, subRow: 0 }],
+  // moveId(RM-76) — 배치가 가리키는 동작의 id 도 저장 · 불러오기 · 되돌리기를 그대로 건너야 한다
+  placements: [{ id: 'p1', groupId: 'g1', name: 'Swing Out', category: 'lindy', row: 2, startIndex: 0, length: 2, subRow: 0, moveId: 'm1' }],
   routines: [{ id: 'r1', name: '첫 루틴', rows: 1, cols: 8, placements: [], color: '#52d9c8', isFavorite: false }],
   links: { youtubeUrl: 'https://youtu.be/abc', youtubeTitle: '곡', clickupUrl: 'https://app.clickup.com/t/1',
     customLinks: [{ id: 'l1', label: '악보', url: 'https://example.com/s' }] },

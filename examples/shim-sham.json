@@ -106,7 +106,8 @@
       "row": 1,
       "startIndex": 0,
       "length": 8,
-      "subRow": 0
+      "subRow": 0,
+      "moveId": "ex-m11"
     },
     {
       "id": "ex-p2",
@@ -116,7 +117,8 @@
       "row": 2,
       "startIndex": 0,
       "length": 8,
-      "subRow": 0
+      "subRow": 0,
+      "moveId": "ex-m11"
     },
     {
       "id": "ex-p3",
@@ -126,7 +128,8 @@
       "row": 3,
       "startIndex": 0,
       "length": 8,
-      "subRow": 0
+      "subRow": 0,
+      "moveId": "ex-m11"
     },
     {
       "id": "ex-p4",
@@ -136,7 +139,8 @@
       "row": 4,
       "startIndex": 0,
       "length": 8,
-      "subRow": 0
+      "subRow": 0,
+      "moveId": "ex-m12"
     },
     {
       "id": "ex-p5",
@@ -146,7 +150,8 @@
       "row": 5,
       "startIndex": 0,
       "length": 8,
-      "subRow": 0
+      "subRow": 0,
+      "moveId": "ex-m13"
     },
     {
       "id": "ex-p6",
@@ -156,7 +161,8 @@
       "row": 6,
       "startIndex": 0,
       "length": 8,
-      "subRow": 0
+      "subRow": 0,
+      "moveId": "ex-m13"
     },
     {
       "id": "ex-p7",
@@ -166,7 +172,8 @@
       "row": 7,
       "startIndex": 0,
       "length": 8,
-      "subRow": 0
+      "subRow": 0,
+      "moveId": "ex-m13"
     },
     {
       "id": "ex-p8",
@@ -176,7 +183,8 @@
       "row": 8,
       "startIndex": 0,
       "length": 8,
-      "subRow": 0
+      "subRow": 0,
+      "moveId": "ex-m12"
     }
   ],
   "routines": [],

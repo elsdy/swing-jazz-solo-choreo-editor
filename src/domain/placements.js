@@ -20,6 +20,7 @@ import { buildSegments, cellOf, linearOf } from './grid.js';
  * @property {number} startIndex
  * @property {number} length
  * @property {number} [subRow]
+ * @property {string} [moveId]  그 배치가 가리키는 동작 목록의 id(RM-76). 동작에서 나온 배치에만 있고 **언제나 맨 뒤 키**다
  */
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -156,11 +157,15 @@ export function placementRangeLabel(placements, groupId, cols) {
  * @see index.html:3717
  * @see index.html:4668
  * @param {{row:number,startIndex:number,length:number}[]} segments
- * @param {{ groupId: string, name: string, category: string, pending?: boolean, type?: string, routineId?: string }} meta
+ * ⚠ moveId 는 **있을 때만, 맨 뒤에** 붙는다(2026-12-05, RM-76). 동작 목록에서 나온 배치가 그 동작의 id 를 들고 다녀
+ *   이름이 같은 다른 동작과 섞이지 않게 한다. 맨 뒤라 moveId 가 없는 배치(루틴 · 이름 없는 블록)의 바이트는 그대로다.
+ *
+ * @param {{ groupId: string, name: string, category: string, pending?: boolean, type?: string, routineId?: string, moveId?: string }} meta
  * @param {(() => string) | { uid: () => string }} ids  uid 생성기. 도메인은 uid()를 직접 만들지 않는다
  * @param {{ subRow?: number, withSubRow?: boolean }} [options]
  * @returns {Placement[]}
  */
+// @complexity time=O(n) space=O(n) cc=5
 export function makeSegmentPlacements(segments, meta, ids, options = {}) {
   const { subRow = 0, withSubRow = true } = options;
   const nextId = typeof ids === 'function' ? ids : ids.uid;
@@ -174,8 +179,60 @@ export function makeSegmentPlacements(segments, meta, ids, options = {}) {
     row: seg.row,
     startIndex: seg.startIndex,
     length: seg.length,
-    ...(withSubRow ? { subRow } : {})
+    ...(withSubRow ? { subRow } : {}),
+    ...(meta.moveId ? { moveId: meta.moveId } : {})
   }));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 배치 → 동작 잇기 (2026-12-05, RM-76)
+//
+// 배치는 동작의 id(moveId)를 들고 다닌다. 그런데 옛 파일 · 브라우저에 담긴 옛 상태 · 손으로 적어 놓은 블록에는
+// moveId 가 없다. 그런 배치는 **이름이 같은 첫 동작**의 것으로 본다 — 이름 하나에 동작 하나였던 지금까지의
+// 뜻과 같다. moveId 가 있어도 목록에 그 동작이 없으면(다른 프로젝트에서 붙여 넣은 조각 · 동작 목록 파일을
+// 통째로 바꾼 뒤) 역시 이름으로 잇는다. 루틴 블록과 이름 없는 블록은 어느 동작의 것도 아니다.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * 배치가 어느 동작의 것인지 알려 주는 함수를 만든다. 목록을 한 번 훑어 두고 배치마다 O(1) 로 답한다.
+ * @param {{id:string,name:string}[]} library
+ * @returns {(p: Placement) => string|null} 그 배치의 동작 id. 어느 동작의 것도 아니면 null
+ */
+// @complexity time=O(m) space=O(m) cc=8
+export function moveOwnerOf(library) {
+  const ids = new Set();
+  const firstByName = new Map();
+  for (const m of library || []) {
+    ids.add(m.id);
+    if (!firstByName.has(m.name)) firstByName.set(m.name, m.id);
+  }
+  return (p) => {
+    if (!p || p.type === 'routine' || p.pending) return null;
+    if (p.moveId && ids.has(p.moveId)) return p.moveId;
+    return firstByName.has(p.name) ? firstByName.get(p.name) : null;
+  };
+}
+
+/**
+ * 배치마다 moveId 를 목록에 맞춰 적는다 — 옛 파일을 열 때의 이음(마이그레이션)이다.
+ * 이름으로 이어지는 배치에는 그 동작의 id 를 맨 뒤 키로 붙이고, 어느 동작에도 닿지 않는 배치의 낡은 moveId 는 걷는다.
+ * 이미 맞는 배치는 그 객체 그대로 둔다.
+ * @param {Placement[]} placements
+ * @param {{id:string,name:string}[]} library
+ * @returns {Placement[]} 바뀐 것이 없으면 입력 배열을 그대로 돌려준다
+ */
+// @complexity time=O(n+m) space=O(n+m) cc=5
+export function linkPlacementsToMoves(placements, library) {
+  const ownerOf = moveOwnerOf(library);
+  let changed = false;
+  const next = (placements || []).map(p => {
+    const owner = ownerOf(p);
+    if ((p.moveId || null) === owner) return p;
+    changed = true;
+    const { moveId: _old, ...rest } = p;
+    return owner ? { ...rest, moveId: owner } : rest;
+  });
+  return changed ? next : placements;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -282,21 +339,26 @@ export function adjacentPendingGroupId(placements, groupId, dir = 'next') {
 /**
  * 그 그룹에 이름을 붙인다(pending 키는 사라진다). 이름이 비면 아무것도 하지 않는다 —
  * 지우는 것은 삭제이지 이름 붙이기가 아니다.
+ * ⚠ moveId(RM-76): 동작 목록의 동작으로 이름을 붙이면 그 id 를 주고, 손으로 적은 글자면 주지 않는다 —
+ *   주지 않으면 원래 있던 moveId 도 **걷는다**(이름이 바뀌었으니 옛 동작을 가리키면 안 된다).
+ *   걷힌 배치는 moveOwnerOf 가 이름으로 이어 준다.
  * @param {Placement[]} placements
  * @param {string} groupId
  * @param {string} name
  * @param {string} [category]  주지 않으면 원래 카테고리를 그대로 둔다
+ * @param {string} [moveId]    동작 목록의 동작으로 붙일 때 그 id
  * @returns {Placement[]} 바뀐 것이 없으면 입력 배열을 그대로 돌려준다
  */
-export function nameGroup(placements, groupId, name, category) {
+// @complexity time=O(n) space=O(n) cc=6
+export function nameGroup(placements, groupId, name, category, moveId) {
   const label = String(name == null ? '' : name).trim();
   if (!label) return placements;
   let touched = false;
   const next = (placements || []).map(p => {
     if (p.groupId !== groupId) return p;
     touched = true;
-    const { pending, ...rest } = p;
-    return { ...rest, name: label, ...(category ? { category } : {}) };
+    const { pending, moveId: _old, ...rest } = p;
+    return { ...rest, name: label, ...(category ? { category } : {}), ...(moveId ? { moveId } : {}) };
   });
   return touched ? next : placements;
 }
@@ -361,7 +423,8 @@ export function shiftAllPlacements(placements, board, delta, ids) {
         name: head.name,
         category: head.category,
         ...(isPending(head) ? { pending: true } : {}),
-        ...(head.type === 'routine' ? { type: 'routine', routineId: head.routineId } : {})
+        ...(head.type === 'routine' ? { type: 'routine', routineId: head.routineId } : {}),
+        ...(head.moveId ? { moveId: head.moveId } : {})
       },
       ids,
       { subRow: head.subRow || 0 }

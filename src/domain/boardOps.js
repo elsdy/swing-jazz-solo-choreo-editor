@@ -202,7 +202,7 @@ export function place(board, args, ids, opt) {
   const groupId = uidOf(ids)();                                                   // 3597: groupId 가 세그먼트 id 보다 먼저다
   const added = makeSegmentPlacements(
     segments,
-    { groupId, name: move.name, category: move.category, pending: move.pending },
+    { groupId, name: move.name, category: move.category, pending: move.pending, moveId: move.pending ? undefined : move.id },
     ids,
     { subRow }
   );                                                                              // 3598-3603
@@ -272,7 +272,7 @@ export function moveGroup(board, args, ids, opt) {
     ? Math.min(rawCount, totalCellsFrom(targetRow, targetStartIndex, board))      // 3640
     : rawCount;
   const segments = buildSegments(targetRow, targetStartIndex, count, board);      // 3641
-  const meta = { name: group[0].name, category: group[0].category, pending: group[0].pending, type: group[0].type, routineId: group[0].routineId }; // 3642
+  const meta = { name: group[0].name, category: group[0].category, pending: group[0].pending, type: group[0].type, routineId: group[0].routineId, moveId: group[0].moveId }; // 3642
   const kept = board.placements.filter(p => p.groupId !== groupId);               // 3643
   const subRow = findFreeLane(kept, segments);                                    // 3644-3653
   const added = makeSegmentPlacements(segments, { groupId, ...meta }, ids, { subRow }); // 3654-3660
@@ -305,7 +305,7 @@ export function copyGroup(board, args, ids, opt) {
     ? Math.min(rawCount, totalCellsFrom(targetRow, targetStartIndex, board))      // 3676
     : rawCount;
   const segments = buildSegments(targetRow, targetStartIndex, count, board);      // 3677
-  const meta = { name: group[0].name, category: group[0].category, pending: group[0].pending, type: group[0].type, routineId: group[0].routineId }; // 3678
+  const meta = { name: group[0].name, category: group[0].category, pending: group[0].pending, type: group[0].type, routineId: group[0].routineId, moveId: group[0].moveId }; // 3678
   const subRow = findFreeLane(board.placements, segments);                        // 3679-3690
   const newGroupId = uidOf(ids)();                                                // 3692
   const added = makeSegmentPlacements(segments, { groupId: newGroupId, ...meta }, ids, { subRow }); // 3693-3699
@@ -337,7 +337,7 @@ export function pasteBlock(board, args, ids, opt) {
     : block.count;
   if (count <= 0) return { ...noRender(board), groupId: null };
   const segments = buildSegments(targetRow, targetStartIndex, count, board);
-  const meta = { name: block.name, category: block.category, pending: block.pending, type: block.type, routineId: block.routineId };
+  const meta = { name: block.name, category: block.category, pending: block.pending, type: block.type, routineId: block.routineId, moveId: block.moveId };
   const subRow = findFreeLane(board.placements, segments);
   const groupId = uidOf(ids)();
   const added = makeSegmentPlacements(segments, { groupId, ...meta }, ids, { subRow });
@@ -368,7 +368,7 @@ export function resizeGroup(board, args, ids, opt) {
   const previousRows = group.map(p => p.row);                                     // 3709
   const first = group[0];                                                         // 3710
   const originalSubRow = first.subRow || 0;                                       // 3711
-  const meta = { name: first.name, category: first.category, pending: first.pending, type: first.type, routineId: first.routineId }; // 3712
+  const meta = { name: first.name, category: first.category, pending: first.pending, type: first.type, routineId: first.routineId, moveId: first.moveId }; // 3712
   const kept = board.placements.filter(p => p.groupId !== groupId);               // 3713
   const count = policy.clamp
     ? Math.min(newCount, totalCellsFrom(first.row, first.startIndex, board))
@@ -462,7 +462,7 @@ export function removeGroup(board, args, ids, opt) {
 /** 그룹의 이름 · 분류 · 표지 — 이동 · 복사 · 늘이기가 쓰는 그 meta 와 같다. */
 // @complexity time=O(1) space=O(1) cc=1
 function metaOf(head) {
-  return { name: head.name, category: head.category, pending: head.pending, type: head.type, routineId: head.routineId };
+  return { name: head.name, category: head.category, pending: head.pending, type: head.type, routineId: head.routineId, moveId: head.moveId };
 }
 
 /**

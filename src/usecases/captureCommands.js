@@ -433,7 +433,7 @@ export function nameSelected(store, args = {}) {
   const rows = [];
   for (const gid of chosen) {
     rows.push(...affectedRowsByGroup(placements, gid));
-    placements = move ? nameGroup(placements, gid, move.name, move.category) : nameGroup(placements, gid, label);
+    placements = move ? nameGroup(placements, gid, move.name, move.category, move.id) : nameGroup(placements, gid, label);
   }
   store.setBoard(boardId, { placements });
   return { boards: { [boardId]: { rows: [...new Set(rows)] } }, named: chosen.length };
@@ -477,7 +477,7 @@ export function nameGroupTo(store, args = {}) {
   if (!head || head.type === 'routine') return NONE;
   const move = libraryMove(state, text);
   const placements = move
-    ? nameGroup(board.placements, groupId, move.name, move.category)
+    ? nameGroup(board.placements, groupId, move.name, move.category, move.id)
     : nameGroup(board.placements, groupId, text);
   if (placements === board.placements) return NONE;
   const rows = affectedRowsByGroup(board.placements, groupId);

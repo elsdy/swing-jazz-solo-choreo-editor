@@ -195,6 +195,8 @@ export const CLIP_FIELDS = Object.freeze(['id', 'name', 'takenAt', 'note', 'sour
  * @property {number} [subRow]   ⚠ syncCurrentRoutine(4665)이 만드는 배치에는 이 키가 아예 없다
  * @property {'routine'} [type]
  * @property {string} [routineId]
+ * @property {string} [moveId]   가리키는 동작의 id(RM-76, 2026-12-05). 동작에서 나온 배치에만 있고 언제나 맨 뒤 키다.
+ *                               없거나 목록에 없는 id 면 이름이 같은 첫 동작의 것으로 읽는다(placements.moveOwnerOf)
  */
 
 /**

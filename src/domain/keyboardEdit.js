@@ -117,6 +117,7 @@ export function cellAfter(board, groupIds) {
  * @property {boolean} [pending]
  * @property {string} [type]
  * @property {string} [routineId]
+ * @property {string} [moveId]  동작에서 나온 블록이면 그 동작의 id(RM-76). 다른 프로젝트에 붙이면 목록에 없어 이름으로 이어진다
  * @property {number} count   길이(카운트)
  * @property {number} offset  담은 묶음의 첫 블록 시작에서 몇 카운트 뒤인가 — 붙일 때 간격을 지킨다
  */
@@ -140,6 +141,7 @@ export function clipOf(board, groupIds) {
         category: first.category,
         ...(first.pending ? { pending: true } : {}),
         ...(first.type === 'routine' ? { type: 'routine', routineId: first.routineId } : {}),
+        ...(first.moveId ? { moveId: first.moveId } : {}),
         count: groupCount(board.placements, groupId),
       },
     });

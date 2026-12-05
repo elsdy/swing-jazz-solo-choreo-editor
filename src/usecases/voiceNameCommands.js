@@ -147,7 +147,7 @@ export function hearForTray(store, args = {}) {
   const rows = new Set();
   for (const gid of targets) {
     for (const p of placements) if (p.groupId === gid) rows.add(p.row);
-    placements = nameGroup(placements, gid, name, move ? move.category : undefined);
+    placements = nameGroup(placements, gid, name, move ? move.category : undefined, move ? move.id : undefined);
   }
   store.setBoard(BOARD_MAIN, { placements });
   return { boards: { [BOARD_MAIN]: { rows: [...rows] } }, named: targets.length, name, heard, needsLlm, groupId, groupIds: targets };

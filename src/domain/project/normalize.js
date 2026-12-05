@@ -13,6 +13,7 @@
 
 import { normalize as normalizeCategories } from '../categories.js';
 import { normalizeLibrary } from '../moves.js';
+import { linkPlacementsToMoves } from '../placements.js';
 import { normalizeRoutine } from '../routines.js';
 import { normalizeMedia } from './media.js';
 import { normalizePhrasing } from '../phrasing.js';
@@ -60,7 +61,9 @@ export function normalizePlacements(rawPlacements, board, categories, ids) {
     subRow: Number(p.subRow) || 0,
     // 루틴 배치 필드 보존
     ...(p.type ? { type: p.type } : {}),
-    ...(p.routineId ? { routineId: p.routineId } : {})
+    ...(p.routineId ? { routineId: p.routineId } : {}),
+    // 동작 id(RM-76) — 언제나 맨 뒤. 목록과 맞는지는 normalizeProject 가 linkPlacementsToMoves 로 다시 본다
+    ...(typeof p.moveId === 'string' && p.moveId ? { moveId: p.moveId } : {})
   })).filter(p => p.row >= 0 && p.row <= board.rows && p.startIndex < board.cols)
      .map(p => ({ ...p, length: Math.min(p.length, board.cols - p.startIndex) }));
 }
@@ -102,7 +105,9 @@ export function normalizeProject(data, deps) {
   const cols = Math.max(1, Number(data.cols) || 8);
   const categories = normalizeCategories(data.categories || defaultCategories);
   const moveLibrary = normalizeLibrary(data.moveLibrary, categories, ids);
-  const placements = normalizePlacements(data.placements, { rows, cols }, categories, ids);
+  // 배치를 동작 id 로 잇는다(RM-76). moveId 가 없는 옛 파일 · 옛 브라우저 상태는 여기서 이름이 같은 첫 동작에
+  // 이어진다 — 열기만 해도 손실 없이 지금과 같은 뜻으로 읽히고, 다음 저장부터 배치마다 moveId 가 실린다.
+  const placements = linkPlacementsToMoves(normalizePlacements(data.placements, { rows, cols }, categories, ids), moveLibrary);
 
   let routines;
   let favoriteRoutineIds;
