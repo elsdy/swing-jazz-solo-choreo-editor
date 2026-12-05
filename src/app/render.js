@@ -15,13 +15,16 @@
 //      (매 input 마다 다시 그리면 <input type="color"> 가 파괴돼 네이티브 피커가 첫 드래그에서 닫힌다).
 //   ③ selection 은 행을 다시 그리지 않는다. 클래스만 토글하고(boardView.setSelected),
 //      재렌더 시 복원은 placementView 가 store.selection 을 읽어 따로 한다 — 오늘의 두 경로다.
+//   ③' 루틴 편집 패널을 여는 렌더는 패널 단계에서 루틴 보드의 비고 폭을 **한 번 더** 잰다(RM-74).
+//      ②가 루틴 보드를 그릴 때 패널은 아직 display:none 이라 비고 칸 폭이 0 으로 재어진다.
+//      차례를 바꾸지 않고 routineEditor.sync 바로 뒤에서 다시 잰다 — 편집 중일 때만, 루틴 보드만.
 //   ④ notify(알림 — block·toast·status 세 급, RM-04)는 **맨 마지막**이다. 부분 불러오기의 '병합 완료…' 가
 //      렌더 뒤에 떠야 원본 mergeProjectData(4174-4179)와 같은 순서가 된다. 어디에 띄울지는 views.notify(조립부 —
 //      app/noticeRouter)가 정한다: block → 모달 · toast → 토스트 · status → 상태줄(RM-19).
 //
 // ⚠ 이 파일은 커맨드를 부르지 않는다. store 는 **읽기만** 한다.
 
-import { BOARD_IDS, BOARD_MAIN, expandRows, assertDirty } from '../usecases/store.js';
+import { BOARD_IDS, BOARD_MAIN, BOARD_ROUTINE, expandRows, assertDirty } from '../usecases/store.js';
 import * as Grid from '../domain/grid.js';
 import { phraseMark } from '../domain/phrasing.js';
 import { normalizeParts, boardMarkOf, hiddenRows, foldSummary, pruneFolds } from '../domain/parts.js';
@@ -103,6 +106,7 @@ export function createRenderer(store, views, options = {}) {
     });
   }
 
+  // @complexity time=O(r·n) space=O(r) cc=50
   return function apply(d, opts = {}) {
     if (!d) return;                       // 커맨드가 void 를 돌려줘도 안전하다
     if (dev) assertDirty(d, 'render');    // 오타 하나로 화면이 조용히 안 그려지는 것을 막는다
@@ -169,7 +173,13 @@ export function createRenderer(store, views, options = {}) {
       views.category?.renderManager();
     }
     if (d.routineList) views.routineList?.render();
-    if (d.routineEditor) views.routineEditor?.sync();
+    if (d.routineEditor) {
+      views.routineEditor?.sync();
+      // RM-74 — ②는 루틴 보드를 편집 패널이 아직 display:none 인 채로 그렸다. 숨은 칸은 폭이 0 이라
+      //   --noteW 가 하한 60px 에 머문다. 패널을 보인 **지금** 루틴 보드의 비고 폭만 다시 잰다.
+      // ⚠ 편집 중일 때만이다 — 닫는 렌더에서 재면 숨은 칸을 재어 60px 를 써 둔다. 메인 보드는 건드리지 않는다.
+      if (store.session?.editingRoutineId) views.board?.[BOARD_ROUTINE]?.adjustNoteColumnWidth?.();
+    }
     // ⚠ 영상 패널은 **루틴 편집기와 동시에 열리지 않는다**(CSS 가 `[data-routine="on"]` 으로 가린다).
     //   그래서 편집기 개폐도 이 패널을 다시 그려야 한다 — 안 그리면 숨겨진 채 소리만 계속 난다.
     // ⚠ 재생 헤드는 이 경로를 타지 **않는다**. 초당 60회 재렌더가 된다(ui/playhead.js 채널 B).

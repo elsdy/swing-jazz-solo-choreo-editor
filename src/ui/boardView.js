@@ -418,6 +418,8 @@ export function createBoardView(options) {
     /** presenter 가 쓰는 이름. renderRows 와 같은 함수다. */
     updateRows: renderRows,
     renderRow,
+    /** 비고 칸 폭만 다시 잰다(RM-74). presenter 가 숨어 있던 보드를 보인 뒤 부른다 — 폭이 같으면 쓰지 않는다. */
+    adjustNoteColumnWidth,
     setSelected,
     syncPhrasing,
     syncParts,

@@ -100,6 +100,7 @@ Dirty = {
 
 - **`layout` 이 가장 먼저다.** 원본 `applyBoardSizeFromInput` 은 CSS 변수를 쓰는 `updateMobileCellSize()` 를 부른 **다음에** `renderBoard(true)` 를 부른다. 순서를 뒤집으면 낡은 `--cellW` 로 보드 골격이 서고, `--noteW` 를 비고 감싸개(`.note-content`)의 `offsetWidth` 로 재는 계산(RM-42)이 한 프레임 어긋난다.
 - **`boards` 는 `BOARD_IDS` 고정 순서로 순회한다.** `skeleton` 이 있으면 골격을 다시 세운 뒤 행을 그린다.
+- **루틴 편집 패널을 여는 렌더는 패널 단계에서 루틴 보드의 비고 폭을 한 번 더 잰다**(RM-74). `boards` 가 루틴 보드를 그릴 때 편집 패널은 아직 `display:none` 이라 비고 칸 폭이 0 으로 재어지고 `--noteW` 가 하한 60px 에 머문다. 차례를 바꾸지 않고 `routineEditor.sync()` 바로 뒤에서, 편집 중(`session.editingRoutineId`)일 때만 루틴 보드의 `adjustNoteColumnWidth()` 를 부른다 — 닫는 렌더에서 재면 숨은 칸을 재어 60px 를 써 두고, 메인 보드는 건드리지 않는다.
 - **`notify` 는 언제나 마지막이다.** `부분 불러오기` 가 끝나고 뜨는 `병합 완료:` 로 시작하는 알림은 렌더가 끝난 뒤에 떠야 원본과 같은 순서가 된다. 2026-10-01(RM-04)부터는 **모든 알림이 `Dirty.notify` 로 온다** — 유스케이스는 급(`block` 막는 오류 · `toast` 알아야 할 실패 · `status` 참고)과 문구만 돌려주고, 어디에 띄울지는 `app/noticeRouter` 가 정한다 — 막음은 `ui/toastView` 의 앱 안 모달, 토스트는 토스트, 참고는 창 맨 아래 상태줄(`ui/statusBar`, RM-19). 상태줄은 받는 중 · 듣는 중 · 루틴 편집 중 · 담기 자리 · 되돌릴 수 있음을 **새로 판정하지 않고** 기존 판정에서 읽으며, `apply` 는 `video` · `history` · `routineEditor` 에서만 그것을 다시 그린다(보드 Dirty 와 묶지 않는다). 실패하면 다른 것을 그리지 않으므로 즉시 alert 하던 `잘못된 프로젝트 파일 형식입니다.` 도 같은 순서로 뜬다. `action` 은 지우기 뒤의 `되돌리기` 버튼 하나다 — 값만 싣고, 누를 때 그 보드의 히스토리 깊이가 띄울 때와 같을 때만 Undo 를 부른다. 이름 입력은 `Dialogs` 포트가 아니라 `ui/inlinePrompt` 가 그 칸 위에서 묻고, 유스케이스는 적은 값을 인자로 받는다.
 
 #### `selection` 이 왜 보드 rows 가 아닌가
