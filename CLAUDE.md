@@ -21,7 +21,7 @@ python3 server.py
 ## 고치기 전에 돌리는 것
 
 ```
-node --test 'tests/**/*.test.mjs' # 단위 테스트 773개 (도메인·어댑터·유스케이스·뷰 695 + 설치형 앱 안내 대조 5 + 원칙 검사기 자기 시험 23 + 문서 검사 자기 시험 21(라벨 대조 · 도움말 `?` 앵커 · 문서 갈래 · 시험 수 한 자리) + 계층 검사 자기 시험 3 + server.py 실물 26, ffmpeg 이 있으면 실제로 한 번 자른다)
+node --test 'tests/**/*.test.mjs' # 단위 테스트 830개 (도메인·어댑터·유스케이스·뷰 735 + 설치형 앱 안내 대조 5 + 원칙 검사기 자기 시험 23 + 문서 검사 자기 시험 25(라벨 대조 · 도움말 `?` 앵커 · 문서 갈래 · 시험 수 한 자리) + 계층 검사 자기 시험 3 + server.py 실물 28, ffmpeg 이 있으면 실제로 한 번 자른다 + 화면 배치 5(tests/layout — Playwright 가 없으면 2개가 건너뜀) + 폰 영상 패널 6(tests/browser — 바깥 시험 하나와 그 아래 다섯, Chrome 이 없으면 통째로 건너뛰어 센 수가 준다))
 node tests/run.mjs                # 격자 알고리즘 골든 173개
 node tools/check-arch.mjs         # 계층 방향과 순수성, src/ · server.py 가 packaging/ 를 모르는지
 node tools/check-docs.mjs         # 문서 등록 누락과 깨진 앵커, 튜토리얼·기능 설명서가 인용한 라벨이 화면에 있는지, 도움말 `?` 가 가리키는 절이 있는지, 시험 수가 이 자리 밖(README · ARCHITECTURE)에 끼지 않았는지
@@ -29,6 +29,8 @@ node tools/check-principles.mjs   # 글자로 잡히는 개발 원칙 열둘(U-1
 ```
 
 다섯 다 의존성이 0이고 몇 초 안에 끝난다(서버 테스트는 `python3` 을 띄운다). 고친 뒤에도 돌린다.
+
+**화면 배치 시험**(2026-12-05, RM-79)은 이 기계에 Playwright 가 있을 때만 실제 chromium 으로 폰 · 태블릿 · 넓은 폭 × 네 테마와 인쇄의 배치를 잰다(한 번 9초쯤). 깔지 않고 빌려 쓴다 — 찾는 차례는 `PLAYWRIGHT_MODULE`(패키지 폴더 경로) → PATH 의 npm 옆 전역 `node_modules` → npx 칸이고, 없거나 chromium 을 못 띄우면 까닭을 적고 건너뛴다(붉지 않음). `CHOREO_LAYOUT=off` 로 끄고, `CHOREO_LAYOUT_STRICT=1` 이면 알려진 실패 표를 보지 않고 찾은 것 전부로 붉어진다. 알려진 실패 표(`tests/layout/layout.test.mjs` 의 `KNOWN_FAILURES`)는 지금 비어 있다 — 화면 버그를 남긴 채 시험을 더할 때만 그 자리를 적고, 그 버그를 고친 커밋에서 줄을 지운다(고쳐지면 그 줄이 「아무것도 맞추지 못한다」로 붉어진다). 「시험 수」의 건너뜀은 `node --test` 가 `ℹ skipped` 로 알린다 — 시험 수를 고칠 때는 `ℹ tests` 를 쓴다.
 
 **시험 수는 이 블록 한 자리에만 적는다**(2026-11-03, RM-64). README · ARCHITECTURE 의 같은 명령 블록은 숫자 없이 이 자리를 가리킨다 — 수를 세 자리에 두었더니 시험을 늘린 PR 마다 한 자리만 고쳐 622 · 649 · 66 으로 갈렸다. 그 두 문서의 `node` 명령 주석에 「N개」가 다시 끼면 `node tools/check-docs.mjs` 가 파일:줄로 붉어진다(`tools/docCounts.mjs`). 이 자리의 수가 맞는지는 기계가 재지 않는다 — 시험을 더한 PR 은 `node --test` 가 낸 `ℹ tests` 수로 이 줄을 손으로 고친다.
 

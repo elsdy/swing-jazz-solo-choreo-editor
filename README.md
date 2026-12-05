@@ -74,6 +74,7 @@ node tools/check-principles.mjs   # 글자로 잡히는 개발 원칙
 | [개발 이력](docs/HISTORY.md) | 언제부터 이렇게 됐는지 |
 | [로드맵](docs/ROADMAP.md) | 앞으로 무엇을 만드는지 |
 | [작업 목차](docs/WORK_TOC.md) | 지금까지 한 일을 갈래로 묶은 지도 |
+| [병렬 충돌 기록](docs/PARALLEL_CONFLICTS.md) | 레인을 합칠 때 난 충돌과 그 갈래 |
 | [아키텍처](docs/ARCHITECTURE.md) | 코드가 어떻게 나뉘어 있는지 |
 | [포트 계약](docs/PORTS.md) | 동영상·시퀀스 엔진이 들어올 자리 |
 | [개발 원칙](docs/PRINCIPLES.md) | 같은 실수를 반복하지 않으려고 |

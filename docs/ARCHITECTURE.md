@@ -44,7 +44,7 @@ node tools/check-principles.mjs        # 글자로 잡히는 개발 원칙 열�
 
 | 계층 | 무엇을 담는가 | 무엇이 금지인가 | 대표 파일 |
 |---|---|---|---|
-| `src/domain/` (0) | 격자·레인·배치 전이·카테고리·루틴·저장 포맷·템포. 전부 순수 함수이고 값을 돌려준다 | 브라우저 전역 전부, `Date`, `Math.random`, 타이머, `structuredClone`. 도메인 밖 import | `grid.js` `lanes.js` `boardOps.js` |
+| `src/domain/` (0) | 격자·레인·배치 전이·카테고리·루틴·저장 포맷·템포. 전부 순수 함수이고 값을 돌려준다(예외 하나 — 아래 「domain 의 모듈 변수 둘」) | 브라우저 전역 전부, `Date`, `Math.random`, 타이머, `structuredClone`. 도메인 밖 import | `grid.js` `lanes.js` `boardOps.js` |
 | `src/ports/` (1) | 바깥 세계와의 계약(JSDoc typedef)과 상수, 결정적 널 구현 | import 가 0개다. 구현을 참조하지 않는다 | `env.js` `storage.js` `media.js` |
 | `src/adapters/` (1) | 브라우저 전역을 만지는 유일한 계층. `localStorage`·파일·`fetch` | `usecases`·`ui`·`input`·`app` import | `browser.js` `localStore.js` |
 | `src/usecases/` (2) | 저장소를 갱신하고 `Dirty`(무엇을 다시 그릴지)를 돌려준다. 포트는 주입받는다 | DOM 접근, 렌더 함수 호출, 어댑터 import | `store.js` `boardCommands.js` |
@@ -52,6 +52,8 @@ node tools/check-principles.mjs        # 글자로 잡히는 개발 원칙 열�
 | `src/input/` (3) | 포인터·터치·키보드 제스처와 이벤트 위임 | `ui/**` import(`domContract.js` 제외), 커맨드 직접 import | `boardController.js` `hitTest.js` |
 | `src/app/` (4) | 조립과 렌더 라우팅. 뷰를 아는 유일한 곳 | — | `render.js` · `thumbState.js` |
 | `src/testing/` (4) | 골든 러너가 도메인·유스케이스 위에 올려 쓰는 어댑터. 앱은 이 계층을 import 하지 않는다 | — | `golden-adapter.mjs` |
+
+**domain 의 모듈 변수 둘(2026-12-05, RM-78).** `domain/strings.js` 의 `overrideLabels` 와 `domain/commands.js` 의 `commandTexts` 는 지금 고른 언어의 덮는 표를 드는 모듈 변수다. 앱에서 이 둘을 바꾸는 길은 부팅 때 `app/main.js` 가 어떤 뷰보다 먼저 부르는 `domain/language.applyLanguage` 한 곳뿐이고, 그 뒤로는 실행이 끝날 때까지 그대로다(언어를 바꾸면 새로고침한다). 그래서 부팅 뒤의 `str` · `fill` · 명령 글자는 같은 입력에 같은 글자를 내는 함수로 남는다. 사람이 이 예외를 받아들였다([결정 기록](DECISIONS.md#영어-화면의-덮는-표는-domain-의-모듈-변수-둘로-부팅-때-한-번만-바꾼다-2026-12-05-rm-78)). 브라우저 전역은 여전히 domain 이 쓰지 않는다 — 고른 언어는 어댑터가 읽고 쓴다. 이 둘 밖에 domain 의 모듈 상태를 늘리지 않는다.
 
 ## 자동 검사 — `node tools/check-arch.mjs`
 
@@ -236,6 +238,8 @@ countToTime(count, tempo) = tempo.anchorSec + (count - tempo.anchorCount) * seco
 | `popupPlacement.js` | 떠 있는 창 넷(빠른 배치 팝업 · 블록 동작 팝업 · 루틴 블록 팝업 · 동작 메뉴)의 자리 산술(2026-10-01, RM-08). 넷은 일부러 다르다 — **합치지 않고** 따로 떼어 지금 값을 시험에 굳혔다. 크기를 재는 일과 한 프레임 기다리는 순서는 화면 쪽에 남는다 |
 | `commands.js` | **명령 등록부**(2026-10-01, RM-09). 명령마다 한 줄 — id · 라벨 · 설명 · 기본 글쇠 · 버튼 글자 · 툴팁 몸말 · 글자를 치는 중에도 듣는가(`whileTyping`). 실행 함수는 없다 — 실행은 `app/main` 의 `COMMAND_RUNNERS` 가 같은 id 로 잇는다. id 는 바꾼 글쇠가 저장되는 이름이라 바꾸지 않는다 |
 | `strings.js` | **라벨 문자열 표**(2026-11-02, RM-10). 명령이 **아닌** 화면 글자 — 팝업 줄 · 목록의 지우기 단추 · 툴팁 · 플레이스홀더 · 그 글자를 인용하는 안내 문장 — 의 주인 하나. `str(키)` 는 없는 키에 던지고 `fill(키, {이름})` 은 `{이름}` 구멍을 채운다. 명령의 글자는 여기 없다(`commands.js` 가 주인) — 안내 문장이 명령 이름을 인용하면 구멍을 두고 부르는 쪽이 등록부의 `button` 을 채운다. ui · input 이 함께 읽게 domain 에 둔다. 낱말의 뜻은 [용어집](GLOSSARY.md) |
+| `stringsEn.js` | **영어 글자 표**(2026-12-05, RM-78). `LABELS_EN` · `COMMANDS_EN` — 한국어 표와 같은 키에 글자만 덮는다. 키 · `{이름}` 구멍을 바꾸지 않고, 빠진 키는 한국어로 떨어진다(`tests/unit/language.test.mjs` 가 센다) |
+| `language.js` | **화면 언어 고르기**(2026-12-05, RM-78). `normalizeLanguage` · `applyLanguage`(덮는 표를 `strings.useLabels` · `commands.useCommandTexts` 에 건다) · `languageInfo` · `missingTexts`. 앱에서는 `app/main.js` 가 부팅 때 어떤 뷰보다 먼저 한 번 부른다. 고른 언어를 읽고 쓰는 것은 어댑터(`localStore` 의 `loadLanguage` · `saveLanguage`)다 |
 | `keyboardEdit.js` | 키보드 편집의 **자리 계산**(2026-10-01, RM-13). 화살표 한 칸 · 한 행 · 한 마디의 목표 자리(`shiftedStart` — 표 끝에서 잘리기 전에 null), 고른 묶음의 이동 계획(`planNudge` — 하나라도 못 가면 null), 붙일 자리(`cellAfter`), 담기(`clipOf` — 이름 · 길이 · 서로의 간격)와 붙이기 계획(`pastePlan`). 옮기기 · 붙이기 자체는 `boardOps` 의 `moveGroup` · `pasteBlock`(= `copyGroup` 과 같은 규칙)이 한다 — 끌기와 층 규칙이 갈라지지 않게 |
 | `hotkeys.js` | 단축키 규칙. 단축키 표(`HOTKEY_ACTIONS`)는 등록부에서 글쇠가 있는 줄을 고른 것이다. 글쇠 이름 정규화 · 사용자가 바꾼 표의 정규화 · 충돌(한 글쇠는 한 명령) · 눌린 글쇠 → 명령(`commandForKey`) |
 | `links.js` | YouTube URL 정규화와 커스텀 링크 목록 규칙 |

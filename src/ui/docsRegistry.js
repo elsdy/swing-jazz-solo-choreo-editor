@@ -87,6 +87,13 @@ export const DOCS = [
     desc: '프로젝트 목표 → 큰 갈래 → 작은 갈래 — 지금까지 한 일이 전체의 어디에 서 있는지',
   },
   {
+    id: 'parallel-conflicts',
+    group: 'dev',
+    title: '병렬 충돌 기록',
+    path: 'docs/PARALLEL_CONFLICTS.md',
+    desc: '레인을 함께 돌리고 하나씩 합칠 때 난 충돌 — 날짜 · 레인 · 파일 · 갈래 · 누가 풀었나',
+  },
+  {
     id: 'editing-flows',
     group: 'dev',
     title: '편집 흐름',

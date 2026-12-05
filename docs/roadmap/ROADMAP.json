@@ -62,9 +62,14 @@
       },
       {
         "id": "Q2",
-        "title": "라이선스 — 저장소의 LICENSE 파일은 GPL v2, README 는 GPL-3.0 이라 서로 다르다. 둘 중 하나로 맞출까",
-        "answer": null,
-        "revisit": "외부 기여를 받기 전"
+        "title": "라이선스 — 저장소의 LICENSE 파일(GPL v2 원문)과 README(GPL-3.0)가 서로 달랐다. 둘 중 하나로 맞출까",
+        "answer": "GPL-3.0 — LICENSE 를 GPL v3 원문으로 바꿔 README 와 맞춘다 (2026-12-05)",
+        "revisit": "외부 기여를 받기 전",
+        "basis": {
+          "by": "human",
+          "why": "사람이 GPL-3.0 으로 정했다 — main a158310b",
+          "at": "2026-12-05T00:00:00+09:00"
+        }
       },
       {
         "id": "Q3",
@@ -1179,7 +1184,7 @@
           },
           {
             "label": "GPL 빌드(libx264 그대로) + 앱도 GPL",
-            "note": "자르기 설정이 그대로다. 대신 미답 Q2(LICENSE 는 GPL v2, README 는 GPL-3.0)를 먼저 풀어야 하고 1회 구매 앱의 소스를 공개해야 한다"
+            "note": "자르기 설정이 그대로다. 대신 그때 미답이던 Q2(LICENSE 는 GPL v2, README 는 GPL-3.0 — 2026-12-05 에 GPL-3.0 으로 정함)를 먼저 풀어야 하고 1회 구매 앱의 소스를 공개해야 한다"
           }
         ],
         "basis": {
@@ -3164,6 +3169,101 @@
           "slug": "rm38-effect-verdict-causality-check",
           "plan": "docs/roadmap/plans/RM-75.md",
           "startedAt": "2026-11-14"
+        },
+        {
+          "id": "RM-76",
+          "name": "동작 번호 잇기 — 배치가 동작의 id(moveId)를 든다",
+          "size": "M",
+          "after": [],
+          "soft": [],
+          "questions": [],
+          "defaults": [],
+          "what": "배치가 동작 목록의 동작을 이름이 아니라 고유 번호(moveId)로 가리키게 한다. 놓기 · 옮기기 · 복사 · 붙여 넣기 · 늘이기 · 이름 붙이기가 moveId 를 나르고, moveId 가 없는 옛 파일 · 작업 상태 · 판본은 열 때 이름이 같은 첫 동작에 잇는다(손실 0, 판 번호는 그대로 1). 그 위에서 동작 지우기 · 이름 · 카테고리 바꾸기가 자기 배치만 고르게 해, 같은 이름의 동작이 둘일 때 하나를 지우면 남의 블록까지 사라지던 것을 고친다(일부러 두고 온 것의 「이름·키 기준 매칭」 두 행).",
+          "stage": "merged",
+          "pr": null,
+          "files": [
+            "src/domain/placements.js",
+            "src/domain/moves.js",
+            "src/domain/boardOps.js",
+            "src/domain/project/normalize.js",
+            "src/domain/project/merge.js",
+            "tests/unit/moveIdLink.test.mjs",
+            "docs/deviations.md"
+          ],
+          "addedAt": "2026-12-05T12:44:27Z",
+          "tags": [
+            "D"
+          ],
+          "branch": "rm-76-placements-link-by-move-id",
+          "startedAt": "2026-12-05",
+          "mergedAt": "2026-12-05",
+          "commits": [
+            "b23300b9",
+            "9ad5523e"
+          ],
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — main 커밋 b23300b9 · 9ad5523e (2026-12-05)"
+        },
+        {
+          "id": "RM-77",
+          "name": "저장 안전 두 가지 — 판 번호 없는 파일 거절 · YouTube 주소 즉시 저장",
+          "size": "S",
+          "after": [],
+          "soft": [],
+          "questions": [],
+          "defaults": [],
+          "what": "① 판 번호(version)가 없거나 모르는 판인 JSON 을 전체 · 부분 불러오기로 고르면 「이 파일은 안무 파일이 아닙니다」 · 「알 수 없는 판 번호」로 막는다 — 전에는 v1 로 쳐서 열어 남의 JSON 이 안무표를 갈아엎었다. ② 영상 패널의 YouTube 주소를 넣는 즉시 저장한다 — 전에는 700ms 뒤 제목 조회가 끝나야 저장되어 그 사이 새로고침하면 주소가 사라졌다. 둘 다 일부러 두고 온 것의 표에서 「고쳐서 내보낸 것」으로 옮긴다.",
+          "stage": "merged",
+          "pr": null,
+          "files": [
+            "src/domain/project/migrations.js",
+            "src/usecases/projectCommands.js",
+            "src/usecases/linkCommands.js",
+            "tests/unit/fileVersionCheck.test.mjs",
+            "tests/unit/youtubeInstantSave.test.mjs",
+            "docs/deviations.md"
+          ],
+          "addedAt": "2026-12-05T12:44:27Z",
+          "tags": [
+            "D"
+          ],
+          "branch": "rm-77-save-file-version-check-youtube-instant-save",
+          "startedAt": "2026-12-05",
+          "mergedAt": "2026-12-05",
+          "commits": [
+            "8f975822",
+            "d8807706"
+          ],
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — main 커밋 8f975822 · d8807706 (2026-12-05)"
+        },
+        {
+          "id": "RM-79",
+          "name": "화면 배치 회귀 시험 — Playwright 가 있으면 돌고 없으면 건너뜀",
+          "size": "M",
+          "after": [],
+          "soft": [],
+          "questions": [],
+          "defaults": [],
+          "what": "폰 390×720 · 태블릿 900×800 · 넓은 1440×900 × 네 테마와 인쇄에서 예제 안무표 · 영상 패널(긴 제목 칩) · 루틴 편집 보드를 실제 chromium 으로 열어 문서 가로 넘침 · 잘린 단추 · 형제 패널 겹침 · 접힌 격자 줄 · 인쇄에 보이는 손잡이 · 잘린 비고를 잰다(tests/layout/). 의존성 0 을 지키려고 Playwright 를 깔지 않고 PLAYWRIGHT_MODULE → 전역 node_modules → npx 칸 차례로 빌려 쓰며, 없으면 까닭을 적고 건너뛴다. 만들 때 남아 있던 RM-69 · 73 · 74 는 알려진 실패 표(KNOWN_FAILURES)에 두었다가 같은 날 고쳐져 표를 비웠다.",
+          "stage": "merged",
+          "pr": null,
+          "files": [
+            "tests/layout/layout.test.mjs",
+            "tests/layout/browser.mjs",
+            "tests/layout/probes.mjs",
+            "tests/layout/findPlaywright.test.mjs"
+          ],
+          "addedAt": "2026-12-05T12:44:27Z",
+          "tags": [
+            "D"
+          ],
+          "branch": "rm-79-layout-regression-test-optional-browser",
+          "startedAt": "2026-12-05",
+          "mergedAt": "2026-12-05",
+          "commits": [
+            "8f936f16",
+            "3b1e8a56"
+          ],
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — main 커밋 8f936f16 · 3b1e8a56 (2026-12-05)"
         }
       ]
     },
@@ -4384,6 +4484,40 @@
           "startedAt": "2026-11-02",
           "note": "RM-39 를 합침(2026-11-02 — 명령줄 중복 닫기)\nRM-41 를 합침(2026-11-02 — 명령줄 중복 닫기)",
           "mergedAt": "2026-11-02"
+        },
+        {
+          "id": "RM-78",
+          "name": "영어 화면 — ⚙ 설정에서 한국어 / English",
+          "size": "L",
+          "after": [],
+          "soft": [],
+          "questions": [],
+          "defaults": [],
+          "what": "⚙ 설정에 「언어」 갈래를 두고 English 를 고르면 새로고침 뒤 글자 표(domain/strings 의 LABELS · domain/commands 의 명령 글자, 301자리)를 거치는 글자가 영어로 보인다 — 화면 전체 글자로는 약 21%다. 기본은 한국어이고, 고른 언어는 이 브라우저에만 남는다. 걸음 ① 표에 덮는 자리를 내고 모듈 상수로 굳은 글자를 그릴 때 읽게(구조만) ② 영어 표 · 언어 고르기 · 마크업 갈아 적기. 남은 걸음 ③ 화면 코드(src/ui)와 index.html 마크업에 박힌 글자를 표로 옮기기는 RM-84 로 이어 간다.",
+          "stage": "merged",
+          "pr": null,
+          "files": [
+            "src/domain/strings.js",
+            "src/domain/commands.js",
+            "src/domain/stringsEn.js",
+            "src/domain/language.js",
+            "src/ui/markupLanguage.js",
+            "src/ui/settingsView.js",
+            "src/app/main.js",
+            "tests/unit/language.test.mjs"
+          ],
+          "addedAt": "2026-12-05T12:44:27Z",
+          "tags": [
+            "C"
+          ],
+          "branch": "rm-78-english-ui-language-setting",
+          "startedAt": "2026-12-05",
+          "mergedAt": "2026-12-05",
+          "commits": [
+            "baaf5c8b",
+            "447ef43a"
+          ],
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — main 커밋 baaf5c8b · 447ef43a (2026-12-05)"
         }
       ]
     },
@@ -5504,7 +5638,7 @@
             "Q138"
           ],
           "defaults": [],
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "what": "블록 · 마디 · 파트 팝업(.routine-action-popup)의 `× 지우기` 단추는 hover 일 때만 빨갛다. 그래서 hover 가 없는 손가락에서는 네 테마 모두 보통 글자색으로 보인다. 이 단추가 늘 var(--danger) 글자색을 갖게 하고, hover 는 배경만 바꾸게 한다. 항목 설명의 ①(밝은 테마의 제목 · 구분선)은 RM-56 이 이미 고쳤으므로 그 시험을 그대로 지키게 두고 이 항목은 ②만 한다.",
           "kind": "bug",
@@ -5518,7 +5652,7 @@
             "why": "claude 가 골랐다(근거 없음)"
           },
           "slug": "popup-danger-button-red-without-hover",
-          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — main 커밋 252d2787 (2026-12-05)",
           "files": [
             "index.html",
             "tests/unit/popupThemeContrast.test.mjs#dangerContrast",
@@ -5527,7 +5661,13 @@
             "docs/PRINCIPLES.md",
             "CLAUDE.md"
           ],
-          "plan": "docs/roadmap/plans/RM-59.md"
+          "plan": "docs/roadmap/plans/RM-59.md",
+          "branch": "rm-59-70-touch-delete-red-print-divider",
+          "startedAt": "2026-12-05",
+          "mergedAt": "2026-12-05",
+          "commits": [
+            "252d2787"
+          ]
         },
         {
           "id": "RM-60",
@@ -5889,7 +6029,7 @@
           "soft": [],
           "questions": [],
           "defaults": [],
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "what": "폰 폭(390×720)에서 영상 패널을 열면 `.video-body` 그리드가 영상 칸(`.video-frame`, aspect-ratio 16/9, 자식이 모두 absolute) 줄을 테두리 2px 로만 잡는다. 실제 그려지는 높이는 200px 이라 그 밑의 연습 줄(#videoPractice)을 182px 덮고, 연습 줄 단추가 영상 위에 그려지고 눌린다. 영상 칸 줄이 16:9 높이를 차지하게 고쳐 연습 줄이 영상 아래에서 시작하게 한다. 같은 폰 폭 영상 패널 문제인 RM-73(유튜브 링크 줄이 패널 폭을 넓힘)과 손댈 자리(index.html 의 ≤1040 · ≤720 영상 CSS)가 겹친다.",
           "kind": "bug",
@@ -5903,7 +6043,7 @@
             "why": "RM-18 마무리의 폰 폭(390px) 브라우저 확인에서 봄"
           },
           "slug": "phone-video-frame-overlaps-practice-row",
-          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — main 커밋 96c9b5aa (2026-12-05)",
           "files": [
             "index.html",
             "tests/unit/videoPanelMarkup.test.mjs",
@@ -5911,38 +6051,13 @@
             "docs/PRINCIPLES.md",
             "docs/roadmap/ROADMAP.json"
           ],
-          "plan": "docs/roadmap/plans/RM-69.md"
-        },
-        {
-          "id": "RM-70",
-          "name": "인쇄에 영상 띠 크기 손잡이(.resize-divider)가 찍힌다",
-          "size": "S",
-          "after": [],
-          "soft": [],
-          "questions": [],
-          "defaults": [],
-          "stage": null,
-          "pr": null,
-          "what": "폭 1040px 아래 화면에서 인쇄하면, 영상 띠 크기 손잡이(.resize-divider)의 ::before 막대(48×4px 회색)가 격자 밑에 찍힌다. index.html 의 @media print 숨김 목록에 .resize-divider 가 빠져서다. RM-45 의 인쇄 확인 중에 찾은 것이고, RM-44 가 .coachmark 를 목록에 더한 것과 같은 꼴로 목록에 한 이름을 더해 고친다.",
-          "kind": "bug",
-          "seat": "code",
-          "addedAt": "2026-11-03T07:27:22Z",
-          "found": {
-            "by": "claude",
-            "kind": "bug",
-            "in": "RM-45",
-            "at": "2026-11-03T07:27:22Z",
-            "side": "feature",
-            "why": "앱의 인쇄 CSS(index.html @media print) 숨김 목록 누락 — 실제 Chrome printToPDF 결과에 보인다"
-          },
-          "slug": "print-hide-resize-divider",
-          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
-          "files": [
-            "index.html",
-            "tests/unit/countSheet.test.mjs#printHiddenClasses",
-            "docs/BUG_REPORTS.md"
-          ],
-          "plan": "docs/roadmap/plans/RM-70.md"
+          "plan": "docs/roadmap/plans/RM-69.md",
+          "branch": "rm-69-73-phone-video-panel-overflow",
+          "startedAt": "2026-12-05",
+          "mergedAt": "2026-12-05",
+          "commits": [
+            "96c9b5aa"
+          ]
         },
         {
           "id": "RM-71",
@@ -5954,7 +6069,7 @@
             "Q136"
           ],
           "defaults": [],
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "what": "tests/unit/checkDocs.test.mjs 의 「지금 두 문서의 라벨 인용이 모두 화면에 있다」(118줄)와 「RM-16 새 라벨…」(232줄)은 checkDocLabels 를 문자열 표·명령 등록부 없이 부른다. 그래서 라벨을 src/domain/strings.js 의 `{n}` 틀로 옮기면 tools/check-docs.mjs(145줄, 표를 넘긴다)는 초록인데 단위 시험만 붉어진다. 화면 파일 읽기와 표 글자 모으기를 한 모듈로 묶어 두 길이 같은 입력으로 대조하게 하고, 이것이 다시 갈라지면 시험이 붉어지게 한다. 판의 다른 항목(RM-59 · 69 · 70 · 72 · 73 · 74)과 겹치는 일은 없다.",
           "kind": "bug",
@@ -5969,7 +6084,7 @@
             "why": "이 저장소의 문서 검사 시험 코드 탓 — RM-48 에서 같은 트리로 CLI 초록 · 단위 시험 붉음을 재었다"
           },
           "slug": "doc-label-check-same-tables-in-test-and-cli",
-          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — main 커밋 af71ef9a (2026-12-05)",
           "files": [
             "tools/docLabelSources.mjs",
             "tools/check-docs.mjs#readScreenFiles",
@@ -5993,7 +6108,13 @@
               "days": 14
             }
           ],
-          "plan": "docs/roadmap/plans/RM-71.md"
+          "plan": "docs/roadmap/plans/RM-71.md",
+          "branch": "rm-71-doc-label-test-reads-strings-table",
+          "startedAt": "2026-12-05",
+          "mergedAt": "2026-12-05",
+          "commits": [
+            "af71ef9a"
+          ]
         },
         {
           "id": "RM-72",
@@ -6005,7 +6126,7 @@
             "Q134"
           ],
           "defaults": [],
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "what": "server.py 의 /clips/<경로> 정적 내주기(_serve_clip)와 HEAD /api/clips/ 는 _clip_file 이 '.' · '..' 만 버리고 점으로 시작하는 조각을 거르지 않는다. 그래서 클립 곁 .pose 짝 파일과, 데이터 루트 아래 projects/.history · .trash 의 안무표 판까지 /clips/ 로 읽힌다. 클립 경로를 푸는 한 자리(_clip_file)에서 숨은 조각을 거절해 404 로 막는다. 정적 파일 쪽 _hidden 과 /api/pose 쪽 _pose_files 가 이미 하는 거름을 클립 길에도 맞추는 일이다.",
           "kind": "bug",
@@ -6020,7 +6141,7 @@
             "why": "이 저장소 server.py 의 경로 거르기 빈틈"
           },
           "slug": "clips-route-rejects-hidden-segments",
-          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — main 커밋 a2aa08a8 (2026-12-05)",
           "files": [
             "server.py#_clip_file",
             "server.py#_pose_files",
@@ -6028,7 +6149,13 @@
             "docs/BUG_REPORTS.md",
             "docs/PRINCIPLES.md"
           ],
-          "plan": "docs/roadmap/plans/RM-72.md"
+          "plan": "docs/roadmap/plans/RM-72.md",
+          "branch": "rm-72-clip-server-hides-dot-dirs",
+          "startedAt": "2026-12-05",
+          "mergedAt": "2026-12-05",
+          "commits": [
+            "a2aa08a8"
+          ]
         },
         {
           "id": "RM-73",
@@ -6040,7 +6167,7 @@
             "Q137"
           ],
           "defaults": [],
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "what": "360~430px 폭에서 제목 칩이 붙은 유튜브 링크 줄(#ytUrlGroup)이 줄바꿈 없는 min-content(약 616px)로 열 정의 없는 .video-body 의 auto 열을 넓혀, 패널 오른쪽(도구 `?` · 차례 줄 오른쪽 단추)이 화면 밖으로 잘려 보이지도 눌리지도 않는다. 본문 열을 패널 폭에 묶어(grid-template-columns: minmax(0, 1fr)) 링크 줄이 열을 넓히지 못하고 제 안에서 줄어들게 한다 — 같은 index.html 을 고치는 RM-69(폰 폭에서 영상이 연습 줄을 덮음)와 파일만 겹치고, 서로의 코드를 부르지 않는다.",
           "kind": "bug",
@@ -6055,13 +6182,19 @@
             "why": "앱 CSS 배치 결함(영상 패널 그리드 열이 min-content 로 넓어짐)"
           },
           "slug": "video-body-column-bound-to-panel-width",
-          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — main 커밋 96c9b5aa (2026-12-05)",
           "files": [
             "index.html",
             "tests/unit/videoPanelMarkup.test.mjs#mediaBlocks",
             "docs/BUG_REPORTS.md"
           ],
-          "plan": "docs/roadmap/plans/RM-73.md"
+          "plan": "docs/roadmap/plans/RM-73.md",
+          "branch": "rm-69-73-phone-video-panel-overflow",
+          "startedAt": "2026-12-05",
+          "mergedAt": "2026-12-05",
+          "commits": [
+            "96c9b5aa"
+          ]
         },
         {
           "id": "RM-74",
@@ -6073,7 +6206,7 @@
             "Q135"
           ],
           "defaults": [],
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "what": "지금 렌더 순서는 boards(②) 다음에 패널(④)이다. 그래서 루틴 보드는 편집 패널이 아직 display:none 인 채로 그려지고, 비고 칸 폭이 0으로 재어져 --noteW 가 하한 60px 에 머문다. 패널을 연 그 렌더 안에서 루틴 보드의 비고 폭을 한 번 더 재어, 처음 열 때도 내용(예: 160px)에 맞게 한다. RM-42(비고 칸 폭 한 번 읽기)가 만든 측정 함수 setNoteWidth 를 그대로 쓰므로 판의 다른 항목과 겹치지 않는다. 다만 RM-42 는 이미 병합되어 선행으로 적지 않는다.",
           "kind": "bug",
@@ -6088,7 +6221,7 @@
             "why": "RM-42 브라우저 확인 중 8742 에서 --noteW 쓰기를 가로채 기록: 열 때는 쓰기 없음(60 그대로), 박자 +1/-1 뒤 panel=flex 에서 160px"
           },
           "slug": "routine-board-note-width-after-panel-opens",
-          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — main 커밋 c1251ed0 (2026-12-05)",
           "files": [
             "src/app/render.js#createRenderer",
             "src/ui/boardView.js#adjustNoteColumnWidth",
@@ -6096,7 +6229,151 @@
             "docs/ARCHITECTURE.md",
             "BUG_REPORTS.md"
           ],
-          "plan": "docs/roadmap/plans/RM-74.md"
+          "plan": "docs/roadmap/plans/RM-74.md",
+          "branch": "rm-74-routine-note-column-hidden-measure",
+          "startedAt": "2026-12-05",
+          "mergedAt": "2026-12-05",
+          "commits": [
+            "c1251ed0"
+          ]
+        },
+        {
+          "id": "RM-80",
+          "name": "/clips/ 를 <subdir> 아래로만 묶기",
+          "size": "S",
+          "after": [],
+          "soft": [],
+          "questions": [],
+          "defaults": [],
+          "what": "RM-72 는 /clips/ 가 점으로 시작하는 조각(.pose · .history · .trash)을 거르게 했지만, /clips/ 는 여전히 데이터 루트 전체를 받는다 — projects/ 의 안무표 원본처럼 숨지 않은 파일도 영상 경로로 읽힌다. 클립 경로를 영상 하위 폴더(<subdir>/<프로젝트>/<파일>) 아래로만 풀게 묶을지 정하고, 묶으면 /models/ · /api/projects/ 의 숨은 조각도 같은 거름을 지나는지 함께 잰다.",
+          "stage": null,
+          "pr": null,
+          "files": [
+            "server.py#_clip_file",
+            "tests/server.test.mjs"
+          ],
+          "addedAt": "2026-12-05T12:44:27Z",
+          "kind": "bug",
+          "seat": "code",
+          "found": {
+            "by": "claude",
+            "kind": "bug",
+            "in": "RM-72",
+            "at": "2026-12-05T12:44:27Z",
+            "side": "feature",
+            "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
+          }
+        },
+        {
+          "id": "RM-81",
+          "name": "테마의 지우기 단추(button.danger) 빨간 그림자가 블록 팝업 지우기에 번짐",
+          "size": "S",
+          "after": [],
+          "soft": [],
+          "questions": [],
+          "defaults": [],
+          "what": "RM-59 확인 중에 봄 — 테마를 켜면 index.html 의 `:root[data-theme] button.danger` 빨간 발광 그림자(0 0 18px)가 블록 · 마디 · 파트 팝업의 지우기 단추에도 걸려, 팝업 줄 하나가 빨갛게 번져 보인다. 원칙 U-16 의 발광 세 자리(지금 자리 · 듣는 중 · 경고)에 팝업 줄 단추가 드는지 정하고, 들지 않으면 팝업 안에서는 그림자를 걷는다.",
+          "stage": null,
+          "pr": null,
+          "files": [
+            "index.html#:root[data-theme] button.danger",
+            "tests/unit/popupThemeContrast.test.mjs"
+          ],
+          "addedAt": "2026-12-05T12:44:27Z",
+          "kind": "bug",
+          "seat": "code",
+          "found": {
+            "by": "claude",
+            "kind": "bug",
+            "in": "RM-59",
+            "at": "2026-12-05T12:44:27Z",
+            "side": "feature",
+            "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
+          }
+        },
+        {
+          "id": "RM-82",
+          "name": "RM-48 의 「${…}개 함께」 템플릿을 문자열 표로 옮기기",
+          "size": "S",
+          "after": [],
+          "soft": [],
+          "questions": [],
+          "defaults": [],
+          "what": "RM-48 은 단위 시험이 문자열 표를 보지 않던 때(RM-71 전)라 「N개 함께」 글자를 화면 코드의 템플릿 문자열로 두어 피해 갔다. RM-71 로 시험과 CLI 가 같은 표를 보게 되었으니, 그 글자를 domain/strings.js 의 {n} 틀로 옮겨 글자의 주인을 하나로 하고 영어 화면(RM-78)에서도 옮겨지게 한다.",
+          "stage": null,
+          "pr": null,
+          "files": [
+            "src/domain/strings.js",
+            "src/input/touchDrag.js",
+            "docs/FEATURES.md"
+          ],
+          "addedAt": "2026-12-05T12:44:27Z",
+          "kind": "feature",
+          "seat": "code",
+          "found": {
+            "by": "claude",
+            "kind": "feature",
+            "in": "RM-71",
+            "at": "2026-12-05T12:44:27Z",
+            "side": "feature",
+            "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
+          }
+        },
+        {
+          "id": "RM-83",
+          "name": "판 번호를 단 모양 틀린 파일이 최근 목록에 들어감",
+          "size": "S",
+          "after": [],
+          "soft": [],
+          "questions": [],
+          "defaults": [],
+          "what": "RM-77 확인 중에 봄 — 판 번호(version)는 있는데 몸이 안무표 모양이 아니라 「잘못된 프로젝트 파일 형식입니다」 로 거절된 파일도 최근 목록에 이름이 올라, 다시 누르면 같은 오류가 난다(일부러 두고 온 것의 「저장과 복원의 비대칭」 표). 거절한 파일은 목록에 올리지 않게 할지 정한다.",
+          "stage": null,
+          "pr": null,
+          "files": [
+            "src/usecases/projectCommands.js",
+            "docs/deviations.md"
+          ],
+          "addedAt": "2026-12-05T12:44:27Z",
+          "kind": "bug",
+          "seat": "code",
+          "found": {
+            "by": "claude",
+            "kind": "bug",
+            "in": "RM-77",
+            "at": "2026-12-05T12:44:27Z",
+            "side": "feature",
+            "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
+          }
+        },
+        {
+          "id": "RM-84",
+          "name": "영어 화면 ③ — 화면 코드와 마크업에 박힌 글자를 표로",
+          "size": "S",
+          "after": [],
+          "soft": [],
+          "questions": [],
+          "defaults": [],
+          "what": "RM-78 은 글자 표(301자리)를 거치는 글자만 영어로 옮긴다 — 화면 전체 글자로는 약 21%다. src/ui · src/input 의 템플릿 문자열과 index.html 마크업에 박힌 한국어 글자를 domain/strings.js 의 LABELS(또는 명령 등록부)로 옮겨 영어 표가 덮을 수 있게 한다. 옮기는 동안 문서 라벨 대조(check-docs ⑤)와 strings.test 의 data-label 대조가 함께 지켜져야 한다.",
+          "stage": null,
+          "pr": null,
+          "files": [
+            "src/ui",
+            "index.html",
+            "src/domain/strings.js",
+            "src/domain/stringsEn.js"
+          ],
+          "addedAt": "2026-12-05T12:44:27Z",
+          "kind": "feature",
+          "seat": "code",
+          "found": {
+            "by": "claude",
+            "kind": "feature",
+            "in": "RM-78",
+            "at": "2026-12-05T12:44:27Z",
+            "side": "feature",
+            "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
+          }
         }
       ]
     }
@@ -6106,7 +6383,8 @@
     "RM-37",
     "RM-39",
     "RM-41",
-    "RM-51"
+    "RM-51",
+    "RM-70"
   ],
   "bugs": [
     {
