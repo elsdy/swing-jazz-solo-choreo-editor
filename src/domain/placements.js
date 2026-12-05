@@ -3,7 +3,7 @@
 // 원본 index.html 의 getAffectedRowsByGroup(3386) · getAffectedRowsByMoveName(3390) ·
 // placementRangeLabel 계산부(3410-3418) · groupCount(3479) · getGroup(3483) 과,
 // 6곳에 흩어져 있던 placement 리터럴 생성(3585·3627·3660·3694·3717·4668)을 makeSegmentPlacements 하나로 모았다.
-// 이름 기준 전수 치환(3120·3191·3273)도 여기로 옮겼다.
+// 동작 하나의 배치 전수 치환(3120·3191·3273 — RM-76 부터 이름이 아니라 moveId 기준)도 여기 있다.
 
 import { buildSegments, cellOf, linearOf } from './grid.js';
 
@@ -77,7 +77,8 @@ export function affectedRowsByGroup(placements, groupId) {
 }
 
 /**
- * 같은 이름의 배치가 있는 행 목록. ⚠ 중복 제거 없음(원본 그대로).
+ * 같은 이름의 배치가 있는 행 목록. ⚠ 중복 제거 없음(원본 그대로). 골든 probe(getAffectedRowsByMoveName)만 쓴다 —
+ * 동작 이름 · 카테고리 · 삭제는 RM-76 부터 affectedRowsByMove(moveId 기준)를 쓴다.
  * @see index.html:3390
  * @param {Placement[]} placements
  * @param {string} name
@@ -236,35 +237,42 @@ export function linkPlacementsToMoves(placements, library) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 전수 치환 — 이름/카테고리
+// 전수 치환 — 한 동작의 이름/카테고리 (moveId 기준, RM-76)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * 동작 이름 변경 시 같은 이름의 배치를 전부 새 이름으로 바꾼다.
- * `{ ...p, name }` 이라 name 키가 이미 있는 객체의 키 순서는 유지된다.
+ * 한 동작의 배치만 골라 고친다 — 동작 이름 · 카테고리 변경이 쓴다(2026-12-05, RM-76).
+ * 고르는 기준은 moveOwnerOf 다: moveId 가 그 동작이거나, moveId 가 없는 옛 배치면 이름이 같은 **첫** 동작이 그 동작일 때.
+ * 고친 배치에는 moveId 를 적는다 — 이름이 바뀌어도 그 뒤로 이 동작을 따라가게.
+ * ⚠ 예전(원본 3120·3191·3273)에는 `p.name === move.name` 으로 골라, 같은 이름의 **다른** 동작 배치까지 바꿨다.
  * ⚠ 루틴 이름 변경(4686)은 이 함수가 아니다 — 그쪽은 routineId 로 골라 **제자리 변형**한다(domain/routines.js).
- * @see index.html:3191
  * @param {Placement[]} placements
- * @param {string} prevName
- * @param {string} nextName
+ * @param {{id:string,name:string}[]} library  고치기 **전**의 동작 목록
+ * @param {string} moveId
+ * @param {{name?:string, category?:string}} patch
  * @returns {Placement[]}
  */
-export function rewriteMoveName(placements, prevName, nextName) {
-  return placements.map(p => p.name === prevName ? { ...p, name: nextName } : p);
+// @complexity time=O(n+m) space=O(n+m) cc=3
+export function rewriteMovePlacements(placements, library, moveId, patch) {
+  const ownerOf = moveOwnerOf(library);
+  return placements.map(p => {
+    if (ownerOf(p) !== moveId) return p;
+    const { moveId: _old, ...rest } = p;
+    return { ...rest, ...patch, moveId };
+  });
 }
 
 /**
- * 동작의 카테고리 변경 시 같은 **이름**의 배치를 전부 새 카테고리로 바꾼다.
- * ⚠ 이름 기준이다(원본 3120·3273이 `p.name === move.name`). 같은 이름의 다른 동작이 있으면 함께 바뀐다.
- * @see index.html:3120
- * @see index.html:3273
+ * 한 동작의 배치가 있는 행 목록(moveOwnerOf 기준). ⚠ 중복 제거 없음 — affectedRowsByMoveName 과 같은 꼴이다.
  * @param {Placement[]} placements
- * @param {string} moveName
- * @param {string} nextCategory
- * @returns {Placement[]}
+ * @param {{id:string,name:string}[]} library
+ * @param {string} moveId
+ * @returns {number[]}
  */
-export function rewriteCategoryKey(placements, moveName, nextCategory) {
-  return placements.map(p => p.name === moveName ? { ...p, category: nextCategory } : p);
+// @complexity time=O(n+m) space=O(n+m) cc=1
+export function affectedRowsByMove(placements, library, moveId) {
+  const ownerOf = moveOwnerOf(library);
+  return placements.filter(p => ownerOf(p) === moveId).map(p => p.row);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

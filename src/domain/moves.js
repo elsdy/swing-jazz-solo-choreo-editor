@@ -7,11 +7,12 @@
 // createAndPlaceQuickMove 의 find-or-create(2231-2235, 루틴판 5020-5021 과 동일) ·
 // renderPalette 의 검색·즐겨찾기 분할(3057-3062) 을 옮겼다.
 //
-// ⚠ 동작 이름은 배치(placement)의 `name` 으로 참조된다(이름 기반 참조, id 아님).
-//   그래서 이름 변경·삭제·카테고리 변경은 전부 배치를 함께 건드린다. 영향 행 목록을 같이 돌려준다.
+// ⚠ 배치(placement)는 동작을 **id 로** 가리킨다(moveId, 2026-12-05 RM-76 — 그 전에는 `name` 으로 가리켰다).
+//   moveId 가 없는 옛 배치는 이름이 같은 첫 동작의 것으로 읽는다(placements.moveOwnerOf).
+//   이름 변경·삭제·카테고리 변경은 그 동작의 배치만 함께 건드린다. 영향 행 목록을 같이 돌려준다.
 
 import { categoryNames } from './categories.js';
-import { affectedRowsByMoveName, rewriteMoveName, rewriteCategoryKey } from './placements.js';
+import { affectedRowsByMove, moveOwnerOf, rewriteMovePlacements } from './placements.js';
 
 /** @typedef {{ id: string, name: string, category: string }} Move */
 /** @typedef {{ mode: 'alpha'|'added'|'category', dir: 'asc'|'desc' }} PaletteSort */
@@ -65,8 +66,9 @@ export function addMove(moveLibrary, name, category, ids) {
 }
 
 /**
- * 동작 이름 변경 + 같은 이름의 배치를 전부 새 이름으로 치환.
- * ⚠ 배치는 **이름**으로 고른다 — 같은 이름의 다른 동작이 있으면 함께 바뀐다(원본 결함 보존).
+ * 동작 이름 변경 + 그 동작의 배치를 전부 새 이름으로 치환.
+ * ⚠ 배치는 **moveId** 로 고른다(RM-76) — 같은 이름의 다른 동작 배치는 그대로다. 고친 배치에는 moveId 가 적힌다.
+ *   (원본은 이름으로 골라 같은 이름의 다른 동작 배치까지 바꿨다 — docs/deviations.md 「고쳐서 내보낸 것」)
  * ⚠ 원본은 여기서 renderBoard(true)(전체 재빌드)를 부른다. affectedRows 는 참고용으로 함께 돌려주지만
  *   렌더 대상으로 바꿔 쓰면 동작이 달라진다.
  * ⚠ prompt 취소(next == null)와 alert('이름을 비워둘 수 없습니다.')(3189)는 UI 몫. 여기서는 값 규칙만 본다.
@@ -77,17 +79,18 @@ export function addMove(moveLibrary, name, category, ids) {
  * @param {string} rawName 입력 원문
  * @returns {{ ok:false, reason:'not-found'|'empty-name' } | { ok:true, moveLibrary:Move[], placements:object[], prevName:string, nextName:string, affectedRows:number[] }}
  */
+// @complexity time=O(n+m) space=O(n+m) cc=3
 export function renameMove(moveLibrary, placements, moveId, rawName) {
   const move = moveLibrary.find(m => m.id === moveId);
   if (!move) return { ok: false, reason: 'not-found' };
   const trimmed = String(rawName).trim();
   if (!trimmed) return { ok: false, reason: 'empty-name' };
   const prevName = move.name;
-  const affectedRows = affectedRowsByMoveName(placements, prevName);
+  const affectedRows = affectedRowsByMove(placements, moveLibrary, moveId);
   return {
     ok: true,
     moveLibrary: moveLibrary.map(m => m.id === moveId ? { ...m, name: trimmed } : m),
-    placements: rewriteMoveName(placements, prevName, trimmed),
+    placements: rewriteMovePlacements(placements, moveLibrary, moveId, { name: trimmed }),
     prevName,
     nextName: trimmed,
     affectedRows
@@ -95,7 +98,9 @@ export function renameMove(moveLibrary, placements, moveId, rawName) {
 }
 
 /**
- * 동작 삭제 + 같은 이름의 배치를 전부 삭제.
+ * 동작 삭제 + 그 동작의 배치를 전부 삭제.
+ * ⚠ 배치는 **moveId** 로 고른다(RM-76). 같은 이름의 다른 동작 배치는 남는다 — 원본(3206)은 `p.name !== move.name`
+ *   으로 걸러 같은 이름 동작 둘의 배치를 함께 지웠다(docs/deviations.md 「고쳐서 내보낸 것」).
  * 원본의 두 경로(카드 × 버튼 3136-3138, 컨텍스트 메뉴 deleteMove 3201-3203)가 도메인 상 완전히 같아서 하나로 합쳤다.
  * ⚠ affectedRows 는 **삭제 전에** 계산한다(원본 3136·3201). 중복 제거는 하지 않는다.
  * @see index.html:3201
@@ -104,21 +109,24 @@ export function renameMove(moveLibrary, placements, moveId, rawName) {
  * @param {string} moveId
  * @returns {{ ok:false, reason:'not-found' } | { ok:true, moveLibrary:Move[], placements:object[], name:string, affectedRows:number[] }}
  */
+// @complexity time=O(n+m) space=O(n+m) cc=2
 export function removeMove(moveLibrary, placements, moveId) {
   const move = moveLibrary.find(m => m.id === moveId);
   if (!move) return { ok: false, reason: 'not-found' };
-  const affectedRows = affectedRowsByMoveName(placements, move.name);
+  const ownerOf = moveOwnerOf(moveLibrary);
+  const affectedRows = affectedRowsByMove(placements, moveLibrary, moveId);
   return {
     ok: true,
     moveLibrary: moveLibrary.filter(m => m.id !== moveId),
-    placements: placements.filter(p => p.name !== move.name),
+    placements: placements.filter(p => ownerOf(p) !== moveId),
     name: move.name,
     affectedRows
   };
 }
 
 /**
- * 동작의 카테고리 변경 + 같은 **이름**의 배치를 전부 새 카테고리로 치환.
+ * 동작의 카테고리 변경 + 그 동작의 배치를 전부 새 카테고리로 치환.
+ * ⚠ 배치는 **moveId** 로 고른다(RM-76). 원본(3120·3273)은 이름으로 골라 같은 이름의 다른 동작 배치 색까지 바꿨다.
  * 원본 두 경로(카드 select 3120-3122, 컨텍스트 메뉴 3270-3272)의 도메인부가 같아서 하나로 합쳤다.
  * ⚠ 컨텍스트 메뉴 경로에만 있는 "존재하는 카테고리 키인가" 검사(3269)는 호출부 몫이다 — 여기서는 검사하지 않는다.
  * ⚠ 렌더 범위도 두 경로가 다르다: select 는 renderRows(affectedRows)(3124), 메뉴는 renderBoard(true)(3274).
@@ -130,14 +138,15 @@ export function removeMove(moveLibrary, placements, moveId) {
  * @param {string} nextCategory
  * @returns {{ ok:false, reason:'not-found' } | { ok:true, moveLibrary:Move[], placements:object[], affectedRows:number[] }}
  */
+// @complexity time=O(n+m) space=O(n+m) cc=2
 export function setMoveCategory(moveLibrary, placements, moveId, nextCategory) {
   const move = moveLibrary.find(m => m.id === moveId);
   if (!move) return { ok: false, reason: 'not-found' };
   return {
     ok: true,
     moveLibrary: moveLibrary.map(m => m.id === moveId ? { ...m, category: nextCategory } : m),
-    placements: rewriteCategoryKey(placements, move.name, nextCategory),
-    affectedRows: affectedRowsByMoveName(placements, move.name)
+    placements: rewriteMovePlacements(placements, moveLibrary, moveId, { category: nextCategory }),
+    affectedRows: affectedRowsByMove(placements, moveLibrary, moveId)
   };
 }
 

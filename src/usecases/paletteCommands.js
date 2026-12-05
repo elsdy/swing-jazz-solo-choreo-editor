@@ -114,7 +114,7 @@ export function renameMove(ctx, moveId, next) {
 }
 
 /**
- * 동작 삭제. 같은 **이름**의 메인 보드 배치도 전부 사라진다.
+ * 동작 삭제. 그 동작의 메인 보드 배치도 전부 사라진다 — RM-76 부터 이름이 아니라 moveId 로 고른다(moves.removeMove).
  * [history] 원본은 뒤이어 saveHistory() 를 부른다(3207).
  *
  * 원본의 두 경로가 도메인·렌더 범위까지 완전히 같아 하나로 합쳤다:

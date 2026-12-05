@@ -14,6 +14,8 @@ import { writeDoc } from '../../src/usecases/docFields.js';
 import * as Board from '../../src/usecases/boardCommands.js';
 import * as Project from '../../src/usecases/projectCommands.js';
 import * as History from '../../src/usecases/historyCommands.js';
+import * as Moves from '../../src/domain/moves.js';
+import * as Palette from '../../src/usecases/paletteCommands.js';
 
 function counter(prefix = 'id') {
   let n = 0;
@@ -165,4 +167,69 @@ test('되돌리기 스냅숏이 moveId 를 함께 되돌린다', () => {
   assert.equal(store.board(BOARD_MAIN).placements.length, 0);
   History.redo(hist, BOARD_MAIN);
   assert.equal(JSON.stringify(store.board(BOARD_MAIN).placements), after);
+});
+
+// ── ② 지우기 · 이름 · 카테고리는 자기 배치만 ────────────────────────────────
+
+
+/** 같은 이름 「턴」 동작 둘(mA · mB)과 각자의 배치, 그리고 moveId 없는 옛 배치 하나(이름으로 mA 의 것). */
+function twins() {
+  const library = [{ id: 'mA', name: '턴', category: 'turn' }, { id: 'mB', name: '턴', category: 'step' }];
+  const placements = [
+    { id: 'a1', groupId: 'ga', name: '턴', category: 'turn', row: 1, startIndex: 0, length: 4, subRow: 0, moveId: 'mA' },
+    { id: 'b1', groupId: 'gb', name: '턴', category: 'step', row: 2, startIndex: 0, length: 4, subRow: 0, moveId: 'mB' },
+    { id: 'o1', groupId: 'go', name: '턴', category: 'turn', row: 3, startIndex: 0, length: 4, subRow: 0 }
+  ];
+  return { library, placements };
+}
+
+test('같은 이름 동작 하나를 지우면 그 동작의 배치만 사라진다', () => {
+  const { library, placements } = twins();
+  const res = Moves.removeMove(library, placements, 'mB');
+  assert.equal(res.ok, true);
+  assert.deepEqual(res.placements.map(p => p.id), ['a1', 'o1'], 'mA 의 배치와 이름으로 mA 에 닿는 옛 배치는 남는다');
+  assert.deepEqual(res.affectedRows, [2]);
+  const resA = Moves.removeMove(library, placements, 'mA');
+  assert.deepEqual(resA.placements.map(p => p.id), ['b1']);
+});
+
+test('카테고리를 바꾸면 이름이 같은 남의 배치 색은 그대로다', () => {
+  const { library, placements } = twins();
+  const res = Moves.setMoveCategory(library, placements, 'mB', 'turn');
+  const by = Object.fromEntries(res.placements.map(p => [p.id, p]));
+  assert.equal(by.b1.category, 'turn');
+  assert.equal(by.a1.category, 'turn');
+  assert.equal(by.o1.category, 'turn');
+  const res2 = Moves.setMoveCategory(library, placements, 'mA', 'step');
+  const by2 = Object.fromEntries(res2.placements.map(p => [p.id, p]));
+  assert.equal(by2.a1.category, 'step');
+  assert.equal(by2.o1.category, 'step');
+  assert.equal(by2.b1.category, 'step', 'mB 는 원래 step');
+  const res3 = Moves.setMoveCategory(library, placements, 'mB', 'jump');
+  const by3 = Object.fromEntries(res3.placements.map(p => [p.id, p]));
+  assert.equal(by3.a1.category, 'turn', 'mA 의 배치가 mB 를 따라 바뀌면 안 된다');
+  assert.equal(by3.o1.category, 'turn');
+  assert.deepEqual(res3.affectedRows, [2]);
+});
+
+test('이름을 바꾸면 그 동작의 배치만 새 이름이 되고, 이음이 적힌다', () => {
+  const { library, placements } = twins();
+  const res = Moves.renameMove(library, placements, 'mA', '피벗 턴');
+  const by = Object.fromEntries(res.placements.map(p => [p.id, p]));
+  assert.equal(by.a1.name, '피벗 턴');
+  assert.equal(by.o1.name, '피벗 턴', 'moveId 없는 옛 배치도 이름으로 mA 의 것이었다');
+  assert.equal(by.o1.moveId, 'mA', '바꾼 김에 이음을 적는다 — 이제 이름이 달라도 mA 를 따라간다');
+  assert.equal(by.b1.name, '턴', 'mB 의 배치는 그대로');
+  assert.deepEqual(res.affectedRows, [1, 3]);
+});
+
+test('유스케이스: 같은 이름 동작 하나를 지워도 다른 동작의 블록이 안무표에 남는다', () => {
+  const store = createStore({ ids: counter() });
+  const { library, placements } = twins();
+  store.update({ categories: { ...CATS, jump: { label: 'jump', color: '#ef4444' } }, library });
+  store.setBoard(BOARD_MAIN, { placements });
+  const ctx = { store, dialogs: { alert: () => {} }, ids: counter('m') };
+  Palette.deleteMove(ctx, 'mA');
+  assert.deepEqual(store.board(BOARD_MAIN).placements.map(p => p.id), ['b1']);
+  assert.deepEqual(store.get().library.map(m => m.id), ['mB']);
 });

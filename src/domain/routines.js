@@ -8,7 +8,7 @@
 //
 // ⚠ 원본의 nextRoutineColor 는 모듈 전역 카운터 `_routineColorIdx` 를 증가시켰다. RM-34 에서 카운터를 없애고
 //   지금 루틴들의 색을 세는 pickRoutineColor 로 바꿨다 — 다시 열어도 겹치지 않는다.
-// ⚠ 루틴 이름 변경은 routineId 기준이라 placements.rewriteMoveName(이름 기준)과 다르다. 여기서 따로 구현한다.
+// ⚠ 루틴 이름 변경은 routineId 기준이라 placements.rewriteMovePlacements(동작 id 기준)와 다르다. 여기서 따로 구현한다.
 
 import { buildSegments } from './grid.js';
 import { getGroup, makeSegmentPlacements } from './placements.js';
