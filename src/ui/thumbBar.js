@@ -157,8 +157,10 @@ export function createThumbBar(options) {
       { id: 'sheet', icon: 'menu', label: '동작', title: '동작 목록을 연다', cls: 'ghost', run: actions.toggleSheet },
       // ⚠ 토글이다(RM-36). 폰 폭에서는 캔버스 바의 `빠른 배치` 가 숨고 이것만 보이므로, 켜짐을 여기서
       //   보이지 않으면 켰는지 모른 채 칸을 누르게 된다 — 캔버스 바(ui/toolbarView)와 같은 활성 모양을 입는다.
+      // 넘치면 아이콘(+)만 남긴다 — 영어 「Quick place」 는 390px 폭에서 「Quick p…」 로 잘렸다(RM-78). 한국어는 들어맞아 접히지 않는다.
       cmd('quickPlace', {
         id: 'quick',
+        fold: true,
         cls: st.quickPlaceOn ? CLS.quickBtnActive : CLS.ghost,
         pressed: Boolean(st.quickPlaceOn),
         run: actions.quickPlace

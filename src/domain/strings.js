@@ -242,6 +242,36 @@ export const LABELS = Object.freeze({
   'file.notChoreo': '이 파일은 안무 파일이 아닙니다 — 판 번호(version)가 없어 열지 않았습니다. 이 앱에서 저장한 프로젝트 파일을 여세요.',
   'file.unknownVersion': '이 파일은 알 수 없는 판 번호(version)를 달고 있어 열지 않았습니다 — 어느 판의 규칙으로 읽을지 몰라 열면 내용이 틀어질 수 있습니다.',
 
+  // ── ⚙ 설정 — 여는 단추 (ui/settingsView) ──
+  'settings.open': '설정',
+  'settings.open.title': '영상 보관 폴더 등 이 브라우저의 설정',
+  'settings.search.placeholder': '설정 검색 — 폴더 · 모델 · API 키 …',
+  'settings.close': '닫기',
+
+  // ── ⚙ 설정 — 옆단의 갈래 (ui/settingsView). 갈래 목록의 주인은 settingsView 의 CATEGORIES, 글자는 여기 ──
+  'settings.cat.all': '전체',
+  'settings.cat.env': '이 환경',
+  'settings.cat.env.hint': '이 브라우저 · 서버에서 무엇이 되나',
+  'settings.cat.storage': '보관 자리',
+  'settings.cat.storage.hint': '파일이 어디에 쌓이는가',
+  'settings.cat.models': '모델',
+  'settings.cat.models.hint': '자세 분석과 말로 채우기가 쓰는 모델',
+  'settings.cat.keys': '단축키',
+  'settings.cat.keys.hint': '손을 자판에 두고 쓰는 글쇠',
+  'settings.cat.flow': '작업 차례',
+  'settings.cat.flow.hint': '어떤 버튼 다음에 어떤 버튼을 눌렀나',
+  'settings.cat.theme': '테마',
+  'settings.cat.theme.hint': '화면 전체의 분위기(색)',
+  'settings.cat.language': '언어',
+  'settings.cat.language.hint': '화면 글자를 어느 말로 보이나',
+
+  // ── ⚙ 설정 — 언어 절 (ui/settingsView, RM-78). 언어 이름(한국어 · English)은 domain/language 가 그 말 그대로 ──
+  'language.head': '언어',
+  'language.helper': '화면의 글자를 어느 말로 보일지 고릅니다. 안무표 · 동작 이름 같은 내 데이터는 옮기지 않습니다. 이 브라우저에만 남고 안무표 파일에는 들어가지 않습니다.',
+  'language.partial': '영어 화면은 아직 일부입니다 — 옮기지 못한 글자는 한국어로 보입니다.',
+  'language.pending': '새로고침하면 {lang} 화면으로 바뀝니다.',
+  'language.reload': '새로고침해서 바꾸기',
+
   // ── 여러 자리가 같이 쓰는 것 ──────────────────────────────────────────────
   'favorite.quickPlace.title': FAVORITE_QUICK,
 });

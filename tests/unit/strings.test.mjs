@@ -111,7 +111,10 @@ test('마크업의 data-label 버튼 — 키가 표에 있고 글자가 표의 �
 });
 
 test('용어집과 어긋나던 옛 라벨이 표·등록부·마크업에 남지 않는다', () => {
-  const screen = collectScreenTexts({ ...srcFiles(), 'index.html': HTML });
+  // 영어 표(domain/stringsEn, RM-78)는 뺀다 — 이 시험은 **한국어 화면**에 영어 낱말이 섞이던 일을 막는 것이고,
+  // 영어 화면의 「Undo」는 제자리다. 영어 표의 빠짐 · 구멍은 tests/unit/language.test.mjs 가 본다.
+  const { 'src/domain/stringsEn.js': _english, ...koreanSrc } = srcFiles();
+  const screen = collectScreenTexts({ ...koreanSrc, 'index.html': HTML });
   const old = ['[ In 지금 여기', 'Out ] 지금 여기', '× 삭제', 'Undo 로 되돌릴'];
   for (const label of old) assert.ok(!screen.raw.includes(label), `옛 라벨 「${label}」 이 화면 원문에 남아 있다`);
   for (const word of ['Undo', 'Redo']) assert.doesNotMatch(screen.raw, new RegExp(`(^|[^A-Za-z])${word}([^A-Za-z]|$)`, 'm'), `영어 「${word}」 가 화면 원문에 남아 있다`);

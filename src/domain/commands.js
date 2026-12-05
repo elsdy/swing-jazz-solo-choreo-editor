@@ -389,7 +389,7 @@ export const COMMANDS = Object.freeze([
   def({
     id: 'openSettings',
     label: '설정 열기',
-    hint: '보관 위치 · 단축키 · 테마 · 모델',
+    hint: '보관 위치 · 단축키 · 테마 · 모델 · 언어',
     fixed: false,
   }),
   def({

@@ -67,7 +67,7 @@ export function createProjectPanel(options) {
     if (!root) return;
     if (nameEl) {
       const name = (getProjectName() || '').trim();
-      nameEl.textContent = name || '제목 없는 안무';
+      nameEl.textContent = name || str('file.untitled');   // 글자의 주인은 표 하나(RM-78 — 같은 글자가 여기 따로 박혀 영어 화면에서 남았다)
       nameEl.classList.toggle('is-untitled', !name);
     }
     const { activeId, clips } = getClips();

@@ -17,6 +17,8 @@ import {
 import { DEFAULT_THEME, THEMES, normalizeTheme } from '../domain/themes.js';
 import { SYMBOLS, environmentLines } from '../domain/supportMatrix.js';
 import { commandById } from '../domain/commands.js';
+import { LANGUAGES, languageInfo, normalizeLanguage } from '../domain/language.js';
+import { fill, str } from '../domain/strings.js';
 import { escapeHtml } from './widgets.js';
 import { iconLabel, iconLabelHtml, iconHtml } from './icon.js';
 
@@ -227,6 +229,11 @@ export function createSettingsView(deps) {
     // 테마(2026-09-21). 목록의 주인은 domain/themes 이고, 고르면 바깥이 담고 `<html>` 에 바른다.
     getTheme = () => DEFAULT_THEME,
     setTheme = () => {},
+    // 화면 언어(RM-78). 고르면 바깥이 담기만 하고, 적용은 새로고침이다 — activeLanguage 는 지금 화면이 도는 언어.
+    getLanguage = () => 'ko',
+    activeLanguage = 'ko',
+    setLanguage = () => {},
+    reload = () => {},
     // 이 환경(2026-11-02, RM-27). 탐지는 어댑터가 하고 여기는 결과를 표에 맞춰 그리기만 한다.
     getCapabilities = null,
     getSupportNotify = () => true,
@@ -249,18 +256,18 @@ export function createSettingsView(deps) {
   openBtn.id = 'settingsOpenBtn';
   openBtn.className = 'ghost';
   openBtn.type = 'button';
-  iconLabel(openBtn, 'settings', '설정', doc);
-  openBtn.title = '영상 보관 폴더 등 이 브라우저의 설정';
+  iconLabel(openBtn, 'settings', str('settings.open'), doc);
+  openBtn.title = str('settings.open.title');
   if (container) container.appendChild(openBtn);
 
   const overlay = doc.createElement('div');
   overlay.className = 'settings-overlay';
   overlay.innerHTML = `
-    <div class="settings-shell" role="dialog" aria-modal="true" aria-label="설정">
+    <div class="settings-shell" role="dialog" aria-modal="true" aria-label="${escapeHtml(str('settings.open'))}">
       <div class="settings-head">
-        <h2>설정</h2>
-        <input class="settings-search" data-role="search" type="search" placeholder="설정 검색 — 폴더 · 모델 · API 키 …" autocomplete="off" />
-        <button class="ghost" data-act="close" type="button">${iconLabelHtml('x', '닫기')}</button>
+        <h2>${escapeHtml(str('settings.open'))}</h2>
+        <input class="settings-search" data-role="search" type="search" placeholder="${escapeHtml(str('settings.search.placeholder'))}" autocomplete="off" />
+        <button class="ghost" data-act="close" type="button">${iconLabelHtml('x', str('settings.close'))}</button>
       </div>
       <div class="settings-main">
         <nav class="settings-side" data-role="nav" aria-label="설정 갈래"></nav>
@@ -391,6 +398,16 @@ export function createSettingsView(deps) {
           <div class="helper">화면의 색과 빛을 고릅니다. <b>안무 블록의 색은 바뀌지 않습니다</b> — 그 색은 카테고리의 뜻이라 테마가 아닙니다. 이 브라우저에만 남고 안무표 파일에는 들어가지 않습니다.</div>
           <div class="settings-themes" data-role="theme-list"></div>
         </section>
+        <section class="settings-section" data-role="language-section" data-cat="language" data-available="1"
+          data-keywords="언어 language 영어 English 한국어 Korean 글자 번역">
+          <h3>${escapeHtml(str('language.head'))}</h3>
+          <div class="helper">${escapeHtml(str('language.helper'))}</div>
+          <div class="settings-themes" data-role="language-list"></div>
+          <div class="settings-row">
+            <button class="ghost" data-act="language-reload" type="button" hidden>${escapeHtml(str('language.reload'))}</button>
+            <span class="settings-label" data-role="language-note"></span>
+          </div>
+        </section>
         <section class="settings-section" data-role="flow-section" data-cat="flow" data-available="1"
           data-keywords="작업 차례 workflow 순서 기록 버릇 통계 다음 적응형">
           <h3>작업 차례</h3>
@@ -430,13 +447,15 @@ export function createSettingsView(deps) {
   // ⚠ 절의 보임/숨김은 이제 **두 가지가 곱해져** 정해진다: 지금 쓸 수 있는가(`data-available`,
   //   서버 모드에서만 나오는 절이 있다)와 지금 고른 갈래·검색어에 걸리는가. 그래서 `section.hidden`
   //   을 직접 대입하는 자리를 남기지 않고 전부 applyFilter 를 거친다.
+  // 갈래의 글자는 domain/strings 의 `settings.cat.*` 가 주인이다(RM-78 — 영어 화면에서 함께 옮겨진다).
   const CATEGORIES = Object.freeze([
-    Object.freeze({ id: 'env', label: '이 환경', hint: '이 브라우저 · 서버에서 무엇이 되나' }),
-    Object.freeze({ id: 'storage', label: '보관 자리', hint: '파일이 어디에 쌓이는가' }),
-    Object.freeze({ id: 'models', label: '모델', hint: '자세 분석과 말로 채우기가 쓰는 모델' }),
-    Object.freeze({ id: 'keys', label: '단축키', hint: '손을 자판에 두고 쓰는 글쇠' }),
-    Object.freeze({ id: 'flow', label: '작업 차례', hint: '어떤 버튼 다음에 어떤 버튼을 눌렀나' }),
-    Object.freeze({ id: 'theme', label: '테마', hint: '화면 전체의 분위기(색)' })
+    Object.freeze({ id: 'env', label: str('settings.cat.env'), hint: str('settings.cat.env.hint') }),
+    Object.freeze({ id: 'storage', label: str('settings.cat.storage'), hint: str('settings.cat.storage.hint') }),
+    Object.freeze({ id: 'models', label: str('settings.cat.models'), hint: str('settings.cat.models.hint') }),
+    Object.freeze({ id: 'keys', label: str('settings.cat.keys'), hint: str('settings.cat.keys.hint') }),
+    Object.freeze({ id: 'flow', label: str('settings.cat.flow'), hint: str('settings.cat.flow.hint') }),
+    Object.freeze({ id: 'theme', label: str('settings.cat.theme'), hint: str('settings.cat.theme.hint') }),
+    Object.freeze({ id: 'language', label: str('settings.cat.language'), hint: str('settings.cat.language.hint') })
   ]);
   const ALL_CAT = 'all';
 
@@ -510,12 +529,12 @@ export function createSettingsView(deps) {
   }
 
   // 옆단은 CATEGORIES 에서 만든다(화면 코드에 갈래를 손으로 적지 않는다).
-  for (const cat of [{ id: ALL_CAT, label: '전체', hint: '' }, ...CATEGORIES]) {
+  for (const cat of [{ id: ALL_CAT, label: str('settings.cat.all'), hint: '' }, ...CATEGORIES]) {
     const btn = doc.createElement('button');
     btn.className = 'settings-nav-item';
     btn.type = 'button';
     btn.dataset.cat = cat.id;
-    btn.innerHTML = `<span>${cat.label}</span><span class="settings-nav-count"></span>`;
+    btn.innerHTML = `<span>${escapeHtml(cat.label)}</span><span class="settings-nav-count"></span>`;
     if (cat.hint) btn.title = cat.hint;
     navEl.appendChild(btn);
     if (cat.hint) {
@@ -746,6 +765,7 @@ export function createSettingsView(deps) {
     //   환경에서 목록이 몇 초 뒤에야 나타난다 — 이 절은 서버와 무관하다.
     renderKeys();
     renderThemes();
+    renderLanguages();
     renderFlow();
     renderEnv();
     renderHints();
@@ -1207,6 +1227,40 @@ export function createSettingsView(deps) {
       btn.append(swatch, main);
       btn.onclick = () => { setTheme(theme.id); renderThemes(); };
       themeListEl.appendChild(btn);
+    }
+  }
+
+  // ── 화면 언어 (2026-12-05, RM-78) ─────────────────────────────────────────
+  // ⚠ 목록을 여기에 적지 않는다 — domain/language 의 LANGUAGES 를 그대로 그린다. 고르면 담기만 하고, 지금 화면의
+  //   언어(activeLanguage)와 다르면 「새로고침하면 바뀐다」와 새로고침 단추를 보인다. 이미 그린 화면을 다시 그리지 않는다.
+  const languageListEl = overlay.querySelector('[data-role="language-list"]');
+  const languageNoteEl = overlay.querySelector('[data-role="language-note"]');
+  const languageReloadBtn = overlay.querySelector('[data-act="language-reload"]');
+  if (languageReloadBtn) languageReloadBtn.onclick = () => reload();
+
+  // @complexity time=O(n) space=O(n) cc=7
+  function renderLanguages() {
+    if (!languageListEl) return;
+    const cur = normalizeLanguage(getLanguage());
+    const active = normalizeLanguage(activeLanguage);
+    languageListEl.textContent = '';
+    for (const lang of LANGUAGES) {
+      const btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'settings-theme' + (lang.id === cur ? ' is-on' : '');
+      btn.dataset.id = lang.id;
+      btn.lang = lang.htmlLang;
+      const name = doc.createElement('b');
+      name.textContent = lang.name;
+      btn.append(name);
+      btn.onclick = () => { setLanguage(lang.id); renderLanguages(); };
+      languageListEl.appendChild(btn);
+    }
+    const pending = cur !== active;
+    if (languageReloadBtn) languageReloadBtn.hidden = !pending;
+    if (languageNoteEl) {
+      languageNoteEl.textContent = pending ? fill('language.pending', { lang: languageInfo(cur).name })
+        : (active === 'ko' ? '' : str('language.partial'));
     }
   }
 

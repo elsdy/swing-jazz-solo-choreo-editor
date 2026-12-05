@@ -147,10 +147,18 @@ import { createBoardController } from '../input/boardController.js';
 import { createPaletteInput } from '../input/paletteInput.js';
 import { bindControls } from '../input/controls.js';
 import * as hitTest from '../input/hitTest.js';
+import { applyLanguage, languageInfo } from '../domain/language.js';
+import { loadLanguage, saveLanguage } from '../adapters/localStore.js';
+import { applyMarkupLanguage } from '../ui/markupLanguage.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 0. DOM — 원본 1457-1516 의 const 22개
 // ─────────────────────────────────────────────────────────────────────────────
+
+// 화면 언어(RM-78) — **어떤 뷰보다 먼저** 고른다. 뷰가 그릴 때 읽는 글자 표(domain/strings · commands)를 덮고,
+// 마크업에 한국어로 남은 표의 글자를 갈아 적는다. 기본은 한국어(덮지 않음). 바꾸면 새로고침으로 적용한다.
+const uiLanguage = applyLanguage(loadLanguage());
+applyMarkupLanguage(document, languageInfo(uiLanguage));
 
 const byId = (id) => document.getElementById(id);
 
@@ -3130,6 +3138,12 @@ views.settings = createSettingsView({
   getTheme: () => normalizeTheme(loadTheme()),
   // 테마를 바른 뒤 차례 줄을 다시 그린다(RM-55) — 기본 테마로 돌아오면 길과 단추의 옛 좌표를 걷는다.
   setTheme: (id) => { const next = normalizeTheme(id); saveTheme(next); applyTheme(next); views.video?.redrawFlow(); },
+  // 화면 언어(RM-78). 담기만 하고 지금 화면은 그대로 둔다 — 적용은 새로고침(reload)이 한다.
+  // 지금 도는 언어(uiLanguage)를 함께 주어, 고른 것과 다르면 화면이 「새로고침하면 바뀐다」를 알린다.
+  getLanguage: () => loadLanguage() || uiLanguage,
+  activeLanguage: uiLanguage,
+  setLanguage: (id) => saveLanguage(id),
+  reload: () => window.location.reload(),
   // ⚠ 서버 모드면 설정은 **서버의 것**이라 앱은 읽기만 한다(2026-09-13). 보관 위치를 클라이언트가
   //   정하면 브라우저마다 다른 답을 들고 같은 서버를 서로 다르게 설정하게 된다 — 폰과 PC 가 같은
   //   서버를 보면서 갈렸다. 바꾸는 자리는 서버의 관리 화면(/admin) 하나다.

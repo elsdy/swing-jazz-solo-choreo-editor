@@ -301,6 +301,24 @@ export function saveTheme(id) {
 }
 
 /**
+ * 고른 화면 언어 id(RM-78). 손상된 값은 도메인(normalizeLanguage)이 흡수하므로 날것을 준다.
+ * @complexity time=O(1) space=O(1) cc=2
+ * @returns {string}
+ */
+export function loadLanguage() {
+  const raw = localKv.get(STORAGE_KEYS.language, null);
+  return typeof raw === 'string' ? raw : '';
+}
+
+/**
+ * @complexity time=O(1) space=O(1) cc=2
+ * @param {string} id domain/language 의 id
+ */
+export function saveLanguage(id) {
+  localKv.set(STORAGE_KEYS.language, String(id || ''));
+}
+
+/**
  * 「안 되는 것」 알림 설정(RM-27). 손상된 값은 기본값(켬 · 아직 알린 적 없음)으로 떨어진다.
  * @returns {{enabled:boolean, seen:string}}
  */
