@@ -271,13 +271,13 @@ export function createLinksBarView(deps) {
   const ytInput = byId('youtubeUrlInput');
   if (ytInput) {
     ytInput.addEventListener('input', () => {                        // 5226
-      // ① URL 대입 + 제목 비우기 + (빈 URL 이면) 즉시 저장까지 커맨드가 한다(5227-5229 · 5241).
+      // ① URL 대입 + 제목 비우기 + 즉시 저장까지 커맨드가 한다(5227-5229 · RM-77 — 값이 있어도 바로 저장).
       commands.setYoutubeUrl(ytInput.value);
       renderYoutubeExtras();                                         // 5230
       // ② 이전 예약을 먼저 취소한다(5232의 clearTimeout).
       scheduleTitleFetch.cancel();
       const url = ytInput.value.trim();                              // 5225
-      if (!url) return;                                              // 5241 — 저장은 이미 끝났다
+      if (!url) return;                                              // 5241 — 조회할 것이 없다(저장은 ① 이 이미 했다)
       // ③ 스피너는 status:'loading' 으로 위 renderYoutubeExtras 가 이미 붙였다. ④ 700ms 예약.
       scheduleTitleFetch(url);
     });

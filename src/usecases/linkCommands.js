@@ -73,9 +73,10 @@ function setTitleFetch(ctx, value) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * YouTube URL 입력(5224-5243). ⚠ **여기서는 저장하지 않는다** — URL 이 비었을 때만 즉시 저장하고(5241),
- * 값이 있으면 700ms 디바운스 뒤 resolveYoutubeTitle 이 저장한다. 이 타이밍 차이가 원본이다
- * (ClickUp·커스텀 링크는 전부 즉시 저장).
+ * YouTube URL 입력(5224-5243). **입력마다 바로 저장한다**(RM-77, 2026-12-05) — ClickUp · 커스텀 링크와 같은 규칙이다.
+ * 원본은 URL 이 비었을 때만 즉시 저장하고(5241) 값이 있으면 700ms 디바운스 뒤 resolveYoutubeTitle 이 저장해,
+ * 그 사이에 새로고침하거나 탭을 닫으면 방금 넣은 주소가 통째로 사라졌다(이 입력은 안무표 자동 담기도 부르지 않는다).
+ * 제목은 빈 채로 먼저 써지고, 조회가 끝나면 resolveYoutubeTitle 이 제목까지 한 번 더 쓴다.
  *
  * ⚠ 제목을 **먼저 비운다**(5228). 그래서 URL 을 고치는 순간 이전 제목 칩이 사라진다.
  * ⚠ 커밋 지점이 아니다 — 히스토리는 같은 입력창의 change(blur/Enter)에서 한 번만 쌓인다.
@@ -86,15 +87,13 @@ function setTitleFetch(ctx, value) {
  * @param {string} rawUrl 입력 원문
  * @returns {import('./store.js').Dirty}
  */
+// @complexity time=O(k) space=O(k) cc=2
 export function setYoutubeUrl(ctx, rawUrl) {
   const url = String(rawUrl ?? '').trim();                        // 5225
   ctx.store.patch('links', { youtubeUrl: url, youtubeTitle: '' });// 5226-5227
-  if (!url) {
-    setTitleFetch(ctx, IDLE_TITLE_FETCH);
-    persistLinks(ctx);                                            // 5241: 빈 URL 이면 즉시 저장하고 끝
-    return { links: true };                                       // 5229
-  }
-  setTitleFetch(ctx, { status: 'loading', title: '' });            // 5234-5238 스피너
+  persistLinks(ctx);                                              // RM-77 — 값이 있어도 바로(원본은 빈 URL 일 때만, 5241)
+  // 빈 URL 이면 조회할 것이 없다. 아니면 5234-5238 스피너 — 조회는 호출부의 700ms 디바운스가 한다.
+  setTitleFetch(ctx, url ? { status: 'loading', title: '' } : IDLE_TITLE_FETCH);
   return { links: true };                                          // 5229
 }
 
@@ -149,7 +148,7 @@ export function resetYoutube(ctx) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * ClickUp URL 입력(5246-5250). YouTube 와 달리 **디바운스 없이 즉시 저장**한다.
+ * ClickUp URL 입력(5246-5250). **디바운스 없이 즉시 저장**한다 — RM-77 부터 YouTube 도 같다(제목 조회만 YouTube 에 있다).
  * @see index.html:5246
  * @param {LinkCtx} ctx
  * @param {string} rawUrl
