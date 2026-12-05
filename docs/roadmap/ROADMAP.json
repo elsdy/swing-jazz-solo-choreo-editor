@@ -2536,6 +2536,104 @@
           "why": "사람이 11:22 본 트리 claude 물음에서 골랐다 — 탭이 멈춤에 막혀 화면 확인을 하나도 못 했다",
           "at": "2026-11-03T15:36:25+09:00"
         }
+      },
+      {
+        "id": "Q134",
+        "title": "RM-72 — /clips/ 가 클립 폴더(<subdir>) 밖의 데이터 루트 파일도 내주는 것을 이번에 막을까",
+        "answer": "숨은 조각만 거른다 (2026-11-05)",
+        "options": [
+          {
+            "label": "숨은 조각만 거른다",
+            "note": "추천 — 항목 설명대로 .pose · .history · .trash 만 404 가 된다. 다만 데이터 루트 아래 projects/<이름>.json 같은 보통 안무표 파일은 /clips/projects/… 로 여전히 읽힌다"
+          },
+          {
+            "label": "/clips/ 를 <subdir>(video-clip) 아래로 묶는다",
+            "note": "안무표 파일까지 /clips/ 로 읽히지 않는다. 그러나 --subdir 를 바꾸기 전에 저장된 옛 클립 경로가 다른 subdir 를 가리키면 끊길 수 있어 시험과 따져 볼 것이 늘어난다(M). 따로 판에 올리는 쪽이 낫다"
+          }
+        ]
+      },
+      {
+        "id": "Q135",
+        "title": "RM-74 — 어떻게 고치나 — 패널을 연 뒤 한 번 더 재기, 아니면 렌더 차례를 바꾸기",
+        "answer": "패널 단계에서 루틴 보드 비고 폭만 한 번 더 잰다 (2026-11-05)",
+        "options": [
+          {
+            "label": "패널 단계에서 루틴 보드 비고 폭만 한 번 더 잰다",
+            "note": "추천 — 문서에 박힌 렌더 순서(layout → boards → … → 패널)는 그대로다. 열 때만 비고 칸을 한 번 더 읽고, 폭이 같으면 쓰지 않으니 다른 렌더는 그대로다. 고칠 곳은 render.js 한 줄과 boardView 의 내놓기 하나다."
+          },
+          {
+            "label": "routineEditor.sync 를 boards 보다 먼저 부른다",
+            "note": "측정이 한 번으로 끝난다. 하지만 ARCHITECTURE 와 render.js 가 「렌더 순서가 이 파일의 전부다」라고 박아 둔 차례를 바꾼다. 패널을 연 뒤 영상 패널 · 상태줄과의 차례도 다시 따져야 한다."
+          }
+        ]
+      },
+      {
+        "id": "Q136",
+        "title": "RM-71 — 고칠 깊이 — 시험이 표를 넘기게만 할지, 읽기와 조립을 한 모듈로 합칠지",
+        "answer": "공용 모듈로 합친다 (2026-11-05)",
+        "options": [
+          {
+            "label": "공용 모듈로 합친다",
+            "note": "추천 — CLI 와 시험이 같은 함수에서 입력을 받는다. 화면 파일 목록이나 표가 바뀌어도 두 길이 다시 갈라지지 않고, 똑같은 걸음 함수 두 벌도 없어진다. 새 파일이 하나 생긴다"
+          },
+          {
+            "label": "시험 두 줄에 표만 넘긴다",
+            "note": "118 · 232줄에 labelTableTexts(LABELS, COMMANDS) 를 붙이면 끝나서 가장 작다. 다만 readScreenFiles 와 repoScreenFiles 두 벌은 남아서, 다음에 화면 파일을 더할 때 또 갈라질 수 있다"
+          }
+        ]
+      },
+      {
+        "id": "Q137",
+        "title": "RM-73 — 링크 줄이 좁을 때 제목 칩을 어떻게 보일까 — 지금 CSS 는 한 줄에서 줄이게(말줄임) 짜여 있다",
+        "answer": "한 줄 그대로 말줄임으로 줄인다 (2026-11-05)",
+        "options": [
+          {
+            "label": "한 줄 그대로 말줄임으로 줄인다",
+            "note": "추천 — 본문 열만 묶으면 지금 짜인 flex 줄임(주소 칸 먼저, 칩은 60px 까지 말줄임)이 그대로 산다. 바뀌는 곳은 CSS 한 줄이고 링크 줄의 높이는 그대로다. 긴 제목은 앞부분만 보인다"
+          },
+          {
+            "label": "좁은 폭에서는 제목 칩을 둘째 줄로 내린다",
+            "note": "제목이 더 많이 보이지만 ① 영상 고르기가 한 줄 높아지고, ≤720 블록에 줄바꿈 규칙과 모서리 둥글림 짝을 더 손봐야 한다 — 일이 늘고 RM-69 의 세로 예산과도 엮인다"
+          }
+        ]
+      },
+      {
+        "id": "Q138",
+        "title": "RM-59 — 솜사탕에서 빨간 지우기 글자의 대비 기준 — 뜻을 담은 색(--danger)은 테마가 바꾸지 않는다는 규칙(index.html 머리 주석)과 부딪힌다",
+        "answer": "가. 기준을 3:1(눈에 띄는 단추 글자)로 두고 --danger 를 그대로 쓴다 (2026-11-05)",
+        "options": [
+          {
+            "label": "가. 기준을 3:1(눈에 띄는 단추 글자)로 두고 --danger 를 그대로 쓴다",
+            "note": "추천 — 토큰에서 셈하면 #ef4444 와 흰 바탕의 대비는 3.8 안팎이다(추론함 — 바탕이 분홍으로 섞이면 조금 달라진다). 규칙을 깨지 않고 손가락에서도 빨갛게 보이지만 본문 기준 4.5 에는 못 미친다"
+          },
+          {
+            "label": "나. 기준을 4.5 로 두고 솜사탕 팝업에서만 더 진한 빨강을 쓴다",
+            "note": "읽기는 더 좋아진다. 대신 「뜻을 담은 색은 테마가 바꾸지 않는다」는 규칙에 예외가 하나 생기고 토큰이 하나 는다"
+          },
+          {
+            "label": "다. 글자는 --danger, 배경에 옅은 빨강(rgba(--danger-rgb), 0.1)을 늘 깐다",
+            "note": "글자 대비는 그대로지만 단추가 빨간 띠로 눈에 띈다. hover 와의 차이가 줄어든다"
+          }
+        ]
+      },
+      {
+        "id": "Q139",
+        "title": "RM-75 — 잰 값이 「RM-38 탓이 아니다」로 나오면 이 항목을 어떻게 닫을까 — RM-38 은 문서와 시험 한 파일만 바꿨고, 그 시험은 몇 초 안에 끝난다",
+        "answer": "기록만 남기고 닫는다(되돌리지 않음) (2026-11-05)",
+        "options": [
+          {
+            "label": "기록만 남기고 닫는다(되돌리지 않음)",
+            "note": "추천 — 결정 기록과 RM-38 계획서에 판정과 잰 값이 남고 코드는 그대로다. 같은 판정이 다시 와도 근거가 그 자리에 있다"
+          },
+          {
+            "label": "RM-38 을 되돌린다",
+            "note": "본문 규모 대조가 사라져 판이 규모만 바꿀 때 문서가 다시 몰래 어긋난다. 그 길로 cpu · usage5h 가 줄 근거는 없다"
+          },
+          {
+            "label": "잰 값과 상관없이 시험을 더 가볍게 고친다",
+            "note": "작은 동작 바꿈 커밋이 하나 는다. 이득이 잴 수 없을 만큼 작을 수 있다"
+          }
+        ]
       }
     ]
   },
@@ -3034,6 +3132,38 @@
             }
           ],
           "mergedAt": "2026-11-03"
+        },
+        {
+          "id": "RM-75",
+          "name": "효과 판정 반대로 — RM-38 판 변경 올리기가 규모 불일치로 막힘",
+          "size": "S",
+          "after": [],
+          "soft": [],
+          "questions": [
+            "Q139"
+          ],
+          "defaults": [],
+          "stage": "branch",
+          "pr": null,
+          "what": "RM-38(#48)은 문서 ROADMAP.md 의 규모 다섯 칸과 로드맵 대조 시험 한 파일(roadmapFile.test.mjs 의 mismatches · 본문 규모 읽기)만 바꿨는데, 효과 판정(B382)은 선언하지 않은 cpu · usage5h 가 나빠졌다고 했다. 그 바뀐 것이 CPU 부하나 claude 사용량을 움직일 길이 있는지 재서 되돌릴지 정하고, 판정과 그 근거를 기록에 남긴다.",
+          "kind": "feature",
+          "seat": "code",
+          "addedAt": "2026-11-05T02:21:55Z",
+          "found": {
+            "by": "claude",
+            "kind": "effect",
+            "in": "RM-38",
+            "at": "2026-11-05T02:21:55Z"
+          },
+          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T11:23:38+09:00)",
+          "files": [
+            "docs/DECISIONS.md",
+            "docs/roadmap/plans/RM-38.md",
+            "tests/unit/roadmapFile.test.mjs#mismatches"
+          ],
+          "slug": "rm38-effect-verdict-causality-check",
+          "plan": "docs/roadmap/plans/RM-75.md",
+          "startedAt": "2026-11-14"
         }
       ]
     },
@@ -4616,8 +4746,8 @@
             "Q118"
           ],
           "defaults": [],
-          "stage": "branch",
-          "pr": null,
+          "stage": "merged",
+          "pr": 96,
           "what": "renderRows 가 끝날 때마다 setNoteWidth 는 비고 칸 폭(--noteW)을 0px 로 썼다가 칸 65개의 scrollWidth 를 다시 재서 다시 쓴다. 그래서 강제 리플로가 두 번 나고, 그린 행 수와 상관없이 매번 중앙값 4.8ms 가 든다(RM-35 의 큰 견본 재기). 이 일에서는 0px 쓰기를 없애고, 칸 안쪽의 내용 폭을 한 번만 읽어 잰다. 잰 폭이 지금과 같으면 다시 쓰지 않는다. 그러면 좁힌 렌더 5.5ms 의 거의 전부를 차지하는 이 몫이 줄어 RM-12 · RM-14 의 움직이는 동안 그리기에 여유가 생긴다. RM-35 가 측정해 올린 병목이고, 비고 열 인쇄 문제인 RM-47 과는 같은 비고 칸을 만지지만 고치는 대상은 다르다.",
           "kind": "feature",
           "seat": "code",
@@ -4646,7 +4776,14 @@
           ],
           "plan": "docs/roadmap/plans/RM-42.md",
           "branch": "rm-42-note-column-width-single-read-measure",
-          "startedAt": "2026-11-04"
+          "startedAt": "2026-11-04",
+          "wrapup": [
+            {
+              "text": "Safari 설정 → 개발자 → 「원격 자동화 허용」을 켜면 claude 가 Safari 에서 비고 열 폭이 옛 값과 같은지 잰다(RM-42 는 Chrome 만 쟀다)",
+              "state": "done"
+            }
+          ],
+          "mergedAt": "2026-11-04"
         }
       ]
     },
@@ -4748,7 +4885,7 @@
           "wrapup": [
             {
               "text": "Safari 에서 처음 안내 말풍선을 띄운 채(⚙ 설정 → 안내 다시 보기) 인쇄 미리보기를 열어 말풍선 · 강조 테두리가 없는지 본다 — Chrome 은 인쇄 매체 흉내로 쟀고 Safari 는 보지 못했다",
-              "state": "approved",
+              "state": "done",
               "human": true
             }
           ]
@@ -5219,8 +5356,8 @@
             "Q114"
           ],
           "defaults": [],
-          "stage": "branch",
-          "pr": null,
+          "stage": "merged",
+          "pr": 95,
           "what": "블록 팝업 제목(.rap-title)과 그 밑줄은 흰색(white-rgb)으로 박혀 있어서 솜사탕 테마의 흰→분홍 바탕(--t-pop) 위에서는 보이지 않는다. 이 색을 테마 글자 토큰으로 바꾸고, 토큰의 대비를 재는 시험으로 다시 일어나지 않게 막는다. RM-59 ①과 같은 일이고(RM-59 는 여기에 ② 손가락에서 빨갛지 않은 × 지우기를 더한 것), RM-43(서랍 제목의 박힌 밝은 색)과 같은 부류다.",
           "kind": "bug",
           "seat": "code",
@@ -5246,9 +5383,10 @@
           "wrapup": [
             {
               "text": "폰에서 솜사탕 테마로 블록을 탭해 팝업 제목(블록 이름)이 읽히는지 본다 — 헤드리스 390px 로만 확인했다",
-              "state": "approved"
+              "state": "done"
             }
-          ]
+          ],
+          "mergedAt": "2026-11-04"
         },
         {
           "id": "RM-57",
@@ -5359,14 +5497,16 @@
         {
           "id": "RM-59",
           "name": "밝은 테마에서 블록 팝업 제목이 안 보임 · 지우기가 손가락에선 빨갛지 않음",
-          "size": "M",
+          "size": "S",
           "after": [],
           "soft": [],
-          "questions": [],
+          "questions": [
+            "Q138"
+          ],
           "defaults": [],
           "stage": null,
           "pr": null,
-          "what": "RM-12 마무리 확인(2026-11-03, 폰 폭 390px 손가락 탭)에서 잼: ① 솜사탕(candy, 유일한 밝은 테마)에서 블록을 탭해 뜨는 팝업(.routine-action-popup)의 제목(.rap-title, 블록 이름)의 계산된 글자색이 rgba(255,255,255,0.55) 로 네 테마 모두 같다 — index.html .routine-action-popup .rap-title 이 color: rgba(var(--white-rgb),0.55) 로 고정이라 밝은 배경 위에서 사라진다(스크린샷으로도 빈 줄). 구분선 border-bottom 도 같은 white-rgb. ② 기능 설명서는 「빨간 × 지우기」라 적었지만 빨강은 button.danger:hover 에만 있어 손가락(hover 없음)에서는 네 테마 모두 보통 글자색(basic rgb(229,231,235) · candy rgb(69,47,82))이다. 고침: 제목 · 구분선은 테마 글자 토큰(--text 계열 · 흐림)으로, × 지우기는 늘 var(--danger) 글자색으로(hover 는 배경만). 시험: candy 에서 제목 색이 배경과 대비가 있는지, .danger 의 기본 color 가 --danger 인지.",
+          "what": "블록 · 마디 · 파트 팝업(.routine-action-popup)의 `× 지우기` 단추는 hover 일 때만 빨갛다. 그래서 hover 가 없는 손가락에서는 네 테마 모두 보통 글자색으로 보인다. 이 단추가 늘 var(--danger) 글자색을 갖게 하고, hover 는 배경만 바꾸게 한다. 항목 설명의 ①(밝은 테마의 제목 · 구분선)은 RM-56 이 이미 고쳤으므로 그 시험을 그대로 지키게 두고 이 항목은 ②만 한다.",
           "kind": "bug",
           "seat": "code",
           "addedAt": "2026-11-02T22:27:34Z",
@@ -5377,7 +5517,17 @@
             "side": "feature",
             "why": "claude 가 골랐다(근거 없음)"
           },
-          "slug": "block-popup-title-invisible-light-theme"
+          "slug": "popup-danger-button-red-without-hover",
+          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "files": [
+            "index.html",
+            "tests/unit/popupThemeContrast.test.mjs#dangerContrast",
+            "docs/BUG_REPORTS.md",
+            "docs/HISTORY.md",
+            "docs/PRINCIPLES.md",
+            "CLAUDE.md"
+          ],
+          "plan": "docs/roadmap/plans/RM-59.md"
         },
         {
           "id": "RM-60",
@@ -5734,14 +5884,14 @@
         {
           "id": "RM-69",
           "name": "폰 폭에서 영상이 연습 줄을 덮음",
-          "size": "M",
+          "size": "S",
           "after": [],
           "soft": [],
           "questions": [],
           "defaults": [],
           "stage": null,
           "pr": null,
-          "what": "폰 폭(390x720)에서 영상 패널을 열면(엄지 줄의 영상으로 채우기) .video-body 그리드의 영상 칸 줄이 2px 로만 잡힌다. 그래서 높이 200px 인 .video-frame(aspect-ratio 16/9, 자식은 absolute)이 그 밑의 연습 줄(#videoPractice · 고른 블록 반복 · 구간 풀기)을 182px 덮는다. 그 단추들은 영상 위에 그려지고 눌린다. 측정: gridTemplateRows 2px 0px 155px …, frame y262 h200, practice y280. 밝게 · 어둡게 모두 났고 세 번 다 같았다. 넓은 판(1200 · 1600, 띠)에서는 나지 않는다. RM-18 은 이 CSS 를 건드리지 않았다(305bbe1e..8c639a85 diff 에 video-frame · video-body 변경 없음). 영상 칸의 aspect-ratio 높이가 그리드 줄 크기에 들어가지 않는 것으로 보인다(추론). 화면 사진은 RM-18 의 시험 화면 20261103-154446-3.jpg",
+          "what": "폰 폭(390×720)에서 영상 패널을 열면 `.video-body` 그리드가 영상 칸(`.video-frame`, aspect-ratio 16/9, 자식이 모두 absolute) 줄을 테두리 2px 로만 잡는다. 실제 그려지는 높이는 200px 이라 그 밑의 연습 줄(#videoPractice)을 182px 덮고, 연습 줄 단추가 영상 위에 그려지고 눌린다. 영상 칸 줄이 16:9 높이를 차지하게 고쳐 연습 줄이 영상 아래에서 시작하게 한다. 같은 폰 폭 영상 패널 문제인 RM-73(유튜브 링크 줄이 패널 폭을 넓힘)과 손댈 자리(index.html 의 ≤1040 · ≤720 영상 CSS)가 겹친다.",
           "kind": "bug",
           "seat": "code",
           "addedAt": "2026-11-03T06:45:01Z",
@@ -5752,19 +5902,28 @@
             "side": "feature",
             "why": "RM-18 마무리의 폰 폭(390px) 브라우저 확인에서 봄"
           },
-          "slug": "phone-video-frame-covers-practice-row"
+          "slug": "phone-video-frame-overlaps-practice-row",
+          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "files": [
+            "index.html",
+            "tests/unit/videoPanelMarkup.test.mjs",
+            "docs/BUG_REPORTS.md",
+            "docs/PRINCIPLES.md",
+            "docs/roadmap/ROADMAP.json"
+          ],
+          "plan": "docs/roadmap/plans/RM-69.md"
         },
         {
           "id": "RM-70",
           "name": "인쇄에 영상 띠 크기 손잡이(.resize-divider)가 찍힌다",
-          "size": "M",
+          "size": "S",
           "after": [],
           "soft": [],
           "questions": [],
           "defaults": [],
           "stage": null,
           "pr": null,
-          "what": "RM-45 인쇄 확인 중 찾음: headless Chrome printToPDF 로 찍으면 격자 바로 밑에 회색 막대(48×4px)가 나온다. .resize-divider 가 index.html @media print 의 숨김 목록에 없어 ::before 손잡이가 종이에 찍힌다(고치기 전 · 뒤 PDF 모두). 숨김 목록에 .resize-divider 를 더하면 된다.",
+          "what": "폭 1040px 아래 화면에서 인쇄하면, 영상 띠 크기 손잡이(.resize-divider)의 ::before 막대(48×4px 회색)가 격자 밑에 찍힌다. index.html 의 @media print 숨김 목록에 .resize-divider 가 빠져서다. RM-45 의 인쇄 확인 중에 찾은 것이고, RM-44 가 .coachmark 를 목록에 더한 것과 같은 꼴로 목록에 한 이름을 더해 고친다.",
           "kind": "bug",
           "seat": "code",
           "addedAt": "2026-11-03T07:27:22Z",
@@ -5776,19 +5935,28 @@
             "side": "feature",
             "why": "앱의 인쇄 CSS(index.html @media print) 숨김 목록 누락 — 실제 Chrome printToPDF 결과에 보인다"
           },
-          "slug": "print-hides-resize-divider"
+          "slug": "print-hide-resize-divider",
+          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "files": [
+            "index.html",
+            "tests/unit/countSheet.test.mjs#printHiddenClasses",
+            "docs/BUG_REPORTS.md"
+          ],
+          "plan": "docs/roadmap/plans/RM-70.md"
         },
         {
           "id": "RM-71",
           "name": "문서 라벨 대조: 단위 시험은 strings 표를 안 보고 CLI 는 본다",
-          "size": "M",
+          "size": "S",
           "after": [],
           "soft": [],
-          "questions": [],
+          "questions": [
+            "Q136"
+          ],
           "defaults": [],
           "stage": null,
           "pr": null,
-          "what": "tests/unit/checkDocs.test.mjs 의 「지금 두 문서의 라벨 인용이 모두 화면에 있다」는 checkDocLabels 를 strings.js LABELS 표 없이 불러, 라벨을 src/domain/strings.js 로 옮기면(예: '{n}개 함께') node tools/check-docs.mjs 는 초록인데 단위 시험만 「화면 어디에도 없다」로 붉다. RM-48 에서 '2개 함께' 를 strings 표로 옮기다 겪었고, 라벨을 코드 한 자리 템플릿으로 두어 피했다. 두 길이 같은 표를 보게 맞춰야 한다(CLAUDE.md 는 새 글자를 표에 두라고 한다).",
+          "what": "tests/unit/checkDocs.test.mjs 의 「지금 두 문서의 라벨 인용이 모두 화면에 있다」(118줄)와 「RM-16 새 라벨…」(232줄)은 checkDocLabels 를 문자열 표·명령 등록부 없이 부른다. 그래서 라벨을 src/domain/strings.js 의 `{n}` 틀로 옮기면 tools/check-docs.mjs(145줄, 표를 넘긴다)는 초록인데 단위 시험만 붉어진다. 화면 파일 읽기와 표 글자 모으기를 한 모듈로 묶어 두 길이 같은 입력으로 대조하게 하고, 이것이 다시 갈라지면 시험이 붉어지게 한다. 판의 다른 항목(RM-59 · 69 · 70 · 72 · 73 · 74)과 겹치는 일은 없다.",
           "kind": "bug",
           "seat": "rules",
           "addedAt": "2026-11-03T12:23:46Z",
@@ -5800,19 +5968,46 @@
             "side": "feature",
             "why": "이 저장소의 문서 검사 시험 코드 탓 — RM-48 에서 같은 트리로 CLI 초록 · 단위 시험 붉음을 재었다"
           },
-          "slug": "check-docs-unit-test-ignores-strings-table"
+          "slug": "doc-label-check-same-tables-in-test-and-cli",
+          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "files": [
+            "tools/docLabelSources.mjs",
+            "tools/check-docs.mjs#readScreenFiles",
+            "tests/unit/checkDocs.test.mjs#repoScreenFiles",
+            "tests/unit/checkDocs.test.mjs#repoDocs",
+            "CLAUDE.md",
+            "docs/PRINCIPLES.md",
+            "BUG_REPORTS.md"
+          ],
+          "effects": [
+            {
+              "metric": "rework",
+              "way": "down",
+              "size": "",
+              "days": 14
+            },
+            {
+              "metric": "testRed",
+              "way": "down",
+              "size": "",
+              "days": 14
+            }
+          ],
+          "plan": "docs/roadmap/plans/RM-71.md"
         },
         {
           "id": "RM-72",
           "name": "/clips/ 가 숨은 파일(.pose 짝 파일 · .history)도 내준다",
-          "size": "M",
+          "size": "S",
           "after": [],
           "soft": [],
-          "questions": [],
+          "questions": [
+            "Q134"
+          ],
           "defaults": [],
           "stage": null,
           "pr": null,
-          "what": "server.py 의 /clips/<path> 정적 내주기가 점으로 시작하는 경로 조각을 거르지 않아 GET /clips/video-clip/<프로젝트>/.pose/<파일>.json 이 200 이다(RM-30 브라우저 시험 중 curl 로 잼). 짝 파일은 /api/pose/* 로만 읽도록 정했고 RM-30 에서 /api/pose 쪽은 숨은 조각을 거절하게 고쳤지만, /clips/ 경로는 이 항목 밖이라 손대지 않았다. 숨은 조각을 404 로 거르면 된다.",
+          "what": "server.py 의 /clips/<경로> 정적 내주기(_serve_clip)와 HEAD /api/clips/ 는 _clip_file 이 '.' · '..' 만 버리고 점으로 시작하는 조각을 거르지 않는다. 그래서 클립 곁 .pose 짝 파일과, 데이터 루트 아래 projects/.history · .trash 의 안무표 판까지 /clips/ 로 읽힌다. 클립 경로를 푸는 한 자리(_clip_file)에서 숨은 조각을 거절해 404 로 막는다. 정적 파일 쪽 _hidden 과 /api/pose 쪽 _pose_files 가 이미 하는 거름을 클립 길에도 맞추는 일이다.",
           "kind": "bug",
           "seat": "code",
           "addedAt": "2026-11-03T12:39:51Z",
@@ -5824,19 +6019,30 @@
             "side": "feature",
             "why": "이 저장소 server.py 의 경로 거르기 빈틈"
           },
-          "slug": "clips-route-serves-hidden-files"
+          "slug": "clips-route-rejects-hidden-segments",
+          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "files": [
+            "server.py#_clip_file",
+            "server.py#_pose_files",
+            "tests/server.test.mjs",
+            "docs/BUG_REPORTS.md",
+            "docs/PRINCIPLES.md"
+          ],
+          "plan": "docs/roadmap/plans/RM-72.md"
         },
         {
           "id": "RM-73",
           "name": "폰 폭에서 유튜브 링크 줄이 영상 패널 폭을 넓혀 오른쪽이 잘림",
-          "size": "M",
+          "size": "S",
           "after": [],
           "soft": [],
-          "questions": [],
+          "questions": [
+            "Q137"
+          ],
           "defaults": [],
           "stage": null,
           "pr": null,
-          "what": "360~430px 폭에서 ① 영상 고르기에 유튜브 링크가 걸려 있으면 #ytUrlGroup(.yt-url-group — 배지 · 주소 칸 · 제목 칩 · 단추)이 줄바꿈 없이 약 616px 의 min-content 를 가져, 열 정의가 없는 .video-body(display:grid, 기본 auto 열)의 열을 616px 로 넓힌다. .video-body 는 overflow-x:hidden 이라 패널 오른쪽(도구 ? 단추 · 차례 줄 오른쪽 단추 들)이 화면 밖으로 잘려 보이지도 눌리지도 않는다. 잰 값: 헤드리스 Chrome 360×900, getComputedStyle(#videoBody).gridTemplateColumns=616px, #videoTools 폭 616px(뷰포트 360), 요소를 하나씩 숨겨 보니 #ytUrlGroup 을 숨기면 311px 로 준다. 고칠 길 후보: .video-body 에 grid-template-columns:minmax(0,1fr), 또는 .yt-url-group 을 감싸기. RM-54 작업 중 발견.",
+          "what": "360~430px 폭에서 제목 칩이 붙은 유튜브 링크 줄(#ytUrlGroup)이 줄바꿈 없는 min-content(약 616px)로 열 정의 없는 .video-body 의 auto 열을 넓혀, 패널 오른쪽(도구 `?` · 차례 줄 오른쪽 단추)이 화면 밖으로 잘려 보이지도 눌리지도 않는다. 본문 열을 패널 폭에 묶어(grid-template-columns: minmax(0, 1fr)) 링크 줄이 열을 넓히지 못하고 제 안에서 줄어들게 한다 — 같은 index.html 을 고치는 RM-69(폰 폭에서 영상이 연습 줄을 덮음)와 파일만 겹치고, 서로의 코드를 부르지 않는다.",
           "kind": "bug",
           "seat": "code",
           "addedAt": "2026-11-03T13:29:46Z",
@@ -5848,7 +6054,49 @@
             "side": "feature",
             "why": "앱 CSS 배치 결함(영상 패널 그리드 열이 min-content 로 넓어짐)"
           },
-          "slug": "video-panel-youtube-link-row-widens-column-on-phone"
+          "slug": "video-body-column-bound-to-panel-width",
+          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "files": [
+            "index.html",
+            "tests/unit/videoPanelMarkup.test.mjs#mediaBlocks",
+            "docs/BUG_REPORTS.md"
+          ],
+          "plan": "docs/roadmap/plans/RM-73.md"
+        },
+        {
+          "id": "RM-74",
+          "name": "루틴 편집 보드를 처음 열면 비고 열이 60px 로 잘린다",
+          "size": "S",
+          "after": [],
+          "soft": [],
+          "questions": [
+            "Q135"
+          ],
+          "defaults": [],
+          "stage": null,
+          "pr": null,
+          "what": "지금 렌더 순서는 boards(②) 다음에 패널(④)이다. 그래서 루틴 보드는 편집 패널이 아직 display:none 인 채로 그려지고, 비고 칸 폭이 0으로 재어져 --noteW 가 하한 60px 에 머문다. 패널을 연 그 렌더 안에서 루틴 보드의 비고 폭을 한 번 더 재어, 처음 열 때도 내용(예: 160px)에 맞게 한다. RM-42(비고 칸 폭 한 번 읽기)가 만든 측정 함수 setNoteWidth 를 그대로 쓰므로 판의 다른 항목과 겹치지 않는다. 다만 RM-42 는 이미 병합되어 선행으로 적지 않는다.",
+          "kind": "bug",
+          "seat": "code",
+          "addedAt": "2026-11-04T02:14:56Z",
+          "found": {
+            "by": "claude",
+            "kind": "bug",
+            "in": "RM-42",
+            "at": "2026-11-04T02:14:56Z",
+            "side": "feature",
+            "why": "RM-42 브라우저 확인 중 8742 에서 --noteW 쓰기를 가로채 기록: 열 때는 쓰기 없음(60 그대로), 박자 +1/-1 뒤 panel=flex 에서 160px"
+          },
+          "slug": "routine-board-note-width-after-panel-opens",
+          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T09:26:14+09:00)",
+          "files": [
+            "src/app/render.js#createRenderer",
+            "src/ui/boardView.js#adjustNoteColumnWidth",
+            "tests/unit/routineNoteWidth.test.mjs",
+            "docs/ARCHITECTURE.md",
+            "BUG_REPORTS.md"
+          ],
+          "plan": "docs/roadmap/plans/RM-74.md"
         }
       ]
     }
@@ -6431,6 +6679,18 @@
       ],
       "reportedAt": "2026-11-03",
       "fixedBy": "RM-73"
+    },
+    {
+      "id": "BUG-42",
+      "title": "루틴 편집 보드를 처음 열면 비고 열이 60px 로 잘린다",
+      "symptom": "app/render 의 apply 가 boards(②)를 패널(④ routineEditor.sync 가 display:flex)보다 먼저 그려, 루틴 보드의 비고 칸 폭을 패널이 display:none 인 채로 잰다 — 숨은 칸은 폭 0 이라 --noteW 가 하한 60px 가 되고, 'Air Step 2 (8x1 : 1 [4])' 같은 비고가 160px 필요한데 60px 칸에 넘친다. 박자를 바꾸는 등 다시 그리면 160px 로 맞는다. RM-42 전(옛 0px+scrollWidth)도 숨은 칸 scrollWidth 가 0 이라 같다 — RM-42 가 만든 것이 아니다. 패널을 연 뒤 루틴 보드의 adjustNoteColumnWidth 를 한 번 더 부르거나 렌더 차례를 바꾸는 길.",
+      "elements": [
+        {
+          "name": "루틴 편집 보드를 처음 열면 비고 열이 60px 로 잘린다"
+        }
+      ],
+      "reportedAt": "2026-11-04",
+      "fixedBy": "RM-74"
     }
   ],
   "shared": [
