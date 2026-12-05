@@ -1916,6 +1916,10 @@
       overflow-x: hidden;
       padding: 10px;
       display: grid;
+      /* ⚠ 열을 패널 폭에 묶는다(RM-73 · 2026-12-05). 열 정의가 없으면 auto 열을 안의 nowrap 줄(유튜브 링크 줄의
+         제목 칩)이 min-content 로 넓혀, 360 폭에서 열이 720px 가 되고 패널 오른쪽 단추가 화면 밖으로 잘렸다.
+         minmax(0, 1fr) 이면 열은 패널 폭이고, 링크 줄은 제 안에서 줄어든다(주소 칸 먼저, 칩은 말줄임). */
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--sp-2);
       align-content: start;
     }
@@ -1928,7 +1932,14 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       border-radius: var(--r-2);
+      /* ⚠⚠ hidden 이 아니라 **clip** 이다(RM-69 · 2026-12-05). 이 칸은 `.video-body` grid 의 항목이고 자식이 모두
+         absolute 라 안에서 잴 내용 높이가 0 이다. overflow: hidden 이면 칸이 **스크롤 칸**이 되어, grid 의 줄 크기
+         셈이 이 칸의 최소 높이를 aspect-ratio 가 아니라 0 으로 본다 — 줄은 테두리 2px 로 잡히고 칸은 16:9(390 폭에서
+         200px)로 그려져 밑의 연습 줄을 덮었다(넓은 옆 패널에서도). clip 은 똑같이 잘라 모서리를 둥글리지만 스크롤
+         칸이 아니어서 줄이 16:9 높이를 받는다. hidden 은 clip 을 모르는 옛 브라우저를 위한 앞줄이다.
+         띄운 창(`data-videofloat`)만 `resize` 가 clip 에 걸리지 않아 hidden 으로 되돌린다 — 아래 그 규칙을 보라. */
       overflow: hidden;
+      overflow: clip;
       background: var(--black);
       border: 1px solid rgba(var(--muted-rgb), 0.16);
     }
@@ -1982,8 +1993,11 @@
       bottom: 18px;
       box-shadow: var(--shadow);
       border-color: rgba(var(--accent-rgb), 0.55);
-      /* 오른쪽 아래 모서리로 크기 조절. 세로는 aspect-ratio 가 정하므로 가로만 연다. */
+      /* 오른쪽 아래 모서리로 크기 조절. 세로는 aspect-ratio 가 정하므로 가로만 연다.
+         ⚠ resize 는 overflow 가 visible · clip 이면 걸리지 않는다 — 기본 `.video-frame` 의 clip(RM-69)을 여기서만
+           hidden 으로 되돌린다. fixed 라 grid 줄 셈에 들지 않으니 hidden 이어도 줄이 무너지지 않는다. */
       resize: horizontal;
+      overflow: hidden;
     }
     body[data-videofloat="on"] .video-float-bar {
       display: flex;
@@ -2009,7 +2023,8 @@
     /* 좁은 화면에서는 띄우지 않는다 — 영상이 이미 안무표 위를 차지한다. */
     @media (max-width: 1040px) {
       .only-wide:not(#_) { display: none; }
-      body[data-videofloat="on"] .video-frame { position: relative; width: 100%; right: auto; bottom: auto; box-shadow: none; resize: none; }
+      /* ⚠ overflow: clip 으로 되돌린다 — 흐름 속 grid 항목으로 돌아오므로 hidden 이면 줄이 2px 로 무너진다(RM-69). */
+      body[data-videofloat="on"] .video-frame { position: relative; width: 100%; right: auto; bottom: auto; box-shadow: none; resize: none; overflow: clip; }
       body[data-videofloat="on"] .video-frame-slot { display: none; }
       body[data-videofloat="on"] .video-float-bar { display: none; }
     }
@@ -2100,7 +2115,9 @@
     /* ⚠ **열렸을 때만** display 를 준다. `.vstep > .vstep-body { display: grid }` 로 두면 그 규칙이
        `<details>` 의 기본 숨김을 이겨서, 접어도 안이 그대로 보인다(2026-09-12 에 실제로 그랬다 —
        개발 원칙 U-12 가 경고하는 바로 그것이다). 닫힌 동안에는 어떤 display 도 주지 않는다. */
-    .vstep[open] > .vstep-body, .vsub[open] > .vstep-body { display: grid; gap: 6px; padding: 4px 0 2px; }
+    /* ⚠ 열을 카드 폭에 묶는다(RM-73) — `.video-body` 와 같은 까닭이다. 열 정의가 없으면 링크 줄(제목 칩 nowrap)의
+       min-content 가 이 auto 열을 넓혀, 본문 열을 묶어도 카드 안에서 링크 줄이 734px 로 넘쳤다(360 폭). */
+    .vstep[open] > .vstep-body, .vsub[open] > .vstep-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 4px 0 2px; }
     /* 「세로선이 어긋날 때」는 한 단 더 들어간다 — 같은 꼴이되 색을 낮춰 단계와 구별한다. */
     .vsub > summary { color: var(--muted); font-weight: 700; }
     .vsub { border-top: none; padding-top: 0; }

@@ -418,3 +418,51 @@ test('[RM-55 요구 1] 기본 테마의 길 그리기는 SVG 를 걷고 단추�
   assert.ok(setTheme, 'main.js 의 setTheme 이 있어야 한다');
   assert.match(setTheme[1], /views\.video\?\.redrawFlow\(\)/, 'setTheme 이 테마를 바른 뒤 차례 줄을 다시 그려야 한다');
 });
+
+// ── RM-69 · RM-73 — 폰 폭 영상 패널: 영상 칸 줄의 붕괴와 본문 열의 넓어짐 ─────────────────────────────
+// `.video-body` 는 열 정의 없는 grid 였다. ① 영상 칸(`.video-frame`, aspect-ratio 16/9, 자식이 모두 absolute)이
+// `overflow: hidden` 이라 **스크롤 칸**이 되면, grid 의 줄 크기 셈은 그 칸의 최소 높이를 aspect-ratio 가 아니라 0 으로
+// 보아 줄을 테두리 2px 로 잡는다 — 칸은 200px 로 그려지며 밑의 연습 줄을 덮었다(390×720 에서 151~182px,
+// 넓은 옆 패널에서도 81~163px — 2026-12-05 헤드리스 Chrome 으로 잼). 같은 조건에서 `overflow: clip` 만 바꾸면 줄이
+// 200.25px 로 선다(스크롤 칸이 아니어서). ② 열 정의가 없으면 auto 열을 유튜브 링크 줄(제목 칩 nowrap)의
+// min-content 가 넓혀 360 폭에서 열이 720px 가 됐다. 배치는 node 로 못 재니 CSS **글**로 두 고침이 남아 있는지 잰다
+// (실제 배치는 tests/browser/videoPanelPhone.test.mjs 가 잰다).
+
+/** 선택자 목록에 `sel` 이 그대로 든 규칙들의 `prop` 선언을 **모두** 차례대로(한 규칙 안에 둘 있어도 — 뒤의 것이 이긴다). */
+// @complexity time=O(n) space=O(n) cc=3
+function allDeclsFor(block, sel, prop) {
+  const norm = (s) => s.replace(/\s+/g, ' ').trim();
+  const out = [];
+  for (const m of block.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!m[1].split(',').map(norm).includes(norm(sel))) continue;
+    for (const v of m[2].matchAll(new RegExp(`(?:^|;|\\s)${prop}\\s*:\\s*([^;]+)`, 'g'))) out.push(v[1].trim());
+  }
+  return out;
+}
+
+test('[RM-73 요구 4] 영상 본문의 열은 패널 폭에 묶여 있다', () => {
+  assert.equal(declsFor(ALL_WIDTHS, '.video-body', 'grid-template-columns').at(-1), 'minmax(0, 1fr)',
+    '미디어 밖 `.video-body` 에 grid-template-columns: minmax(0, 1fr) 가 있어야 한다 — 없으면 링크 줄이 열을 넓힌다');
+  for (const cond of ['(max-width: 1040px)', '(max-width: 720px)']) {
+    for (const b of mediaBlocks(CSS_TEXT, cond)) {
+      for (const v of declsFor(b, '.video-body', 'grid-template-columns')) {
+        assert.equal(v, 'minmax(0, 1fr)', `@media ${cond} 의 \`.video-body\` 가 열을 「${v}」 로 되돌린다`);
+      }
+    }
+  }
+  // 링크 줄은 차례 카드 본문(`.vstep-body`, 역시 grid) 안에 있다 — 그 열도 묶여야 카드 안에서 넘치지 않는다.
+  assert.equal(declsFor(ALL_WIDTHS, '.vstep[open] > .vstep-body', 'grid-template-columns').at(-1), 'minmax(0, 1fr)',
+    '열린 차례 카드의 본문(`.vstep[open] > .vstep-body`)도 grid-template-columns: minmax(0, 1fr) 여야 한다');
+});
+
+test('[RM-69 요구 2] 흐름 속 영상 칸은 스크롤 칸이 아니다 — overflow: clip, 띄운 창만 hidden', () => {
+  assert.equal(allDeclsFor(ALL_WIDTHS, '.video-frame', 'overflow').at(-1), 'clip',
+    '미디어 밖 `.video-frame` 의 마지막 overflow 는 clip 이어야 한다 — hidden 이면 grid 줄이 2px 로 무너진다');
+  // 띄운 창은 `resize: horizontal` 을 쓴다 — resize 는 overflow: clip 에 걸리지 않으니 그 규칙만 hidden 으로 되돌린다.
+  const FLOAT = 'body[data-videofloat="on"] .video-frame';
+  assert.equal(declsFor(ALL_WIDTHS, FLOAT, 'resize').at(-1), 'horizontal', '띄운 창은 가로로 크기를 바꿀 수 있어야 한다');
+  assert.equal(allDeclsFor(ALL_WIDTHS, FLOAT, 'overflow').at(-1), 'hidden', '띄운 창은 resize 가 걸리게 overflow: hidden 이어야 한다');
+  // 좁은 화면은 띄운 창을 흐름 속으로 되돌린다 — 거기서는 다시 clip 이어야 줄이 무너지지 않는다.
+  const narrow = mediaBlocks(CSS_TEXT, '(max-width: 1040px)').flatMap((b) => allDeclsFor(b, FLOAT, 'overflow'));
+  assert.equal(narrow.at(-1), 'clip', '≤1040 에서 흐름으로 되돌린 띄운 창은 overflow: clip 이어야 한다');
+});
