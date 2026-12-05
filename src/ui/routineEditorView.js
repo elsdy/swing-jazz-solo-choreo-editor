@@ -26,10 +26,6 @@ import { isRoutineOverlayMode as layoutIsRoutineOverlayMode } from './layout.js'
 import { commandById } from '../domain/commands.js';
 import { iconLabel } from './icon.js';
 
-/** `빠른 배치` — 글자의 주인은 명령 등록부다(RM-09). 메인 표의 버튼과 같은 글자여야 한다. */
-const QUICK_PLACE_LABEL = commandById('quickPlace').button;
-const QUICK_PLACE_ICON = commandById('quickPlace').icon;
-
 /** 루틴 편집기 보드의 store 상 id. usecases/store.BOARD_ROUTINE 과 같은 문자열이다(ui 는 usecases 를 import 하지 않는다). */
 const BOARD_ROUTINE = 'routine';
 
@@ -162,7 +158,7 @@ export function createRoutineEditorView(deps) {
     if (!reQuickPlaceBtn) return;
     const on = !!store.session.quickPlaceMode[BOARD_ROUTINE];
     reQuickPlaceBtn.className = on ? CLS.quickBtnActive : CLS.ghost;
-    iconLabel(reQuickPlaceBtn, QUICK_PLACE_ICON, QUICK_PLACE_LABEL);   // 4826
+    iconLabel(reQuickPlaceBtn, commandById('quickPlace').icon, commandById('quickPlace').button);   // `빠른 배치` — 글자의 주인은 등록부(RM-09), 그릴 때 읽는다(언어, RM-78) · 4826
   }
 
   /** Dirty.routineEditor 의 적용점. 위 ①~⑤ 를 store 에서 재도출한다. */

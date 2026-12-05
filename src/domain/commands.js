@@ -28,13 +28,63 @@
  * @property {string} [title]    버튼의 툴팁 몸말. 없으면 라벨. 지금 글쇠는 commandTitle 이 뒤에 붙인다
  */
 
-/** @param {CommandDef} c */
-const def = (c) => Object.freeze({
-  ...c,
-  keys: Object.freeze([...(c.keys || [])]),
-  alsoKeys: Object.freeze([...(c.alsoKeys || [])]),
-  whileTyping: !!c.whileTyping,
-});
+// ── 언어 (2026-12-05, RM-78) ────────────────────────────────────────────────
+// 명령의 글자 넷(label · hint · button · title)은 **게터**다 — 지금 고른 언어의 글자 표(`useCommandTexts`)에
+// 그 id · 그 칸이 있으면 그것을, 없으면 이 파일의 한국어를 준다(빠진 칸은 한국어로 떨어진다).
+// 게터로 둔 까닭: `HOTKEY_ACTIONS`(domain/hotkeys) 처럼 이 표에서 **모듈을 불러올 때** 걸러 둔 목록이 있어,
+// 목록을 갈아 끼우면 그쪽이 옛 글자에 남는다. 같은 객체가 언어만 바꿔 답하면 걸러 둔 목록도 함께 바뀐다.
+// ⚠ 한국어가 원본이다. 이 파일의 원문은 그대로 한국어로 두고(시험 · 원칙 검사기가 원문을 읽는다), 다른 언어는
+//   domain/stringsEn 같은 표에서 덮는다. 언어를 고르는 것은 조립 층(app)이 부팅 때 한 번 — domain/language.
+/** @type {Readonly<Record<string, Partial<Record<'label'|'hint'|'button'|'title', string>>>>|null} */
+let commandTexts = null;
+const TEXT_FIELDS = Object.freeze(['label', 'hint', 'button', 'title']);
+
+/**
+ * 명령 글자를 덮을 표를 고른다. `null` 이면 한국어(원본) 그대로.
+ * @complexity time=O(1) space=O(1) cc=2
+ * @param {Readonly<Record<string, object>>|null} table id → { label?, hint?, button?, title? }
+ */
+export function useCommandTexts(table) {
+  commandTexts = table && typeof table === 'object' ? table : null;
+}
+
+/**
+ * 덮지 않은 원본(한국어) 글자. 마크업에 남은 한국어 글자를 알아볼 때 쓴다(ui/markupLanguage).
+ * @complexity time=O(1) space=O(1) cc=1
+ * @param {string} id
+ * @param {'label'|'hint'|'button'|'title'} field
+ * @returns {string|undefined}
+ */
+export function commandBaseText(id, field) {
+  return BASE_TEXTS.get(id)?.[field];
+}
+
+/** id → 원본 글자 넷. def 가 채운다. */
+const BASE_TEXTS = new Map();
+
+/**
+ * @complexity time=O(1) space=O(1) cc=3
+ * @param {CommandDef} c
+ */
+const def = (c) => {
+  const base = {};
+  for (const f of TEXT_FIELDS) if (c[f] !== undefined) base[f] = c[f];
+  BASE_TEXTS.set(c.id, Object.freeze(base));
+  const out = {
+    ...c,
+    keys: Object.freeze([...(c.keys || [])]),
+    alsoKeys: Object.freeze([...(c.alsoKeys || [])]),
+    whileTyping: !!c.whileTyping,
+  };
+  // 원본에 있는 칸만 게터로 — 원본에 없는 칸(버튼 없는 명령의 button)은 언어가 바뀌어도 생기지 않는다.
+  for (const f of Object.keys(base)) {
+    Object.defineProperty(out, f, {
+      enumerable: true,
+      get() { const t = commandTexts?.[c.id]?.[f]; return typeof t === 'string' && t ? t : base[f]; },
+    });
+  }
+  return Object.freeze(out);
+};
 
 /**
  * 이 앱의 명령 전부.

@@ -246,16 +246,34 @@ export const LABELS = Object.freeze({
   'favorite.quickPlace.title': FAVORITE_QUICK,
 });
 
+// ── 언어 (2026-12-05, RM-78) ────────────────────────────────────────────────
+// 위 LABELS(한국어)가 **원본**이고 키의 목록이다. 다른 언어의 표(domain/stringsEn 의 LABELS_EN)는 같은 키에
+// 글자만 덮는다 — 그 표에 없는 키는 한국어로 떨어진다. 언어를 고르는 것은 조립 층이 부팅 때 한 번(domain/language).
+// ⚠ 덮는 표에만 있고 LABELS 에 없는 키는 없는 키다 — `str` 이 여전히 던진다(키의 주인은 LABELS 하나).
+/** @type {Readonly<Record<string, string>>|null} */
+let overrideLabels = null;
+
+/**
+ * 글자를 덮을 표를 고른다. `null` 이면 한국어(원본) 그대로.
+ * @complexity time=O(1) space=O(1) cc=2
+ * @param {Readonly<Record<string, string>>|null} table
+ */
+export function useLabels(table) {
+  overrideLabels = table && typeof table === 'object' ? table : null;
+}
+
 /**
  * 표의 글자. 없는 키는 던진다 — 오타가 빈 단추로 조용히 지나가지 않게.
- * @complexity time=O(1) space=O(1) cc=2
+ * 덮는 표(useLabels)에 그 키가 있으면 그 글자를, 없으면 한국어를 준다.
+ * @complexity time=O(1) space=O(1) cc=4
  * @param {string} key
  * @returns {string}
  */
 export function str(key) {
   const value = LABELS[key];
   if (value === undefined) throw new Error(`라벨 표에 없는 키: ${key}`);
-  return value;
+  const local = overrideLabels ? overrideLabels[key] : undefined;
+  return typeof local === 'string' && local ? local : value;
 }
 
 /**

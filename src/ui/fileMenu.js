@@ -15,8 +15,12 @@ import { saveTargetState } from './statusBar.js';
 import { commandById } from '../domain/commands.js';
 import { fill, str } from '../domain/strings.js';
 
-/** 이름이 비었을 때 제목에 적는 말. 파일 이름이 아니라 **표시용**이다. */
-export const UNTITLED = str('file.untitled');
+/**
+ * 이름이 비었을 때 제목에 적는 말. 파일 이름이 아니라 **표시용**이다.
+ * 상수가 아니라 함수다(RM-78) — 모듈을 불러오는 때는 조립 층이 언어를 고르기 전이라, 상수로 두면 늘 한국어에 남는다.
+ * @complexity time=O(1) space=O(1) cc=1
+ */
+export const untitledName = () => str('file.untitled');
 
 /**
  * @param {{
@@ -90,9 +94,9 @@ export function createFileMenu(options = {}) {
     syncSaveNote();
     if (!nameEl) return;
     const value = (input && input.value || '').trim();
-    nameEl.textContent = value || UNTITLED;
+    nameEl.textContent = value || untitledName();
     // 이름이 길면 버튼이 줄여서 보여 주므로(text-overflow), 전체는 툴팁에 남긴다.
-    nameEl.title = value || UNTITLED;
+    nameEl.title = value || untitledName();
   }
 
   function isOpen() {
