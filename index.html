@@ -1762,8 +1762,12 @@
       background: transparent; border: none; cursor: pointer;
       font-size: var(--fs-2); color: var(--text, var(--text));
     }
+    /* 지우기는 늘 빨간 글자다(RM-59) — 빨강이 :hover 에만 있어 손가락(hover 없음)에서는 다른 줄과 같은 색이었다.
+       hover 는 배경만 바꾼다. 전역 button.danger(빨간 통)와 구체성이 같아 이 규칙이 그 뒤에 있어야 이긴다.
+       대비(3:1)는 tests/unit/popupThemeContrast.test.mjs 가 테마마다 잰다. */
+    .routine-action-popup button.danger { color: var(--danger); }
     .routine-action-popup button:hover { background: rgba(var(--routine-rgb), 0.25); }
-    .routine-action-popup button.danger:hover { background: rgba(var(--danger-rgb), 0.25); color: var(--danger); }
+    .routine-action-popup button.danger:hover { background: rgba(var(--danger-rgb), 0.25); }
     .routine-action-popup button:disabled { opacity: 0.4; cursor: default; }
     .routine-action-popup button:disabled:hover { background: transparent; }
     /* 블록 팝업의 「몇 번째 카운트에서」(RM-16) — 2..N 단추를 가로로 늘어놓는다. */
@@ -3054,6 +3058,9 @@
       color: var(--t-dim);
       border-bottom-color: rgba(var(--t-glow), 0.18);
     }
+    /* 팝업의 지우기 — 위 `:root[data-theme] button`(글자 --t-ink)이 기본 `.routine-action-popup button.danger` 와
+       구체성이 같고 뒤에 있어 테마에서는 빨강을 덮었다(RM-59, 390px 손가락 탭으로 잼). 뜻이 있는 색이라 테마에서도 --danger 로 되살린다. */
+    :root[data-theme] .routine-action-popup button.danger { color: var(--danger); }
 
     /* ── 작업 차례 = **길** ──────────────────────────────────────────────────
        사용자가 건네준 `boot-flow.html` 의 길을 이 띠 크기로 옮겼다(2026-09-21).

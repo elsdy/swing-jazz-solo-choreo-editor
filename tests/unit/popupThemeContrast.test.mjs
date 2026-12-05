@@ -206,3 +206,76 @@ test('[RM-56 요구 3] 팝업 제목 규칙에 white-rgb 글자색이 없다', (
   const broken = HTML.replace('</style>', `${TITLE} { border-bottom: 1px solid #fff; }\n</style>`);
   assert.deepEqual(pinnedWhite(broken), ['border-bottom: 1px solid #fff']);
 });
+
+// ── RM-59: 팝업의 지우기 단추가 손가락(hover 없음)에서는 빨갛지 않았다 ─────────────────────────────
+// 빨강이 `.routine-action-popup button.danger:hover` 에만 있어, 폰에서 블록을 탭해 띄운 팝업의 `지우기` 는
+// 다른 줄과 같은 글자색(기본 rgb(229,231,235))이었다(390px · hasTouch 브라우저로 네 테마 모두 재현).
+// 블록 · 루틴 블록 · 마디 · 파트 팝업이 이 한 규칙을 함께 쓴다. 대비 기준은 결정대로 3:1(눈에 띄는 단추 글자) —
+// 뜻을 담은 색(--danger)은 테마가 바꾸지 않는다는 규칙(index.html 머리 주석)을 지키려고 본문 기준 4.5 를 쓰지 않는다.
+const DANGER = `${POPUP} button.danger`;
+const DANGER_MIN = 3;
+
+/** 테마마다 지우기 단추의 기본 글자색과 팝업 바탕의 대비 — { 테마: { color, background, ratio } }. 못 풀면 ratio 는 NaN. */
+// @complexity time=O(t·r·s) space=O(t) cc=3
+function dangerContrast(html) {
+  const all = rules(html);
+  const out = {};
+  for (const [theme, tokens] of Object.entries(themeTokens(html))) {
+    const background = ruleValue(all, POPUP, 'background', theme);
+    const color = dangerColor(all, theme);
+    const bg = resolveColor(tokens, background);
+    const fg = bg && resolveColor(tokens, color, bg);
+    out[theme] = { color, background, ratio: fg ? +contrast(fg, bg).toFixed(2) : NaN };
+  }
+  return out;
+}
+
+/**
+ * 테마에서는 `:root[data-theme] button`(글자 --t-ink)이 기본 `.routine-action-popup button.danger` 와 구체성이 같고
+ * 뒤에 있어 이긴다 — ruleValue 는 그 일반 규칙을 보지 않으므로, 테마에서는 `:root[data-theme] …` 덮개가 정한 값만 센다.
+ * (첫 고침에서 기본 규칙만 더했더니 단위 시험은 초록인데 브라우저에서는 테마 셋이 여전히 빨갛지 않았다.)
+ */
+// @complexity time=O(r·s) space=O(1) cc=4
+function dangerColor(all, theme) {
+  if (theme === 'basic') return ruleValue(all, DANGER, 'color', theme);
+  const covered = all.filter((r) => r.selectors.some((x) => x.startsWith(':root[data-theme')));
+  return ruleValue(covered, DANGER, 'color', theme);
+}
+
+test('[RM-59 요구 1] 테마마다 팝업 지우기 단추의 기본 글자색이 --danger 다', () => {
+  const all = rules(HTML);
+  for (const theme of ['basic', 'neon', 'rose', 'candy']) {
+    assert.equal(dangerColor(all, theme), 'var(--danger)', `${theme}: 지우기 기본 글자색이 --danger 가 아니다`);
+  }
+  // 견본 — 기본 규칙을 빼면(고치기 전 꼴) 기본 테마가 붉어진다.
+  const noBase = HTML.replace(/\n\s*\.routine-action-popup button\.danger \{[^{}]*\}/, '');
+  assert.notEqual(noBase, HTML);
+  assert.notEqual(dangerColor(rules(noBase), 'basic'), 'var(--danger)');
+  // 견본 — 테마 덮개를 빼면 `:root[data-theme] button` 의 --t-ink 가 이겨 솜사탕이 붉어진다.
+  const noCover = HTML.replace(/\n\s*:root\[data-theme\] \.routine-action-popup button\.danger \{[^{}]*\}/, '');
+  assert.notEqual(noCover, HTML);
+  assert.notEqual(dangerColor(rules(noCover), 'candy'), 'var(--danger)');
+});
+
+test('[RM-59 요구 2] 지우기 단추의 hover 는 글자색을 바꾸지 않는다', () => {
+  const all = rules(HTML);
+  for (const theme of ['basic', 'neon', 'rose', 'candy']) {
+    const hover = ruleValue(all, `${DANGER}:hover`, 'color', theme);
+    assert.ok(hover == null || hover === 'var(--danger)', `${theme}: hover 가 글자색을 ${hover} 로 바꾼다`);
+    assert.ok(ruleValue(all, `${DANGER}:hover`, 'background', theme), `${theme}: hover 배경 규칙이 없다`);
+  }
+  // 견본 — hover 가 다른 글자색을 주면 붉어진다.
+  const broken = HTML.replace('</style>', `${DANGER}:hover { color: var(--text); }\n</style>`);
+  assert.equal(ruleValue(rules(broken), `${DANGER}:hover`, 'color', 'basic'), 'var(--text)');
+});
+
+test('[RM-59 요구 3] 테마마다 지우기 글자와 팝업 바탕의 대비가 기준 이상', () => {
+  const got = dangerContrast(HTML);
+  for (const id of ['basic', 'neon', 'rose', 'candy']) {
+    assert.ok(got[id], `테마를 못 읽었다: ${id}`);
+    assert.ok(got[id].ratio >= DANGER_MIN, `${id} 지우기 대비 ${got[id].ratio} < ${DANGER_MIN}: ${JSON.stringify(got[id])}`);
+  }
+  // 견본 — 흐린 빨강으로 바뀌면 솜사탕의 흰 바탕 위에서 기준 밑으로 떨어진다.
+  const broken = HTML.replace('</style>', `:root[data-theme] ${DANGER} { color: rgba(var(--danger-rgb), 0.4); }\n</style>`);
+  assert.ok(dangerContrast(broken).candy.ratio < DANGER_MIN);
+});
