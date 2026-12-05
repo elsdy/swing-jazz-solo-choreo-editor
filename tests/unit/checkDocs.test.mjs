@@ -17,6 +17,7 @@ import {
 import { LABELS } from '../../src/domain/strings.js';
 import { COMMANDS } from '../../src/domain/commands.js';
 import { scanJs, HOLE } from '../../tools/lib/js-text.mjs';
+import { SCREEN_EXTRA_FILES, readLabelDocs, readScreenFiles, repoLabelCheck } from '../../tools/docLabelSources.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -46,21 +47,10 @@ def page():
 const doc = (...quotes) => ({ 'docs/FEATURES.md': quotes.map(q => `- \`${q}\` 를 누른다`).join('\n') });
 const missesOf = (docs, files = SCREEN, notLabels = []) => checkDocLabels(docs, files, notLabels).misses.map(m => m.quote);
 
-/** 지금 저장소의 화면 쪽 원문 — tools/check-docs.mjs 가 읽는 것과 같은 묶음. */
-function repoScreenFiles() {
-  const files = {};
-  const walk = (dir) => {
-    for (const name of readdirSync(dir)) {
-      const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else if (p.endsWith('.js')) files[relative(ROOT, p).replaceAll('\\', '/')] = readFileSync(p, 'utf8');
-    }
-  };
-  walk(join(ROOT, 'src'));
-  for (const f of ['index.html', 'admin.html', 'server.py']) files[f] = readFileSync(join(ROOT, f), 'utf8');
-  return files;
-}
-const repoDocs = () => Object.fromEntries(LABEL_DOCS.map(f => [f, readFileSync(join(ROOT, f), 'utf8')]));
+// 지금 저장소의 화면 쪽 원문과 두 라벨 문서 — tools/check-docs.mjs 와 **같은 함수**에서 받는다(RM-71). 예전에는 여기에 걸음 함수가
+// 따로 있어, CLI 는 문자열 표를 넘기고 시험은 넘기지 않는 식으로 두 길이 갈라졌다.
+const repoScreenFiles = () => readScreenFiles(ROOT);
+const repoDocs = () => readLabelDocs(ROOT);
 
 // ── 「요구 ↔ 시험」 표 1~6 ───────────────────────────────────────────────────
 
@@ -115,7 +105,7 @@ test('화면에 없는 라벨 인용은 줄과 후보를 찍고 실패한다', (
 });
 
 test('지금 두 문서의 라벨 인용이 모두 화면에 있다', () => {
-  const r = checkDocLabels(repoDocs(), repoScreenFiles());
+  const r = repoLabelCheck(ROOT);   // CLI 와 같은 입력 — 문자열 표 · 명령 등록부까지(RM-71)
   assert.deepEqual(r.misses.map(formatMiss), []);
   assert.deepEqual(r.badExclusions, []);
   assert.deepEqual(r.unusedExclusions, []);
@@ -149,7 +139,7 @@ test('라벨 인용을 문자열 표와 명령 등록부에서 먼저 찾고, �
   assert.deepEqual([none.fromTable, none.scrapedOnly], [0, 1]);
 
   // 지금 저장소 — 표 · 등록부에서 찾는 인용이 실제로 있고, 보고 줄에 두 수가 난다
-  const real = checkDocLabels(repoDocs(), repoScreenFiles(), NOT_LABELS, labelTableTexts(LABELS, COMMANDS));
+  const real = repoLabelCheck(ROOT);
   assert.deepEqual(real.misses, []);
   assert.ok(real.fromTable >= 30, `표 · 등록부에서 찾은 인용이 ${real.fromTable}개뿐이다`);
   assert.equal(real.fromTable + real.scrapedOnly, real.checked);
@@ -227,9 +217,78 @@ test('RM-16 새 라벨이 기능 설명서와 튜토리얼에 백틱으로 적�
     const quotes = new Set(docQuotes(docs[file]).map(q => q.quote));
     for (const label of labels) assert.ok(quotes.has(label), `${file} 에 \`${label}\` 인용이 없다`);
   }
-  const { texts } = collectScreenTexts(repoScreenFiles());
+  const { texts } = collectScreenTexts(repoScreenFiles(), labelTableTexts(LABELS, COMMANDS));
   for (const label of labels) assert.ok(texts.some(t => contains(t, normalize(label))), `화면 글자에 「${label}」 이 없다`);
-  assert.deepEqual(checkDocLabels(repoDocs(), repoScreenFiles()).misses.map(formatMiss), []);
+  assert.deepEqual(repoLabelCheck(ROOT, { docs }).misses.map(formatMiss), []);
+});
+
+// ── RM-71 「요구 ↔ 시험」 표 1~4 ─────────────────────────────────────────────
+// 이름은 계획서(docs/roadmap/plans/RM-71.md)의 표와 같다. CLI 와 단위 시험이 같은 입력으로 대조하는지를 잰다.
+
+test('[RM-71 요구 0] 저장소 라벨 대조는 문자열 표와 명령 등록부를 넘겨 부른다', () => {
+  const src = readFileSync(join(ROOT, 'tests', 'unit', 'checkDocs.test.mjs'), 'utf8');
+  // 저장소 원문을 표 없이 대조하는 호출이 이 파일에 다시 생기지 않는다(옛 RM-71 붉음의 꼴)
+  const bare = src.split('\n').filter(l => /checkDocLabels\(repoDocs\(\)/.test(l));
+  assert.deepEqual(bare, [], '저장소 원문을 checkDocLabels 로 바로 부르는 줄이 있다 — repoLabelCheck 를 쓴다');
+  // 공용 함수는 표 · 등록부 글자를 실제로 넘긴다 — 표에서 찾은 인용이 있고, 놓친 것은 없다
+  const r = repoLabelCheck(ROOT);
+  assert.deepEqual(r.misses.map(formatMiss), []);
+  assert.ok(r.fromTable > 0, '표 · 등록부에서 찾은 인용이 0개다 — 표를 넘기지 않았다');
+  // 같은 입력에 표를 빼고 돌린 것과 견주면 표 출처가 사라진다
+  const docs = repoDocs();
+  const bareRun = checkDocLabels(docs, repoScreenFiles(), NOT_LABELS);
+  assert.equal(bareRun.fromTable, 0);
+  assert.equal(bareRun.checked, r.checked, '표를 넘기든 말든 대조하는 인용 수는 같다');
+});
+
+test('[RM-71 요구 1] 화면 파일 묶음과 표 글자는 한 모듈에서 오고 CLI 도 그것을 쓴다', () => {
+  const files = readScreenFiles(ROOT);
+  const want = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (p.endsWith('.js')) want.push(relative(ROOT, p).replaceAll('\\', '/'));
+    }
+  };
+  walk(join(ROOT, 'src'));
+  assert.deepEqual(SCREEN_EXTRA_FILES, ['index.html', 'admin.html', 'server.py']);
+  assert.deepEqual(Object.keys(files).sort(), [...want, ...SCREEN_EXTRA_FILES].sort(), 'src 의 .js 전부와 세 화면 파일이어야 한다');
+  for (const f of SCREEN_EXTRA_FILES) assert.ok(files[f].length > 0, `${f} 를 묶지 못했다`);
+  assert.deepEqual(Object.keys(readLabelDocs(ROOT)), LABEL_DOCS);
+  // CLI 원문에 자체 걸음 함수가 더는 없고, 공용 모듈을 부른다
+  const cli = readFileSync(join(ROOT, 'tools', 'check-docs.mjs'), 'utf8');
+  assert.doesNotMatch(cli, /function readScreenFiles/, 'check-docs.mjs 에 자체 readScreenFiles 가 남았다');
+  assert.doesNotMatch(cli, /checkDocLabels\(/, 'check-docs.mjs 가 대조 규칙을 직접 부른다 — repoLabelCheck 를 거친다');
+  assert.match(cli, /from '\.\/docLabelSources\.mjs'/);
+  assert.match(cli, /repoLabelCheck\(ROOT/);
+});
+
+test('[RM-71 요구 2] 표에만 틀로 있는 라벨은 표를 넘기면 통과하고 빼면 붉다', () => {
+  // 고치기 전 단위 시험의 길(표 없음)과 CLI 의 길(표 넘김)이 갈렸던 바로 그 꼴 — 가짜 strings.js 와 인용 하나
+  const files = { 'src/domain/strings.js': "export const LABELS = { 'x': '{n}개 함께' };" };
+  const docs = { 'docs/FEATURES.md': '- `2개 함께` 를 누른다' };
+  const withTable = checkDocLabels(docs, files, [], labelTableTexts({ x: '{n}개 함께' }, []));
+  const without = checkDocLabels(docs, files, []);
+  assert.deepEqual(withTable.misses.map(m => m.quote), []);
+  assert.equal(withTable.fromTable, 1);
+  assert.deepEqual(without.misses.map(m => m.quote), ['2개 함께']);
+  // 저장소 공용 함수에 같은 인용을 끼우면 표(LABELS)를 넘기므로 초록이다 — 틀을 진짜 표의 것으로 하나 고른다
+  const key = Object.keys(LABELS).find(k => /^\{n\}\S/.test(LABELS[k]));
+  assert.ok(key, '문자열 표에 `{n}…` 으로 시작하는 틀이 없다 — 견본을 바꾼다');
+  const quote = LABELS[key].replace('{n}', '2');
+  const r = repoLabelCheck(ROOT, { docs: { 'docs/FEATURES.md': `- \`${quote}\` 를 본다` }, files: {} });
+  assert.deepEqual(r.misses.map(m => m.quote), [], `\`${quote}\` 가 표에서 찾히지 않았다`);
+});
+
+test('[RM-71 요구 3] 단위 시험과 CLI 의 라벨 대조 수가 같다', () => {
+  const r = repoLabelCheck(ROOT);
+  const cli = spawnSync(process.execPath, [join(ROOT, 'tools', 'check-docs.mjs')], { encoding: 'utf8' });
+  assert.equal(cli.status, 0, cli.stderr);
+  const m = cli.stdout.match(/라벨 인용 (\d+)개 대조\(.*?\) — 문자열 표·명령 등록부에서 (\d+)개, 표 밖 화면 글자에서만 (\d+)개/);
+  assert.ok(m, `CLI 보고 줄을 못 찾았다:\n${cli.stdout}`);
+  assert.deepEqual([r.checked, r.fromTable, r.scrapedOnly], m.slice(1, 4).map(Number));
+  assert.equal(r.misses.length, 0);
 });
 
 // ── RM-26: 도움말 `?` 표와 문서 갈래 ───────────────────────────────────────────

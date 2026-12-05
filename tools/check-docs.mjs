@@ -21,9 +21,8 @@ import { fileURLToPath } from 'node:url';
 import { renderMarkdown, buildToc } from '../src/ui/docsHub.js';
 import { DOCS, DOC_GROUPS, idForFileName, resolveDoc } from '../src/ui/docsRegistry.js';
 import { HELP_LINKS, missingHelpAnchors, unmatchedHelpKeys } from '../src/ui/helpLinks.js';
-import { COMMANDS } from '../src/domain/commands.js';
-import { LABELS } from '../src/domain/strings.js';
-import { LABEL_DOCS, NOT_LABELS, checkDocLabels, formatMiss, labelTableTexts } from './docLabels.mjs';
+import { LABEL_DOCS, NOT_LABELS, formatMiss } from './docLabels.mjs';
+import { readScreenFiles, repoLabelCheck } from './docLabelSources.mjs';
 import { COUNT_DOCS, checkTestCounts, formatCount } from './docCounts.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -127,22 +126,9 @@ for (const l of links) {
 }
 
 // ── ⑤ 라벨 인용 ─────────────────────────────────────────────────────────────
-// 화면 쪽 원문: src/ 의 JS · index.html · admin.html · server.py. 읽기는 여기서 하고 대조 모듈은 글자만 받는다.
-function readScreenFiles() {
-  const files = {};
-  const walkJs = (dir) => {
-    for (const name of readdirSync(dir)) {
-      const p = join(dir, name);
-      if (statSync(p).isDirectory()) walkJs(p);
-      else if (p.endsWith('.js')) files[relative(ROOT, p).replaceAll('\\', '/')] = readFileSync(p, 'utf8');
-    }
-  };
-  walkJs(join(ROOT, 'src'));
-  for (const f of ['index.html', 'admin.html', 'server.py']) if (existsSync(join(ROOT, f))) files[f] = readFileSync(join(ROOT, f), 'utf8');
-  return files;
-}
-const labelDocs = Object.fromEntries(LABEL_DOCS.filter(f => existsSync(join(ROOT, f))).map(f => [f, readFileSync(join(ROOT, f), 'utf8')]));
-const labels = checkDocLabels(labelDocs, readScreenFiles(), NOT_LABELS, labelTableTexts(LABELS, COMMANDS));
+// 입력 조립(화면 파일 묶음 · 두 문서 · 문자열 표와 명령 등록부)은 tools/docLabelSources.mjs 한 자리 — 단위 시험도 같은 함수를 부른다(RM-71).
+const screenFiles = readScreenFiles(ROOT);
+const labels = repoLabelCheck(ROOT, { files: screenFiles });
 for (const m of labels.misses) problems.push(formatMiss(m));
 for (const q of labels.badExclusions) problems.push(`tools/docLabels.mjs NOT_LABELS: '${q}' 에 이유가 없다 — 왜 라벨이 아닌지 적는다`);
 for (const q of labels.unusedExclusions) problems.push(`tools/docLabels.mjs NOT_LABELS: '${q}' 를 인용한 곳이 이제 없다 — 목록에서 지운다`);
@@ -150,7 +136,6 @@ const filteredTotal = Object.values(labels.filtered).reduce((a, b) => a + b, 0);
 
 // ── ⑥ 도움말 `?` 단추 ───────────────────────────────────────────────────────
 // 키는 화면 원문(index.html · src JS)의 data-help="…" 에서 긁는다 — ⑤가 읽은 그 글자를 그대로 쓴다.
-const screenFiles = readScreenFiles();
 const helpKeys = new Set();
 // 마크업의 data-help="키" 와 JS 의 dataset.help = '키' 두 꼴. 키는 영문 소문자 kebab 이라 주석 속 `<키>` 같은 설명은 걸리지 않는다.
 for (const text of Object.values(screenFiles)) {
