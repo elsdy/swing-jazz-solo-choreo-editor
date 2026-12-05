@@ -80,6 +80,13 @@ export const DOCS = [
     desc: '사람이 정해야 했던 것과 그 까닭 · 버린 선택지',
   },
   {
+    id: 'work-toc',
+    group: 'dev',
+    title: '작업 목차',
+    path: 'docs/WORK_TOC.md',
+    desc: '프로젝트 목표 → 큰 갈래 → 작은 갈래 — 지금까지 한 일이 전체의 어디에 서 있는지',
+  },
+  {
     id: 'editing-flows',
     group: 'dev',
     title: '편집 흐름',
