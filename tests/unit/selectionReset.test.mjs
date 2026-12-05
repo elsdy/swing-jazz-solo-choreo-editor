@@ -40,6 +40,7 @@ function twoSelected() {
 
 /** 다른 안무 파일 하나 — 블록 한 개(g9) */
 const OTHER = {
+  version: 1,   // 이 앱이 쓴 파일은 언제나 판 번호를 단다(RM-77 — 없으면 열지 않는다)
   rows: 4, cols: 8, moveLibrary: [{ id: 'm9', name: 'Tuck Turn', category: 'basic' }],
   placements: [{ id: 'q1', groupId: 'g9', name: 'Tuck Turn', category: 'basic', row: 0, startIndex: 0, length: 2, subRow: 0 }]
 };
@@ -81,7 +82,7 @@ test('최근 목록에서 전체 불러오기 뒤 고른 목록이 빈다', () =
 
 test('형식이 틀린 불러오기는 아무것도 바꾸지 않는다 — 선택도 남는다', () => {
   const store = twoSelected();
-  const dirty = Project.loadProjectFromRecent(deps(store), { placements: [] });   // moveLibrary 가 없다 → normalizeProject 가 거절
+  const dirty = Project.loadProjectFromRecent(deps(store), { version: 1, placements: [] });   // moveLibrary 가 없다 → normalizeProject 가 거절
   // RM-04 부터 즉시 alert 가 아니라 막는(block) 급의 알림을 돌려준다
   assert.deepEqual(dirty, { notify: { kind: 'block', message: '잘못된 프로젝트 파일 형식입니다.' } }, '준비: 형식 거절 길을 탔다');
   assert.equal(store.get().selection.size, 2);

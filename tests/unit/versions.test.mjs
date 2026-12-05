@@ -305,7 +305,7 @@ test('판본·기록은 저장→다시 열기·초안 되살리기 왕복에서
     '초안 되살리기에서 판본 · 기록이 달라졌다');
 
   // 판본을 안 쓴 파일을 열면 앞의 판본 · 기록이 비워진다(다른 안무의 것이 남지 않는다)
-  Project.loadProjectFromRecent(makeDeps(restored).deps, { rows: 4, cols: 8, moveLibrary: [], placements: [] });
+  Project.loadProjectFromRecent(makeDeps(restored).deps, { version: 1, rows: 4, cols: 8, moveLibrary: [], placements: [] });
   assert.deepEqual([restored.versions, restored.practiceLogs, restored.get().versionBase], [[], [], '']);
 });
 

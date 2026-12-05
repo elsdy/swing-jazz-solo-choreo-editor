@@ -38,6 +38,7 @@ function assertConsistent(store, what) {
 }
 
 const OTHER = {
+  version: 1,   // 이 앱이 쓴 파일은 언제나 판 번호를 단다(RM-77 — 없으면 열지 않는다)
   rows: 4, cols: 8, moveLibrary: [{ id: 'm9', name: 'Tuck Turn', category: 'basic' }],
   placements: [{ id: 'q1', groupId: 'g9', name: 'Tuck Turn', category: 'basic', row: 0, startIndex: 0, length: 2, subRow: 0 }]
 };

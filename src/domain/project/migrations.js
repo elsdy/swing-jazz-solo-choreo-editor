@@ -19,14 +19,34 @@
 import { SCHEMA_VERSION } from './schema.js';
 
 /**
- * 파일이 선언한 스키마 버전. version 이 없거나 정수가 아니면 v1 로 본다
- * (원본에는 version 을 읽는 코드가 없었으므로 version 없는 임의 JSON 도 지금처럼 열려야 한다).
+ * 파일이 선언한 스키마 버전. version 이 없거나 정수가 아니면 v1 로 본다.
+ * ⚠ 판정용이 아니다 — 열어도 되는지는 readDeclaredVersion 이 가른다(RM-77). 이 함수는 「v1 로 친다면」의 값이다.
  * @param {any} raw
  * @returns {number}
  */
+// @complexity time=O(1) space=O(1) cc=3
 export function detectSchemaVersion(raw) {
   const v = raw && raw.version;
   return Number.isInteger(v) && v > 0 ? v : 1;
+}
+
+/**
+ * 파일이 **스스로 밝힌** 판 번호를 읽는다(RM-77, 2026-12-05). 열어도 되는 판인지의 첫 관문이다.
+ *
+ * 앱은 처음 판(2026-03-19 Draft v1.0)부터 저장하는 모든 파일 — 프로젝트 · 동작 목록 · 카테고리 · 최근 목록 · 작업 문서 — 에
+ * 양의 정수 `version` 을 박았다. 그러니 판 번호가 **없는** JSON 은 이 앱이 쓴 안무 파일이 아니고(NO_VERSION),
+ * 있는데 양의 정수가 아니면(문자열 `'1'` · 0 · 음수 · 소수 · null) 어느 판의 규칙으로 읽을지 모른다(UNKNOWN_VERSION).
+ * 둘 다 모양만 맞으면 안무표를 통째로 갈아엎으며 열리던 것이다(docs/deviations.md 「저장과 복원의 비대칭」).
+ * ⚠ 더 새 판(SCHEMA_VERSION 보다 큰 정수)은 여기서 가르지 않는다 — migrateProjectFile 의 FUTURE_SCHEMA 몫이다.
+ * @param {any} raw
+ * @returns {{ok:true, version:number}|{ok:false, code:'NO_VERSION'|'UNKNOWN_VERSION'}}
+ */
+// @complexity time=O(1) space=O(1) cc=4
+export function readDeclaredVersion(raw) {
+  if (!Object.prototype.hasOwnProperty.call(raw, 'version')) return { ok: false, code: 'NO_VERSION' };
+  const v = raw.version;
+  if (Number.isInteger(v) && v > 0) return { ok: true, version: v };
+  return { ok: false, code: 'UNKNOWN_VERSION' };
 }
 
 /**
@@ -115,12 +135,16 @@ function listOr(value) {
  * @param {any} raw  JSON.parse 직후의 값
  * @param {{ now?: string | (() => string) }} [options]
  * @returns {{ok:true, value:any, from:number, to:number, applied:string[]}
- *          |{ok:false, code:'NOT_AN_OBJECT'|'FUTURE_SCHEMA'|'NO_MIGRATION_PATH', from?:number, expected?:number}}
+ *          |{ok:false, code:'NOT_AN_OBJECT'|'NO_VERSION'|'UNKNOWN_VERSION'|'FUTURE_SCHEMA'|'NO_MIGRATION_PATH', from?:number, expected?:number}}
  */
+// @complexity time=O(m) space=O(n) cc=8
 export function migrateProjectFile(raw, options = {}) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, code: 'NOT_AN_OBJECT' };
 
-  const from = detectSchemaVersion(raw);
+  // RM-77 — 판 번호가 없거나 모르는 판이면 열지 않는다(readDeclaredVersion 주석). 그전에는 v1 로 쳐서 열었다.
+  const declared = readDeclaredVersion(raw);
+  if (!declared.ok) return { ok: false, code: declared.code };
+  const from = declared.version;
   if (from > SCHEMA_VERSION) {
     // 미래 파일을 추측해서 열면 안 된다 — 열고 다시 저장하는 순간 다운그레이드로 필드가 소멸한다.
     return { ok: false, code: 'FUTURE_SCHEMA', from, expected: SCHEMA_VERSION };

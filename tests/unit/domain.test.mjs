@@ -458,10 +458,12 @@ test('migrations: 열린 v1 파일이 normalizeProject 를 그대로 통과한�
   assert.equal(normalized.fileName, 'demo');
 });
 
-test('migrations: version 이 없으면 v1, 미래 버전은 거부한다', () => {
-  assert.equal(detectSchemaVersion({}), 1, 'version 없는 임의 JSON 도 지금처럼 열려야 한다');
+test('migrations: version 이 없으면 v1 로 치되 열지는 않고, 미래 버전은 거부한다', () => {
+  assert.equal(detectSchemaVersion({}), 1, '「v1 로 친다면」의 값 — 열어도 되는지는 따로 가른다');
   assert.equal(detectSchemaVersion({ version: 0 }), 1);
   assert.equal(detectSchemaVersion({ version: 2 }), 2);
+  assert.equal(migrateProjectFile({}).code, 'NO_VERSION', 'version 없는 임의 JSON 은 열지 않는다(RM-77)');
+  assert.equal(migrateProjectFile({ version: 0 }).code, 'UNKNOWN_VERSION', 'RM-77');
   assert.equal(migrateProjectFile(null).code, 'NOT_AN_OBJECT');
   assert.equal(migrateProjectFile([]).code, 'NOT_AN_OBJECT');
   assert.equal(migrateProjectFile({ version: SCHEMA_VERSION + 1 }).code, 'FUTURE_SCHEMA');
@@ -5826,7 +5828,7 @@ test('미래 스키마 작업 문서는 되살리지 않고 담기를 막으라�
   assert.equal(store.board(BOARD_MAIN).placements.length, 0);
 
   // 읽을 수 있는 것은 그대로 되살린다(관용은 남긴다).
-  const ok = ProjectCmd.restoreDraft(deps, { placements: [], rows: 4, cols: 8, moveLibrary: [], categories: {} });
+  const ok = ProjectCmd.restoreDraft(deps, { version: 1, placements: [], rows: 4, cols: 8, moveLibrary: [], categories: {} });
   assert.ok(!ok.blocked);
 });
 

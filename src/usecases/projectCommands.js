@@ -20,6 +20,7 @@ import { buildProjectFile, buildMoveListFile, buildCategoryFile } from '../domai
 import { normalizeProject } from '../domain/project/normalize.js';
 import { migrateProjectFile } from '../domain/project/migrations.js';
 import { mergeProject } from '../domain/project/merge.js';
+import { str } from '../domain/strings.js';
 
 /**
  * 이 파일의 커맨드가 받는 협력자. 전부 주입이다.
@@ -244,17 +245,23 @@ function baseName(fileName) {
  *   "열고 다시 저장하는 순간 다운그레이드로 필드가 소멸한다" — 이 도메인에만 있고 여기서는 날값을
  *   통과시켜 문이 열려 있었다. 폰의 캐시된 옛 앱이 PC 가 쓴 새 파일을 열어 담는 순간 새 필드가
  *   조용히 사라지는 순서가 실제로 가능하다(같은 서버를 둘이 보는 설계다).
- * ⚠ NOT_AN_OBJECT · NO_MIGRATION_PATH 는 **여전히 날값을 통과**시킨다. 옛 index.html 에는 version 을
- *   읽는 코드가 한 줄도 없어서 어떤 JSON 이든 열리려 시도했고, 그 관용은 남긴다 — 거절해야 하는 것은
- *   「우리가 못 읽는 것」이 아니라 「우리가 읽으면 망가뜨리는 것」이다.
+ * ⚠ **판 번호가 없거나 모르는 판이면 거절한다**(RM-77, 2026-12-05). 앱은 처음 판부터 모든 파일에 양의 정수 version 을
+ *   박았으니, 없는 것은 남의 JSON 이고(NO_VERSION) 모양이 틀린 것은 어느 규칙으로 읽을지 모른다(UNKNOWN_VERSION).
+ *   그전에는 v1 로 쳐서 열어, `placements` · `moveLibrary` 배열만 있으면 지금 안무표를 통째로 갈아엎었다.
+ *   거절한 파일은 최근 목록에도 넣지 않는다 — 호출부 넷이 `!read.ok` 에서 바로 돌아간다(더 새 판과 같은 길).
+ * ⚠ NOT_AN_OBJECT · NO_MIGRATION_PATH 는 **여전히 날값을 통과**시킨다 — 뒤의 정규화가 「잘못된 프로젝트 파일 형식입니다.」로
+ *   거르는 오늘 길 그대로다(형식이 틀린 파일도 최근 목록에 들어가는 비대칭은 따로 남아 있다 — docs/deviations.md).
  * ⚠ 되펼치는 한 줄 `{ ...res.value, ...res.value.doc }` 은 v2 문서를 v1 진입 규약(평평한 최상위)으로
  *   되돌린다. v2 는 링크 4필드 미러를 최상위에 유지하므로 applyLinksData 도 그대로 먹는다.
  * @returns {{ok:true, data:any}|{ok:false, message:string}}
  */
+// @complexity time=O(m) space=O(n) cc=5
 function readProjectData(raw, env) {
   const res = migrateProjectFile(raw, { now: () => nowIso(env) });
   if (res.ok) return { ok: true, data: { ...res.value, ...res.value.doc } };
   if (res.code === 'FUTURE_SCHEMA') return { ok: false, message: FUTURE_FILE_MESSAGE };
+  if (res.code === 'NO_VERSION') return { ok: false, message: str('file.notChoreo') };          // RM-77
+  if (res.code === 'UNKNOWN_VERSION') return { ok: false, message: str('file.unknownVersion') }; // RM-77
   return { ok: true, data: raw };
 }
 

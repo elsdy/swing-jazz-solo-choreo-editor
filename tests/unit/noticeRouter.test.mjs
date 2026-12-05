@@ -45,7 +45,7 @@ test('참고(status) 급 알림은 상태줄로만 가고 토스트에는 뜨지
 
   // 참고 ① — 최근 프로젝트 병합 완료
   const store = createStore({ ids: counterEnv() });
-  const merged = Project.mergeProjectFromRecent(projectDeps(store), { placements: [] });
+  const merged = Project.mergeProjectFromRecent(projectDeps(store), { version: 1, placements: [] });
   assert.equal(merged.notify.kind, 'status');
   route(merged.notify);
 
@@ -62,7 +62,7 @@ test('참고(status) 급 알림은 상태줄로만 가고 토스트에는 뜨지
   assert.equal(s.got.modal.length, 0);
 
   // 막음 — 형식이 틀린 프로젝트는 모달로
-  const bad = Project.mergeProjectFromRecent(projectDeps(createStore({ ids: counterEnv() })), { nope: true });
+  const bad = Project.mergeProjectFromRecent(projectDeps(createStore({ ids: counterEnv() })), { version: 1, nope: true });
   route(bad.notify);
   assert.deepEqual(s.got.modal, [notice('block', '잘못된 프로젝트 파일 형식입니다.')]);
 

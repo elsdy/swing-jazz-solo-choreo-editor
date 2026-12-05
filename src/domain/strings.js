@@ -237,6 +237,11 @@ export const LABELS = Object.freeze({
   'pose.clip.compare': '견주기',
   'pose.clip.compare.title': '지금 보는 테이크와 이 테이크의 가동 범위를 관절마다 견줍니다',
 
+  // ── 파일 열기 — 판 번호로 거른 것 (usecases/projectCommands.readProjectData, RM-77) ──
+  // 「무엇이 왜 안 되고 무엇을 하면 되는지」를 한 문장에 — 더 새 판 문구(FUTURE_FILE_MESSAGE)와 같은 꼴이다.
+  'file.notChoreo': '이 파일은 안무 파일이 아닙니다 — 판 번호(version)가 없어 열지 않았습니다. 이 앱에서 저장한 프로젝트 파일을 여세요.',
+  'file.unknownVersion': '이 파일은 알 수 없는 판 번호(version)를 달고 있어 열지 않았습니다 — 어느 판의 규칙으로 읽을지 몰라 열면 내용이 틀어질 수 있습니다.',
+
   // ── 여러 자리가 같이 쓰는 것 ──────────────────────────────────────────────
   'favorite.quickPlace.title': FAVORITE_QUICK,
 });

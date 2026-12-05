@@ -68,8 +68,8 @@ test('마지막 카테고리 지우기는 토스트로 거부한다', () => {
 test('형식이 틀린 프로젝트는 막는 급, 병합 완료는 참고 급이다', () => {
   const store = createStore({ ids: counterEnv() });
   const deps = projectDeps(store);
-  assert.deepEqual(Project.mergeProjectFromRecent(deps, { nope: true }), { notify: notice('block', '잘못된 프로젝트 파일 형식입니다.') });
-  const merged = Project.mergeProjectFromRecent(deps, { placements: [] });
+  assert.deepEqual(Project.mergeProjectFromRecent(deps, { version: 1, nope: true }), { notify: notice('block', '잘못된 프로젝트 파일 형식입니다.') });
+  const merged = Project.mergeProjectFromRecent(deps, { version: 1, placements: [] });
   assert.equal(merged.notify.kind, 'status');
   assert.match(merged.notify.message, /^병합 완료: 0개 그룹 배치됨/);
   assert.ok(merged.boards[BOARD_MAIN], '병합은 보드를 다시 그린다 — 알림은 그 뒤다');

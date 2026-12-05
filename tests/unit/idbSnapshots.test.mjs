@@ -76,7 +76,7 @@ test('getRecent 가 이름으로 내용을 읽고 마이그레이션을 거친�
   const snaps = createIdbSnapshots({ win: { indexedDB }, storage: fakeStorage() });
 
   // v1 모양(평평한 최상위)으로 담아 둔 안무표 — 옛 앱이 남긴 것이다.
-  const v1 = { fileName: '옛것', savedAt: '2026-01-01T00:00:00.000Z', rows: 4, cols: 8, placements: [], moveLibrary: [], categories: {}, routines: [] };
+  const v1 = { version: 1, fileName: '옛것', savedAt: '2026-01-01T00:00:00.000Z', rows: 4, cols: 8, placements: [], moveLibrary: [], categories: {}, routines: [] };
   await snaps.putRecent({ fileName: '옛것', savedAt: v1.savedAt, data: v1 });
   await snaps.putRecent(entry('새것', 1));
 

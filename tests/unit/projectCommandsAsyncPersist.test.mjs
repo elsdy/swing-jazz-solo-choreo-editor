@@ -41,7 +41,7 @@ function deps(store, storage) {
 deps.downloads = 0;
 
 function sampleFile() {
-  return { fileName: '해피핏', savedAt: '2026-11-01T00:00:00.000Z', rows: 4, cols: 8, placements: [], moveLibrary: [], categories: {}, routines: [] };
+  return { version: 1, fileName: '해피핏', savedAt: '2026-11-01T00:00:00.000Z', rows: 4, cols: 8, placements: [], moveLibrary: [], categories: {}, routines: [] };
 }
 
 test('비동기 저장이 거부돼도 불러오기는 열리고 「올바른 프로젝트 파일이 아닙니다」가 뜨지 않는다', async () => {
