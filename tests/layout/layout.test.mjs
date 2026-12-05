@@ -31,23 +31,8 @@ import {
  * ⚠ RM-70(인쇄에 .resize-divider 손잡이)은 넣지 않았다 — 이 main 에서는 손잡이가 화면 · 인쇄 모두 display:none 이라
  *   (index.html 의 1040 아래 블록이 2026-09-12 부터 숨긴다) 재현되지 않는다. 인쇄 갈래(printVisible)는 그대로 지킨다.
  */
-export const KNOWN_FAILURES = Object.freeze([
-  {
-    // 390 만 적혀 있었으나 900(1040 아래 쌓인 판 전부)에서도 같은 줄이 2px 로 접힌다 — 이 시험이 처음 잰 것.
-    rm: 'RM-69', what: '1040 아래 폭에서 영상 칸 줄이 2px 로 접혀 영상이 연습 줄 · 그 밑 줄들을 덮음',
-    match: (f) => (f.scene.startsWith('video@390') || f.scene.startsWith('video@900')) &&
-      ((f.check === 'trackCollapse' && f.where === '#videoFrame') ||
-       (f.check === 'overlap' && f.where.startsWith('#videoFrame ↔ ')))
-  },
-  {
-    rm: 'RM-73', what: '폰 폭에서 유튜브 링크 줄이 영상 패널 열을 넓혀 오른쪽 단추가 잘림',
-    match: (f) => f.scene.startsWith('video@390') && f.check === 'clipped'
-  },
-  {
-    rm: 'RM-74', what: '루틴 편집 보드를 처음 열면 비고 열이 60px 로 잘림',
-    match: (f) => f.scene.startsWith('routine@') && f.check === 'noteClipped' && f.where.startsWith('#reBoard')
-  }
-]);
+// 2026-12-05 합치기: RM-69 · RM-73 · RM-74 가 같은 날 고쳐져 표가 비었다(STRICT 0건을 재고 비움).
+export const KNOWN_FAILURES = Object.freeze([]);
 
 const VIEWPORTS = Object.freeze([
   { id: 390, viewport: { width: 390, height: 720 }, hasTouch: true },
