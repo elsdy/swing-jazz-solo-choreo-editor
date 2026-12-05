@@ -1391,10 +1391,17 @@ class Handler(SimpleHTTPRequestHandler):
         except ValueError:
             return None
 
+    # @complexity time=O(n) space=O(n) cc=4
     def _clip_file(self, rel_path):
-        """상대 경로 → 실제 파일 경로. 루트 밖이면 None."""
+        """상대 경로 → 실제 파일 경로. 루트 밖이거나 숨은 조각(점으로 시작)이 하나라도 있으면 None.
+
+        ⚠ 숨은 자리(클립 곁 `.pose/` 짝 파일, 데이터 루트 아래 `projects/.history` · `.trash` 의 안무표 판)는
+          정해 둔 API(`/api/pose/*` · `/api/projects/*`)로만 닿는다(RM-72). 클립 경로를 푸는 길
+          (`/clips/` · `/api/clips/` · 자르기 · 짝 파일)이 모두 이 한 자리를 지나므로 여기서 거른다 —
+          `unquote` 뒤의 경로라 `%2E` 로 적은 점도 걸린다. 목록도 점으로 시작하는 이름을 빼고 주니
+          화면이 숨은 경로를 클립으로 보내는 일은 없다."""
         parts = split_clip_path(rel_path)
-        if not parts:
+        if not parts or any(seg.startswith('.') for seg in parts):
             return None
         target = (self.config.root / Path(*parts)).resolve()
         try:
@@ -2014,12 +2021,11 @@ class Handler(SimpleHTTPRequestHandler):
     #   (지운 뒤 다시 올린 것 · 자르기가 같은 이름을 다시 지은 것)에 남의 관절이 붙지 않게 하는 것이다.
     # ⚠ 지우는 길은 없다 — 「분석 지우기」는 화면에서만 지운다(2026-10-01 결정 Q37). 다시 분석하면 덮어쓴다.
 
-    # @complexity time=O(n) space=O(n) cc=5
+    # @complexity time=O(n) space=O(n) cc=3
     def _pose_files(self, rel_path):
         """클립 경로 → (클립 파일, 짝 파일). 루트 밖이거나 숨은 자리(짝 파일 자신)이거나 클립이 없으면 None."""
-        # ⚠ 숨은 조각을 거절한다 — 짝 파일 경로를 클립으로 주면 짝의 짝(`.pose/.pose/…`)이 생긴다.
-        if any(seg.startswith('.') for seg in split_clip_path(rel_path)):
-            return None
+        # ⚠ 숨은 조각은 _clip_file 이 거른다(RM-72) — 짝 파일 경로를 클립으로 주면 짝의 짝(`.pose/.pose/…`)이
+        #   생기던 것도 그 거름이 막는다. 기존 짝 파일 시험이 그것을 잰다.
         clip = self._clip_file(rel_path)
         if not clip or not clip.is_file():
             return None

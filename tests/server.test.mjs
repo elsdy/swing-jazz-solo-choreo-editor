@@ -12,10 +12,10 @@ import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 
 /** fetch 는 `%2E%2E` 를 URL 단계에서 접어 버린다. 경로를 **그대로** 보내려면 http.request 를 써야 한다. */
-function rawStatus(base, rawPath) {
+function rawStatus(base, rawPath, method = 'GET') {
   const u = new URL(base);
   return new Promise((resolve, reject) => {
-    const req = http.request({ host: u.hostname, port: u.port, path: rawPath, method: 'GET' }, (res) => {
+    const req = http.request({ host: u.hostname, port: u.port, path: rawPath, method }, (res) => {
       res.resume();
       res.on('end', () => resolve(res.statusCode));
     });
@@ -454,6 +454,63 @@ test('server.py: 자세 짝 파일은 클립 곁 숨은 자리에 쓰이고 읽�
     const stale = await getPose(s.base, up.path);
     assert.equal(stale.status, 404);
     assert.equal((await stale.json()).stale, true);
+  } finally {
+    await s.stop();
+  }
+});
+
+// ── /clips/ 가 숨은 조각을 내주지 않는다 (RM-72) ─────────────────────────────
+
+test('server.py: /clips/ 는 숨은 조각(.pose · .history)이 든 경로를 404 로 거른다 [RM-72 요구 0] [RM-72 요구 1]', { skip: !hasPython && 'python3 없음' }, async () => {
+  const s = await startServer();
+  try {
+    const bytes = new Uint8Array(1000).map((_, i) => i % 251);
+    const up = await (await fetch(`${s.base}/api/clips?project=p&name=take.mp4`, { method: 'PUT', body: bytes })).json();
+    assert.equal(up.path, 'video-clip/p/take.mp4');
+    assert.equal((await putPose(s.base, up.path, POSE_RECORD)).status, 200);
+    assert.ok(existsSync(path.join(s.root, 'video-clip', 'p', '.pose', 'take.mp4.json')), '짝 파일이 디스크에 있어야 재는 뜻이 있다');
+
+    // 보통 클립은 그대로 내준다(회귀 없음).
+    assert.equal(await rawStatus(s.base, '/clips/video-clip/p/take.mp4'), 200);
+    assert.equal(await rawStatus(s.base, '/clips/video-clip/p/take.mp4', 'HEAD'), 200);
+    assert.equal(await rawStatus(s.base, '/api/clips/video-clip/p/take.mp4', 'HEAD'), 200);
+
+    // 짝 파일을 /clips/ 로 바로 읽지 못한다 — 점을 그대로 쓰든 %2E 로 적든.
+    for (const p of ['/clips/video-clip/p/.pose/take.mp4.json', '/clips/video-clip/p/%2Epose/take.mp4.json',
+      '/clips/video-clip/p/%2epose/take.mp4.json', '/clips/video-clip/p/./.pose/take.mp4.json']) {
+      assert.equal(await rawStatus(s.base, p), 404, `GET ${p}`);
+      assert.equal(await rawStatus(s.base, p, 'HEAD'), 404, `HEAD ${p}`);
+    }
+    for (const p of ['/api/clips/video-clip/p/.pose/take.mp4.json', '/api/clips/video-clip/p/%2Epose/take.mp4.json']) {
+      assert.equal(await rawStatus(s.base, p, 'HEAD'), 404, `HEAD ${p}`);
+      assert.equal(await rawStatus(s.base, p), 404, `GET ${p}`);
+    }
+    // 짝 파일은 정해 둔 API 로는 여전히 읽힌다.
+    assert.equal((await getPose(s.base, up.path)).status, 200);
+  } finally {
+    await s.stop();
+  }
+});
+
+test('server.py: /clips/ 는 projects/.history · .trash 의 판을 내주지 않는다 [RM-72 요구 2]', { skip: !hasPython && 'python3 없음' }, async () => {
+  const s = await startServer();
+  try {
+    const put = (name, body) => fetch(`${s.base}/api/projects?name=${encodeURIComponent(name)}`, { method: 'PUT', body: JSON.stringify(body) });
+    await put('공연', { version: 1, tag: 'a' });
+    const r = await (await put('공연', { version: 1, tag: 'b' })).json();
+    assert.ok(r.history, '덮어쓰기가 .history 에 판을 남겨야 재는 뜻이 있다');
+    const del = await (await fetch(`${s.base}/api/projects?name=공연`, { method: 'DELETE' })).json();
+    assert.ok(del.trashed, '지우기가 .trash 에 판을 남겨야 재는 뜻이 있다');
+    assert.ok(existsSync(path.join(s.root, 'projects', '.history', r.history)));
+    assert.ok(existsSync(path.join(s.root, 'projects', '.trash', del.trashed)));
+
+    const enc = (n) => encodeURIComponent(n);
+    for (const p of [`/clips/projects/.history/${enc(r.history)}`, `/clips/projects/.trash/${enc(del.trashed)}`,
+      `/clips/projects/%2Ehistory/${enc(r.history)}`, `/clips/projects/%2etrash/${enc(del.trashed)}`]) {
+      assert.equal(await rawStatus(s.base, p), 404, `GET ${p}`);
+      assert.equal(await rawStatus(s.base, p, 'HEAD'), 404, `HEAD ${p}`);
+    }
+    assert.equal(await rawStatus(s.base, `/api/clips/projects/.trash/${enc(del.trashed)}`, 'HEAD'), 404);
   } finally {
     await s.stop();
   }
