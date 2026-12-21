@@ -251,7 +251,7 @@ function baseName(fileName) {
  *   그전에는 v1 로 쳐서 열어, `placements` · `moveLibrary` 배열만 있으면 지금 안무표를 통째로 갈아엎었다.
  *   거절한 파일은 최근 목록에도 넣지 않는다 — 호출부 넷이 `!read.ok` 에서 바로 돌아간다(더 새 판과 같은 길).
  * ⚠ NOT_AN_OBJECT · NO_MIGRATION_PATH 는 **여전히 날값을 통과**시킨다 — 뒤의 정규화가 「잘못된 프로젝트 파일 형식입니다.」로
- *   거르는 오늘 길 그대로다(형식이 틀린 파일도 최근 목록에 들어가는 비대칭은 따로 남아 있다 — docs/deviations.md).
+ *   거르는 오늘 길 그대로다(형식이 틀린 파일도 최근 목록에 들어가던 비대칭은 RM-83 이 걷었다 — 그 거절에 REJECTED 표지를 단다).
  * ⚠ 되펼치는 한 줄 `{ ...res.value, ...res.value.doc }` 은 v2 문서를 v1 진입 규약(평평한 최상위)으로
  *   되돌린다. v2 는 링크 4필드 미러를 최상위에 유지하므로 applyLinksData 도 그대로 먹는다.
  * @returns {{ok:true, data:any}|{ok:false, message:string}}
@@ -341,6 +341,21 @@ export function saveCategories(deps, options = {}) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * 형식이 틀려 **거절한** 불러오기 결과에 다는 표지(RM-83, 2026-12-21). Dirty 의 모양은 그대로 두고(assertDirty 가
+ * 모르는 키를 막는다) 그 객체만 기억한다 — 파일에서 여는 두 길이 이 표지를 보고 최근 목록에 넣지 않는다.
+ * ⚠ mergeDirty 는 새 객체를 돌려주므로 합치기 **전에** 잰다.
+ * @type {WeakSet<object>}
+ */
+const REJECTED = new WeakSet();
+
+// @complexity time=O(1) space=O(1) cc=1
+function rejectInvalidFormat() {
+  const dirty = { notify: notice('block', '잘못된 프로젝트 파일 형식입니다.') };
+  REJECTED.add(dirty);
+  return dirty;
+}
+
+/**
  * applyProjectData(4341-4387)의 절차부. 마이그레이션은 이미 끝난 데이터를 받는다.
  *
  * 순서가 곧 계약이다(4342 → 4386):
@@ -358,9 +373,7 @@ function applyProjectData(deps, data, options = {}) {
   const { withHistory = true, keepName = false } = options;
   const { store, env, storage } = deps;
   const normalized = normalizeProject(data, { ids: env, defaultCategories: DEFAULT_CATEGORIES });
-  if (!normalized) {
-    return { notify: notice('block', '잘못된 프로젝트 파일 형식입니다.') };   // 4342
-  }
+  if (!normalized) return rejectInvalidFormat();                     // 4342 — RM-83 표지
 
   // 등록표의 필드를 한 번에 쓴다(docFields.writeDoc — 보드 칸은 setBoard, 나머지는 update). 원본 대응 줄:
   // rows 4343 · cols 4344 · categories 4345 · library 4347 · placements 4349-4361 · routines 4363-4375.
@@ -402,8 +415,8 @@ function applyProjectData(deps, data, options = {}) {
 /**
  * 파일에서 전체 불러오기(handleProjectImport 4389-4406).
  *
- * ⚠ 형식이 틀려도 최근목록에는 **들어간다** — 원본은 applyProjectData 안의 alert 로 되돌아온 뒤에도
- *   4396-4400 을 계속 실행한다. 이 관찰 동작을 그대로 둔다.
+ * ⚠ 형식이 틀려 거절한 파일은 최근목록에 **넣지 않는다**(RM-83, 2026-12-21). 원본은 applyProjectData 안의 alert 로
+ *   되돌아온 뒤에도 4396-4400 을 계속 실행해, 다시 눌러도 같은 오류가 나는 항목이 정상 항목을 밀어냈다.
  * ⚠ catch 는 오늘 JSON.parse 와 localStorage.setItem 을 함께 감싸던 것이다(4401-4403).
  *   파싱은 어댑터가 하므로 여기서는 저장 실패가 같은 문구로 흡수된다.
  * @see index.html:4389
@@ -411,13 +424,16 @@ function applyProjectData(deps, data, options = {}) {
  * @param {{ data: unknown, fileName: string }} input  fileName 은 확장자를 포함한 **원래 파일 이름**
  * @returns {import('./store.js').Dirty}
  */
+// @complexity time=O(n) space=O(n) cc=6
 export function loadProjectFromFile(deps, input) {
   let dirty = NONE;
   try {
     const read = readProjectData(input.data, deps.env);              // 4394 (+ 마이그레이션)
     if (!read.ok) return { ...NONE, notify: notice('block', read.message) };
     const data = read.data;
-    dirty = mergeDirty(dirty, applyProjectData(deps, data));         // 4395
+    const applied = applyProjectData(deps, data);                    // 4395
+    if (REJECTED.has(applied)) return applied;                       // RM-83 — 거절한 파일은 최근목록에 넣지 않는다
+    dirty = mergeDirty(dirty, applied);
     const fileName = baseName(input.fileName);                       // 4396
     const savedAt = data && data.savedAt ? data.savedAt : nowIso(deps.env); // 4397
     dirty = mergeDirty(dirty, pushRecent(deps, 'projects', { fileName, savedAt, data })); // 4398-4400
@@ -455,6 +471,7 @@ export function loadProjectFromRecent(deps, data) {
  * ⚠ '잘못된 프로젝트 파일 형식입니다.'(4069)는 원본이 즉시 alert 했다. 실패하면 다른 것을 아무것도
  *   그리지 않으므로 Dirty.notify 로 옮겨도 뜨는 순서가 같다(RM-04) — 막는(block) 급이다.
  */
+// @complexity time=O(n) space=O(n) cc=3
 function mergeProjectData(deps, data) {
   const { store, env } = deps;
   const state = store.get();
@@ -468,9 +485,7 @@ function mergeProjectData(deps, data) {
     placements: main.placements
   }, data, { ids: env });
 
-  if (!res.ok) {
-    return { notify: notice('block', '잘못된 프로젝트 파일 형식입니다.') };   // 4069
-  }
+  if (!res.ok) return rejectInvalidFormat();                         // 4069 — RM-83 표지
 
   store.setBoard(BOARD_MAIN, { placements: res.placements });        // 4169
   store.update({
@@ -498,18 +513,22 @@ function mergeProjectData(deps, data) {
 
 /**
  * 파일에서 부분 채우기(handleMergeImport 4408-4425). 최근목록 맨 앞에 넣는 것도 임포트 경로 전용이다.
+ * ⚠ 형식이 틀려 거절한 파일은 최근목록에 넣지 않는다(RM-83) — 전체 불러오기와 같다.
  * @see index.html:4408
  * @param {ProjectDeps} deps
  * @param {{ data: unknown, fileName: string }} input  fileName 은 확장자 포함 원래 파일 이름
  * @returns {import('./store.js').Dirty}
  */
+// @complexity time=O(n) space=O(n) cc=6
 export function mergeProjectFromFile(deps, input) {
   let dirty = NONE;
   try {
     const read = readProjectData(input.data, deps.env);              // 4413 (+ 마이그레이션)
     if (!read.ok) return { ...NONE, notify: notice('block', read.message) };
     const data = read.data;
-    dirty = mergeDirty(dirty, mergeProjectData(deps, data));         // 4414
+    const merged = mergeProjectData(deps, data);                     // 4414
+    if (REJECTED.has(merged)) return merged;                         // RM-83 — 거절한 파일은 최근목록에 넣지 않는다
+    dirty = mergeDirty(dirty, merged);
     const fileName = baseName(input.fileName);                       // 4415
     const savedAt = data && data.savedAt ? data.savedAt : nowIso(deps.env); // 4416
     dirty = mergeDirty(dirty, pushRecent(deps, 'projects', { fileName, savedAt, data })); // 4417-4419
