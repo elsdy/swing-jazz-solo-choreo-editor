@@ -1391,7 +1391,7 @@ class Handler(SimpleHTTPRequestHandler):
         except ValueError:
             return None
 
-    # @complexity time=O(n) space=O(n) cc=4
+    # @complexity time=O(n) space=O(n) cc=7
     def _clip_file(self, rel_path):
         """상대 경로 → 실제 파일 경로. 루트 밖이거나 숨은 조각(점으로 시작)이 하나라도 있으면 None.
 
@@ -1399,7 +1399,10 @@ class Handler(SimpleHTTPRequestHandler):
           정해 둔 API(`/api/pose/*` · `/api/projects/*`)로만 닿는다(RM-72). 클립 경로를 푸는 길
           (`/clips/` · `/api/clips/` · 자르기 · 짝 파일)이 모두 이 한 자리를 지나므로 여기서 거른다 —
           `unquote` 뒤의 경로라 `%2E` 로 적은 점도 걸린다. 목록도 점으로 시작하는 이름을 빼고 주니
-          화면이 숨은 경로를 클립으로 보내는 일은 없다."""
+          화면이 숨은 경로를 클립으로 보내는 일은 없다.
+        ⚠ 안무표 폴더(`projects/`)와 모델 폴더는 숨지 않은 이름이어도 클립이 아니다 — 데이터 루트 아래
+          형제라 예전에는 `/clips/projects/<안무표>` 로 원본이 읽혔다(RM-80). 지금 `<subdir>` 아래로만
+          묶지 않는 것은, 하위 폴더 이름을 바꿔도 옛 클립을 옮기지 않아 옛 안무표의 경로가 옛 이름을 쓰기 때문이다."""
         parts = split_clip_path(rel_path)
         if not parts or any(seg.startswith('.') for seg in parts):
             return None
@@ -1408,6 +1411,12 @@ class Handler(SimpleHTTPRequestHandler):
             target.relative_to(self.config.root)
         except ValueError:
             return None
+        for walled in (self.config.projects_dir, self.config.models_dir):
+            try:
+                target.relative_to(walled.resolve())
+                return None
+            except ValueError:
+                pass
         return target
 
     # ── 라우팅 ──

@@ -516,6 +516,29 @@ test('server.py: /clips/ 는 projects/.history · .trash 의 판을 내주지 �
   }
 });
 
+// ── /clips/ 가 안무표 폴더 · 모델 폴더를 내주지 않는다 (RM-80) ──────────────────
+
+test('server.py: /clips/ 는 안무표 폴더(projects/)의 원본을 내주지 않는다 [RM-80]', { skip: !hasPython && 'python3 없음' }, async () => {
+  const s = await startServer();
+  try {
+    const put = await fetch(`${s.base}/api/projects?name=${encodeURIComponent('공연')}`, { method: 'PUT', body: JSON.stringify({ version: 1, tag: 'a' }) });
+    assert.ok(put.ok, `저장 ${put.status}`);
+    const files = readdirSync(path.join(s.root, 'projects')).filter((n) => !n.startsWith('.'));
+    assert.ok(files.length > 0, '안무표 원본이 디스크에 있어야 재는 뜻이 있다');
+    const enc = encodeURIComponent(files[0]);
+    for (const p of [`/clips/projects/${enc}`, `/clips/video-clip/../projects/${enc}`, `/clips/%70rojects/${enc}`]) {
+      assert.equal(await rawStatus(s.base, p), 404, `GET ${p}`);
+      assert.equal(await rawStatus(s.base, p, 'HEAD'), 404, `HEAD ${p}`);
+    }
+    assert.equal(await rawStatus(s.base, `/api/clips/projects/${enc}`, 'HEAD'), 404);
+    // 보통 클립은 그대로 내준다(회귀 없음).
+    const up = await (await fetch(`${s.base}/api/clips?project=p&name=take.mp4`, { method: 'PUT', body: new Uint8Array(10) })).json();
+    assert.equal(await rawStatus(s.base, '/clips/' + up.path), 200);
+  } finally {
+    await s.stop();
+  }
+});
+
 test('server.py: 클립 목록에 짝 파일이 끼지 않고 자르기로 만든 클립에는 짝이 따라오지 않는다', { skip: !hasPython && 'python3 없음' }, async () => {
   const s = await startServer();
   try {
