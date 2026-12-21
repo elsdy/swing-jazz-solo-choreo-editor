@@ -6336,11 +6336,14 @@
           "questions": [],
           "defaults": [],
           "what": "RM-77 확인 중에 봄 — 판 번호(version)는 있는데 몸이 안무표 모양이 아니라 「잘못된 프로젝트 파일 형식입니다」 로 거절된 파일도 최근 목록에 이름이 올라, 다시 누르면 같은 오류가 난다(일부러 두고 온 것의 「저장과 복원의 비대칭」 표). 거절한 파일은 목록에 올리지 않게 할지 정한다.",
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "files": [
             "src/usecases/projectCommands.js",
-            "docs/deviations.md"
+            "docs/deviations.md",
+            "tests/unit/rejectedNotRecent.test.mjs",
+            "docs/BUG_REPORTS.md",
+            "docs/PRINCIPLES.md"
           ],
           "addedAt": "2026-12-05T12:44:27Z",
           "kind": "bug",
@@ -6352,7 +6355,13 @@
             "at": "2026-12-05T12:44:27Z",
             "side": "feature",
             "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
-          }
+          },
+          "startedAt": "2026-12-21",
+          "mergedAt": "2026-12-21",
+          "commits": [
+            "b180191"
+          ],
+          "note": "형식이 틀려 거절한 파일은 전체 · 부분 불러오기(파일) 모두 최근 목록에 넣지 않는다 — 거절 결과에 WeakSet 표지. 재현 시험 tests/unit/rejectedNotRecent.test.mjs 고치기 전 3/3 붉음 → 고친 뒤 3/3 초록."
         },
         {
           "id": "RM-84",
