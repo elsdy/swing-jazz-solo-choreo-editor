@@ -173,6 +173,10 @@ export const LABELS = Object.freeze({
   'log.delete.title': '이 기록을 삭제합니다 — 되돌릴 수 없습니다',
 
   // ── 파트(섹션) — 마디 이름 칸의 띠 · 마디 메뉴 · 파트 팝업 (ui/partView · ui/rowActionPopup · app/render, RM-23) ──
+  // ── 프레이즈 팝업의 1바 줄 (ui/phrasingView, 2026-12-22, RM-85) ──
+  'phrasing.halfBars': '1바(4카운트)마다 줄 긋기',
+  'phrasing.halfBars.title': '마디(8카운트)마다 가운데 — 4카운트와 5카운트 사이 — 에 가는 줄을 그어 한 바씩 끊어 외우게 합니다. 칸 수가 홀수인 안무표에는 긋지 않습니다',
+
   'part.menu.new': '파트로 묶기…',
   'part.menu.edit': '파트 고치기…',
   'part.new.title': '새 파트 — {from}마디부터',

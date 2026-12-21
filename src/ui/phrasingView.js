@@ -11,6 +11,7 @@
 import { CLS } from './domContract.js';
 import { positionPopup } from './popup.js';
 import { iconLabel } from './icon.js';
+import { str } from '../domain/strings.js';
 
 const STYLE_ID = 'phrasing-view-style';
 const CSS = `
@@ -29,6 +30,9 @@ const CSS = `
 .phrasing-row .phrasing-grow { flex: 1; }
 .phrasing-label { font-size: var(--fs-1); color: var(--muted); white-space: nowrap; }
 .phrasing-num { width: 3.6em; text-align: center; }
+.phrasing-check { display: flex; align-items: center; gap: 6px; font-size: var(--fs-1); color: var(--text); cursor: pointer; }
+/* 앱 전역의 input 폭 규칙이 체크 칸을 넓혀 글자를 세 줄로 접었다 — 체크 칸은 제 크기로 둔다 */
+.phrasing-check input { width: auto; flex: none; margin: 0; }
 .phrasing-summary {
   font-size: var(--fs-1); line-height: 1.5; color: var(--text);
   background: rgba(var(--muted-rgb), 0.10); border-radius: var(--r-1); padding: 6px 9px;
@@ -42,7 +46,7 @@ const CSS = `
 /**
  * @typedef {object} PhrasingViewDeps
  * @property {HTMLElement} container `프레이즈` 버튼을 붙일 곳(안무표 도구 모음의 `.top-actions`)
- * @property {() => import('../domain/phrasing.js').Phrasing} getPhrasing 지금 구조(언제나 네 필드가 찬 값)
+ * @property {() => import('../domain/phrasing.js').Phrasing} getPhrasing 지금 구조(언제나 다섯 필드가 찬 값)
  * @property {() => number} getRows 메인 보드의 마지막 마디 번호(board.rows)
  * @property {() => string} getPresetId 지금 숫자와 같은 프리셋의 id. 없으면 `''`
  * @property {(phrasing: object, rows: number) => string} summarize domain/phrasing.phrasingSummary
@@ -51,7 +55,8 @@ const CSS = `
  * @property {{
  *   toggle: (args?: {on?: boolean}) => any,
  *   set: (patch: object) => any,
- *   applyPreset: (presetId: string) => any
+ *   applyPreset: (presetId: string) => any,
+ *   toggleHalfBars: (args?: {on?: boolean}) => any
  * }} commands app/main 이 usecases/phrasingCommands 를 store 에 묶어 넘긴다
  * @property {(dirty: any) => void} render presenter 의 apply
  * @property {() => void} [commitHistory] 확정 시점에 한 번 부른다(숫자 입력은 change 에서만 확정된다)
@@ -111,6 +116,9 @@ export function createPhrasingView(deps) {
       <input class="phrasing-num" data-role="start-row" type="number" min="1" max="9999" />
       <span class="phrasing-label">마디</span>
     </div>
+    <div class="phrasing-row">
+      <label class="phrasing-check"><input type="checkbox" data-role="half-bars" /><span data-role="half-bars-label"></span></label>
+    </div>
     <div class="phrasing-summary" data-role="summary"></div>
     <div class="phrasing-legend">
       <div><span class="phrasing-swatches" data-role="phrase-swatches"></span> 가운데 트랙 테두리 = 프레이즈</div>
@@ -126,6 +134,10 @@ export function createPhrasingView(deps) {
   const startRowEl = q('[data-role="start-row"]');
   const summaryEl = q('[data-role="summary"]');
   const toggleBtn = q('[data-act="toggle"]');
+  const halfBarsEl = q('[data-role="half-bars"]');
+  // 글자의 주인은 domain/strings 다(RM-10) — 마크업 템플릿에 적지 않고 여기서 채운다.
+  q('[data-role="half-bars-label"]').textContent = str('phrasing.halfBars');
+  halfBarsEl.closest('label').title = str('phrasing.halfBars.title');
 
   // 프리셋 선택지와 색 견본은 한 번만 세운다(둘 다 도메인 상수라 바뀌지 않는다).
   for (const p of presets) {
@@ -187,6 +199,7 @@ export function createPhrasingView(deps) {
     if (!typing(rowsPerPhraseEl)) rowsPerPhraseEl.value = String(p.rowsPerPhrase);
     if (!typing(phrasesPerChorusEl)) phrasesPerChorusEl.value = String(p.phrasesPerChorus);
     if (!typing(startRowEl)) startRowEl.value = String(p.startRow);
+    halfBarsEl.checked = p.halfBars === true;
     if (summaryEl) summaryEl.textContent = summarize(p, getRows());
   }
 
@@ -234,6 +247,13 @@ export function createPhrasingView(deps) {
   rowsPerPhraseEl.onchange = () => commitField({ on: true, rowsPerPhrase: Number(rowsPerPhraseEl.value) });
   phrasesPerChorusEl.onchange = () => commitField({ on: true, phrasesPerChorus: Number(phrasesPerChorusEl.value) });
   startRowEl.onchange = () => commitField({ startRow: Number(startRowEl.value) });
+  // 1바 줄(RM-85) — 켜면 표시도 켠다(usecases/phrasingCommands.toggleHalfBars).
+  halfBarsEl.onchange = () => {
+    const dirty = commands.toggleHalfBars({ on: halfBarsEl.checked });
+    render(dirty);
+    if (dirty && dirty.phrasing) commitHistory();
+    renderView();
+  };
 
   doc.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) close(); });
 

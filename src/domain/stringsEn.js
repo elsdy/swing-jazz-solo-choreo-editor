@@ -150,6 +150,9 @@ export const LABELS_EN = Object.freeze({
   'log.delete': 'Delete entry',
   'log.delete.title': 'Deletes this entry — this cannot be undone',
 
+  'phrasing.halfBars': 'Line every bar (4 counts)',
+  'phrasing.halfBars.title': 'Draws a thin line in the middle of every 8-count row — between count 4 and 5 — so you can memorize one bar at a time. Not drawn when a row has an odd number of counts',
+
   'part.menu.new': 'Group as part…',
   'part.menu.edit': 'Edit part…',
   'part.new.title': 'New part — from bar {from}',

@@ -3212,7 +3212,8 @@ views.phrasing = createPhrasingView({
   commands: {
     toggle: (args) => PhrasingCmd.togglePhrasing(store, args),
     set: (patch) => PhrasingCmd.setPhrasing(store, patch),
-    applyPreset: (presetId) => PhrasingCmd.applyPhrasingPreset(store, presetId)
+    applyPreset: (presetId) => PhrasingCmd.applyPhrasingPreset(store, presetId),
+    toggleHalfBars: (args) => PhrasingCmd.toggleHalfBars(store, args)
   },
   render,
   commitHistory: () => render(commitHistory(BOARD_MAIN))

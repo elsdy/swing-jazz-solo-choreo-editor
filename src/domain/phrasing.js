@@ -23,13 +23,21 @@
  * @property {number} rowsPerPhrase     프레이즈 하나가 몇 마디인가 (1..64)
  * @property {number} phrasesPerChorus  코러스 하나가 몇 프레이즈인가 (1..32)
  * @property {number} startRow          첫 코러스가 시작하는 마디 (1 이상). 앞에 인트로가 붙는 곡을 위한 값
+ * @property {boolean} halfBars         마디(8카운트)의 반 — 1바(4카운트) — 마다 가는 줄을 긋는가(2026-12-22, RM-85).
+ *                                      기본 false. 켜도 `on` 이 꺼져 있으면 긋지 않는다(표시 켜기 · 끄기가 이 팝업 전체의 스위치다)
  */
 
 /** 아직 아무것도 정하지 않은 상태. `on:false` 라 화면은 이 기능이 들어오기 전과 같다. */
-export const DEFAULT_PHRASING = Object.freeze({ on: false, rowsPerPhrase: 4, phrasesPerChorus: 4, startRow: 1 });
+export const DEFAULT_PHRASING = Object.freeze({ on: false, rowsPerPhrase: 4, phrasesPerChorus: 4, startRow: 1, halfBars: false });
 
 /** 저장 포맷의 키 순서. 곧 저장 바이트다. */
-export const PHRASING_FIELDS = Object.freeze(['on', 'rowsPerPhrase', 'phrasesPerChorus', 'startRow']);
+export const PHRASING_FIELDS = Object.freeze(['on', 'rowsPerPhrase', 'phrasesPerChorus', 'startRow', 'halfBars']);
+
+/**
+ * 기본값일 때 **파일에 쓰지 않는** 칸(2026-12-22, RM-85). 뒤에 더한 칸이 여기 든다 —
+ * 그 칸이 생기기 전에 저장한 파일(네 칸)을 다시 저장해도 바이트가 그대로여야 한다.
+ */
+const OMIT_WHEN_DEFAULT = Object.freeze(new Set(['halfBars']));
 
 /**
  * 프레이즈 색 4개. 안무표의 **트랙 테두리**에 칠한다.
@@ -48,7 +56,9 @@ export const CHORUS_COLORS = Object.freeze(['#2dd4bf', '#fbbf24', '#818cf8', '#f
 export const PHRASING_PRESETS = Object.freeze([
   Object.freeze({ id: 'standard', label: '32마디 곡 — 4마디 × 4프레이즈', rowsPerPhrase: 4, phrasesPerChorus: 4 }),
   Object.freeze({ id: 'blues', label: '블루스 — 6마디 × 1프레이즈', rowsPerPhrase: 6, phrasesPerChorus: 1 }),
-  Object.freeze({ id: 'short', label: '16마디 곡 — 4마디 × 2프레이즈', rowsPerPhrase: 4, phrasesPerChorus: 2 }),
+  // 하프 코러스(8x8 = 8행)는 숫자가 이 줄과 똑같아 따로 두지 않고 이름에 함께 적는다(2026-12-22, RM-85) —
+  // 같은 숫자의 프리셋이 둘이면 matchedPresetId 가 어느 쪽인지 고를 수 없다.
+  Object.freeze({ id: 'short', label: '16마디 곡 · 하프 코러스 — 4마디 × 2프레이즈', rowsPerPhrase: 4, phrasesPerChorus: 2 }),
   Object.freeze({ id: 'eights', label: '8카운트마다 — 1마디 × 8프레이즈', rowsPerPhrase: 1, phrasesPerChorus: 8 })
 ]);
 
@@ -63,7 +73,7 @@ function intIn(value, fallback, min, max) {
 }
 
 /**
- * 손상된 입력 → Phrasing. **언제나 네 필드를 채운 새 객체**를 돌려준다(normalizeMedia 와 같은 규약).
+ * 손상된 입력 → Phrasing. **언제나 다섯 필드를 채운 새 객체**를 돌려준다(normalizeMedia 와 같은 규약).
  * @param {Partial<Phrasing>|null|undefined} raw
  * @returns {Phrasing}
  */
@@ -73,7 +83,8 @@ export function normalizePhrasing(raw) {
     on: src.on === true,
     rowsPerPhrase: intIn(src.rowsPerPhrase, DEFAULT_PHRASING.rowsPerPhrase, 1, ROWS_PER_PHRASE_MAX),
     phrasesPerChorus: intIn(src.phrasesPerChorus, DEFAULT_PHRASING.phrasesPerChorus, 1, PHRASES_PER_CHORUS_MAX),
-    startRow: intIn(src.startRow, DEFAULT_PHRASING.startRow, 1, 9999)
+    startRow: intIn(src.startRow, DEFAULT_PHRASING.startRow, 1, 9999),
+    halfBars: src.halfBars === true
   };
 }
 
@@ -98,8 +109,31 @@ export function serializePhrasing(phrasing) {
   if (isEmptyPhrasing(phrasing)) return null;
   const p = normalizePhrasing(phrasing);
   const out = {};
-  for (const key of PHRASING_FIELDS) out[key] = p[key];
+  for (const key of PHRASING_FIELDS) {
+    if (OMIT_WHEN_DEFAULT.has(key) && p[key] === DEFAULT_PHRASING[key]) continue;
+    out[key] = p[key];
+  }
   return out;
+}
+
+/**
+ * 1바 줄을 몇 번째 카운트 **뒤에** 긋는가(2026-12-22, RM-85). 긋지 않으면 null.
+ *
+ * 규칙: 한 행의 카운트 칸 수(cols)를 반으로 나눈 자리다 — 8카운트면 4 뒤(4와 5 사이).
+ *   · 꺼져 있거나(`on` · `halfBars` 둘 중 하나라도 거짓) 칸 수가 홀수면 null — 홀수 칸은 가운데가 칸 한가운데라 경계가 없다.
+ *   · 칸이 4 미만이면 null — 2칸 행의 반은 1카운트라 「1바」가 아니다.
+ * ⚠ phraseMark 와 같은 까닭으로 normalizePhrasing 을 부르지 않는다(렌더마다 불린다).
+ * @param {Phrasing|null|undefined} phrasing
+ * @param {number} cols  한 행의 카운트 칸 수(board.cols)
+ * @returns {number|null}
+ */
+// @complexity time=O(1) space=O(1) cc=5
+export function halfBarAt(phrasing, cols) {
+  const p = phrasing && typeof phrasing === 'object' ? phrasing : null;
+  if (!p || p.on !== true || p.halfBars !== true) return null;
+  const n = Math.floor(Number(cols));
+  if (!Number.isFinite(n) || n < 4 || n % 2 !== 0) return null;
+  return n / 2;
 }
 
 /**

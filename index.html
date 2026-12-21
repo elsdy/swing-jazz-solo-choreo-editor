@@ -614,6 +614,19 @@
     /* 코러스가 바뀌는 자리에 숨을 준다. .board 가 grid + gap 이라 이 margin 은 그 위에 더해진다.
        (인쇄에서는 .board 가 블록이라 margin 이 겹친다 — 인쇄 블록이 같은 합을 따로 적는다, RM-46) */
     .board-row[data-chorus-start] { margin-top: var(--sectionGap); }
+    /* 1바(4카운트) 줄(2026-12-22, RM-85) — ui/boardView.syncHalfBars 가 보드 뿌리에 단 data-half-bar 와 --halfBarAt
+       (몇 번째 카운트 뒤)만 읽는다. 자리를 셈하는 것은 domain/phrasing.halfBarAt 이다.
+       ⚠ ::after 는 레이어 경계선(.track[data-layers])이 쓰고 있어 ::before 에 긋는다.
+       ⚠ 테두리가 아니라 겹쳐 그린 막대다 — 칸 폭 · 배치 원점을 1px 도 움직이지 않는다(위 프레이즈 주석과 같은 까닭). */
+    .board[data-half-bar] .track::before {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      left: calc(var(--cellW) * var(--halfBarAt) - 1px);
+      width: 2px;
+      background: rgba(var(--muted-rgb), 0.55);
+      pointer-events: none;
+    }
     /* 마디 이름 아래의 `코러스-프레이즈` 꼬리표. ⚠ 자식이 아니라 ::after 다 —
        renderRow 가 label.textContent 를 덮어쓰므로 자식은 행을 다시 그릴 때마다 사라진다. */
     .row-label[data-phrase-tag] { flex-direction: column; gap: 3px; }

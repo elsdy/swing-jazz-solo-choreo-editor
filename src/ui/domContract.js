@@ -312,6 +312,9 @@ export const DATA = Object.freeze({
   /** 마디 이름 칸의 `코러스-프레이즈` 꼬리표. ::after 가 attr() 로 읽는다. */
   phraseTag: 'phraseTag',
   phraseTagAttr: 'data-phrase-tag',
+  /** 1바(4카운트) 줄을 긋는 보드(2026-12-22, RM-85). 값은 「몇 번째 카운트 뒤」 — CSS 는 --halfBarAt 변수로 자리를 읽는다 */
+  halfBar: 'halfBar',
+  halfBarAttr: 'data-half-bar',
 
   // ── 파트(섹션) 표시(2026-11-03, RM-23). ui/boardView.syncParts 가 쓰고 CSS 가 읽는다 — 프레이즈와 같은 결.
   //    ⚠ 파트가 있는 마디에는 프레이즈 표시가 붙지 않는다(domain/parts.boardMarkOf — 파트가 이긴다).

@@ -59,6 +59,7 @@ export function syncTouchDraw(el, armed) {
  *   renderRow(row: number, deps?: any): void,
  *   setSelected(ids: Iterable<string>|Set<string>): void,
  *   syncPhrasing(markOf: ((row:number) => object|null)|null): void,
+ *   syncHalfBars(at: number|null): void,
  *   syncParts(markOf: ((row:number) => object|null)|null, fold?: object): void,
  *   signature(): string|null
  * }}
@@ -343,6 +344,25 @@ export function createBoardView(options) {
   }
 
   /**
+   * 1바(4카운트) 줄을 보드에 입힌다(2026-12-22, RM-85). 행을 다시 그리지 않는다 — 보드 뿌리에 data-half-bar 와
+   * --halfBarAt 만 적고, 줄은 CSS(`.board[data-half-bar] .track::before`)가 모든 트랙에 긋는다.
+   * ⚠ 자리(몇 번째 카운트 뒤)는 domain/phrasing.halfBarAt 이 셈해 app/render 가 넘긴다 — 여기서는 셈하지 않는다.
+   * ⚠ 뿌리(el)는 골격을 다시 세워도 남지만(innerHTML 만 비운다), 호출부는 프레이즈와 같은 자리에서 늘 다시 부른다.
+   * @param {number|null} at  null 이면 걷는다
+   * @returns {void}
+   */
+  // @complexity time=O(1) space=O(1) cc=2
+  function syncHalfBars(at) {
+    if (Number.isFinite(at) && at > 0) {
+      el.dataset[DATA.halfBar] = String(at);
+      el.style.setProperty('--halfBarAt', String(at));
+    } else {
+      delete el.dataset[DATA.halfBar];
+      el.style.removeProperty('--halfBarAt');
+    }
+  }
+
+  /**
    * 파트 표시를 행에 입힌다(2026-11-03, RM-23). syncPhrasing 과 같은 결 — **행을 다시 그리지 않고** dataset 과
    * CSS 변수만 건드린다. 띠 = 마디 이름 칸 왼쪽 변(--partColor), 이름 꼬리표 = 첫 마디의 `data-part-tag` + ::after.
    * 접힌 파트는 첫 마디만 남기고 나머지 행에 `data-part-hidden` 을 단다 — **행을 지우지 않는다**(rowRefs · 자가치유
@@ -422,6 +442,7 @@ export function createBoardView(options) {
     adjustNoteColumnWidth,
     setSelected,
     syncPhrasing,
+    syncHalfBars,
     syncParts,
     /** 지금 세워져 있는 골격의 시그니처(테스트·디버그용). */
     signature() { return boardSig; },

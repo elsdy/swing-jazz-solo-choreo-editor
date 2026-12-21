@@ -4555,7 +4555,7 @@ test('phrasingCommands: 프리셋·토글·직접 입력이 store 를 바꾸고 
 
   // 프리셋은 켜기까지 한다 — 고르는 것은 "이렇게 보여 달라"는 뜻이다.
   assert.deepEqual(PhrasingCmd.applyPhrasingPreset(store, 'blues'), { phrasing: true });
-  assert.deepEqual(PhrasingCmd.phrasingState(store), { on: true, rowsPerPhrase: 6, phrasesPerChorus: 1, startRow: 1 });
+  assert.deepEqual(PhrasingCmd.phrasingState(store), { on: true, rowsPerPhrase: 6, phrasesPerChorus: 1, startRow: 1, halfBars: false });
   assert.equal(PhrasingCmd.matchedPresetId(store), 'blues');
   assert.deepEqual(PhrasingCmd.applyPhrasingPreset(store, '없는프리셋'), NONE);
 
@@ -4569,7 +4569,7 @@ test('phrasingCommands: 프리셋·토글·직접 입력이 store 를 바꾸고 
 
   // 직접 입력은 범위 안으로 가둔다. 프리셋과 안 맞으면 `직접 정한 값` 이다.
   PhrasingCmd.setPhrasing(store, { rowsPerPhrase: 0, phrasesPerChorus: 3 });
-  assert.deepEqual(PhrasingCmd.phrasingState(store), { on: true, rowsPerPhrase: 1, phrasesPerChorus: 3, startRow: 1 });
+  assert.deepEqual(PhrasingCmd.phrasingState(store), { on: true, rowsPerPhrase: 1, phrasesPerChorus: 3, startRow: 1, halfBars: false });
   assert.equal(PhrasingCmd.matchedPresetId(store), '');
 
   // Undo: phrasing 은 UNDO_FIELDS 안이다.
@@ -4597,7 +4597,8 @@ test('phrasing: 저장 파일을 왕복해도 구조가 남고, 안 쓴 파일�
 
   const withIt = buildProjectFile({ ...base, phrasing: P61 }, { fileName: 'a', savedAt: 'S' });
   assert.deepEqual(withIt.phrasing, { on: true, rowsPerPhrase: 6, phrasesPerChorus: 1, startRow: 1 });
-  assert.deepEqual(normalizeProject(withIt, { ids: counterEnv() }).phrasing, withIt.phrasing);
+  assert.deepEqual(normalizeProject(withIt, { ids: counterEnv() }).phrasing, { ...withIt.phrasing, halfBars: false },
+    '파일에 없는 halfBars(RM-85)는 열 때 false 로 채워진다');
   // 옛 파일(키 없음)은 기본값으로 열린다 — 거부하지 않는다.
   assert.deepEqual(normalizeProject(plain, { ids: counterEnv() }).phrasing, DEFAULT_PHRASING);
 });

@@ -16,7 +16,7 @@ import { normalizePhrasing, PHRASING_FIELDS, PHRASING_PRESETS } from '../domain/
 const PHRASING = Object.freeze({ phrasing: true });
 
 /**
- * 지금의 구조. **언제나 네 필드를 채워** 돌려준다(뷰가 기본값을 손으로 적지 않게).
+ * 지금의 구조. **언제나 다섯 필드를 채워** 돌려준다(뷰가 기본값을 손으로 적지 않게).
  * @param {object} store
  * @returns {import('../domain/phrasing.js').Phrasing}
  */
@@ -47,6 +47,20 @@ export function setPhrasing(store, patch = {}) {
 export function togglePhrasing(store, args = {}) {
   const cur = phrasingState(store);
   return setPhrasing(store, { on: typeof args.on === 'boolean' ? args.on : !cur.on });
+}
+
+/**
+ * 1바(4카운트)마다 가는 줄을 켜고 끈다(2026-12-22, RM-85). **켤 때는 표시도 함께 켠다** — 숫자 칸을 고칠 때와
+ * 같은 까닭이다(이 줄을 보려고 누른 것이다). 끌 때는 표시를 건드리지 않는다(프레이즈 색은 그대로 둔다).
+ * @param {object} store
+ * @param {{on?: boolean}} [args] on 을 주면 그 값으로, 없으면 반전
+ * @returns {import('./store.js').Dirty}
+ */
+// @complexity time=O(1) space=O(1) cc=3
+export function toggleHalfBars(store, args = {}) {
+  const cur = phrasingState(store);
+  const next = typeof args.on === 'boolean' ? args.on : !cur.halfBars;
+  return setPhrasing(store, next ? { on: true, halfBars: true } : { halfBars: false });
 }
 
 /**

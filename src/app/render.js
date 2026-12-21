@@ -26,7 +26,7 @@
 
 import { BOARD_IDS, BOARD_MAIN, BOARD_ROUTINE, expandRows, assertDirty } from '../usecases/store.js';
 import * as Grid from '../domain/grid.js';
-import { phraseMark } from '../domain/phrasing.js';
+import { phraseMark, halfBarAt } from '../domain/phrasing.js';
 import { normalizeParts, boardMarkOf, hiddenRows, foldSummary, pruneFolds } from '../domain/parts.js';
 import { str, fill } from '../domain/strings.js';
 
@@ -90,6 +90,8 @@ export function createRenderer(store, views, options = {}) {
       return marks.get(row);
     };
     view.syncPhrasing((row) => markOf(row).phrase);
+    // 1바 줄(RM-85)은 행마다가 아니라 보드 한 장의 표시다 — 파트가 있는 마디에도 긋는다(박자 경계라 곡 구조와 갈래가 다르다).
+    view.syncHalfBars?.(halfBarAt(store.phrasing, board.cols));
     if (!view.syncParts) return;
     const folded = pruneFolds(store.session?.partFolds || new Set(), parts);
     const byStart = new Map(parts.map(p => [p.startRow, p]));
