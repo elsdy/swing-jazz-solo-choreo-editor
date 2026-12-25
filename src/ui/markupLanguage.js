@@ -7,6 +7,8 @@
 // ⚠ **마크업의 글자가 한국어 원본과 같을 때만** 바꾼다. 상태에 따라 뷰가 글자를 바꿔 적는 단추(이름칸의 안무표 이름,
 //   `다른 파일 열기`)는 원본과 다르므로 건드리지 않는다 — 그 글자의 주인은 그 뷰다.
 // ⚠ 툴팁(`data-command` 의 title)은 여기서 쓰지 않는다 — ui/commandButtons 의 syncCommandTitles 가 이미 표에서 단다.
+// ⚠ 입력 칸의 안내글 · 읽기 이름은 `data-placeholder="<키>"` · `data-aria-label="<키>"` 로 가리킨다(RM-84) — title 과 같은 규칙
+//   (속성 값이 한국어 원본과 같을 때만 바꾼다).
 
 import { LABELS, str } from '../domain/strings.js';
 import { commandBaseText, commandById } from '../domain/commands.js';
@@ -23,9 +25,16 @@ function textSlot(el) {
   return el.children.length === 0 ? el : null;
 }
 
+/** 키를 가리키는 data 속성 → 갈아 적을 속성. `data-title` 이 title 을, `data-placeholder` 가 placeholder 를 …. */
+const ATTR_KEYS = Object.freeze([
+  ['title', 'title'],
+  ['placeholder', 'placeholder'],
+  ['ariaLabel', 'aria-label'],
+]);
+
 /**
  * 마크업의 표 글자를 고른 언어로. `<html lang>` 도 맞춘다.
- * @complexity time=O(n) space=O(1) cc=12
+ * @complexity time=O(n) space=O(1) cc=13
  * @param {Document} doc
  * @param {{ id: string, htmlLang: string }} language domain/language 의 languageInfo
  * @returns {number} 바꿔 적은 자리 수
@@ -40,9 +49,12 @@ export function applyMarkupLanguage(doc, language) {
     const slot = key in LABELS ? textSlot(el) : null;
     if (slot && slot.textContent.trim() === LABELS[key]) { slot.textContent = str(key); n += 1; }
   }
-  for (const el of doc.querySelectorAll('[data-title]')) {
-    const key = el.dataset.title;
-    if (key in LABELS && el.title === LABELS[key]) { el.title = str(key); n += 1; }
+  for (const [dataName, attr] of ATTR_KEYS) {
+    const sel = `[data-${dataName.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}]`;
+    for (const el of doc.querySelectorAll(sel)) {
+      const key = el.dataset[dataName];
+      if (key in LABELS && el.getAttribute(attr) === LABELS[key]) { el.setAttribute(attr, str(key)); n += 1; }
+    }
   }
   for (const el of doc.querySelectorAll('[data-command]')) {
     const id = el.dataset.command;

@@ -101,16 +101,22 @@ test('languageInfo — html lang 과 그 말 그대로의 이름', () => {
 
 /** querySelectorAll('[data-x]') · querySelector(':scope > .lbl') 만 아는 작은 가짜 문서. */
 function fakeDoc(specs) {
-  const els = specs.map(({ dataset = {}, text = '', title = '', lbl = null }) => {
+  const els = specs.map(({ dataset = {}, text = '', title = '', lbl = null, attrs = {} }) => {
     const span = lbl === null ? null : { textContent: lbl };
+    const bag = { title, ...attrs };
     return {
-      dataset, title, textContent: text,
+      dataset, textContent: text,
+      get title() { return bag.title; },
+      set title(v) { bag.title = v; },
+      getAttribute: (a) => (a in bag ? bag[a] : null),
+      setAttribute: (a, v) => { bag[a] = String(v); },
       children: span ? [span] : [],
       querySelector: (sel) => (sel === ':scope > .lbl' ? span : null),
       span,
     };
   });
-  const attr = (sel) => sel.match(/^\[data-(\w+)\]$/)[1];
+  // `[data-aria-label]` → dataset 이름 `ariaLabel`(브라우저의 dataset 과 같은 꼴)
+  const attr = (sel) => sel.match(/^\[data-([\w-]+)\]$/)[1].replace(/-(\w)/g, (_, c) => c.toUpperCase());
   return {
     documentElement: { lang: 'ko' },
     els,
@@ -141,6 +147,27 @@ test('마크업 — 한국어면 손대지 않고, 영어면 원본과 같은 �
     assert.equal(en.els[3].textContent, '내 안무', '사용자의 데이터는 옮기지 않는다');
     assert.equal(en.els[4].span.textContent, '다른 파일 열기', '뷰가 바꿔 적은 글자는 그 뷰의 것');
     assert.equal(n, 4);
+  } finally {
+    applyLanguage('ko');
+  }
+});
+
+test('마크업 — data-placeholder · data-aria-label 도 원본과 같을 때만 영어로 갈아 적는다 (RM-84)', () => {
+  const specs = () => [
+    { dataset: { placeholder: 'tray.name' }, attrs: { placeholder: LABELS['tray.name'] } },
+    { dataset: { ariaLabel: 'tray.close' }, attrs: { 'aria-label': LABELS['tray.close'] } },
+    { dataset: { placeholder: 'tray.name' }, attrs: { placeholder: '내가 적은 것' } },   // 원본과 다르다 — 그대로
+  ];
+  const ko = fakeDoc(specs());
+  assert.equal(applyMarkupLanguage(ko, languageInfo('ko')), 0);
+  assert.equal(ko.els[0].getAttribute('placeholder'), LABELS['tray.name']);
+  try {
+    applyLanguage('en');
+    const en = fakeDoc(specs());
+    assert.equal(applyMarkupLanguage(en, languageInfo('en')), 2);
+    assert.equal(en.els[0].getAttribute('placeholder'), LABELS_EN['tray.name']);
+    assert.equal(en.els[1].getAttribute('aria-label'), LABELS_EN['tray.close']);
+    assert.equal(en.els[2].getAttribute('placeholder'), '내가 적은 것');
   } finally {
     applyLanguage('ko');
   }
