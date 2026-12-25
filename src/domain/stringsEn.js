@@ -245,6 +245,8 @@ export const LABELS_EN = Object.freeze({
   'language.reload': 'Reload to switch',
 
   'favorite.quickPlace.title': FAVORITE_QUICK,
+
+  'selection.together': '{n} together',
 });
 
 /**

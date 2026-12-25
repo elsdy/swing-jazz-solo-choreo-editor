@@ -10,6 +10,7 @@
 import { linearOf } from './grid.js';
 import { getGroup, groupCount, groupsOf } from './placements.js';
 import { planNudge } from './keyboardEdit.js';
+import { fill } from './strings.js';
 
 /**
  * @typedef {Object} CellRect  행 · 칸 범위(양끝 포함). gestureMath.rectCellRange 가 만든다.
@@ -135,7 +136,7 @@ export function bundleDragPlan(board, groupId, bundle, row, startIndex) {
   const plan = planNudge(board, presentOnly(board, bundle), delta);
   if (!plan) return { delta, steps: null, label: null };
   const steps = plan.map(s => ({ ...s, count: groupCount(board.placements, s.groupId) }));
-  return { delta, steps, label: `${steps.length}개 함께` };
+  return { delta, steps, label: fill('selection.together', { n: steps.length }) };
 }
 
 /**

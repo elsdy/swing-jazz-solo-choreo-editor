@@ -276,6 +276,9 @@ export const LABELS = Object.freeze({
   'language.pending': '새로고침하면 {lang} 화면으로 바뀝니다.',
   'language.reload': '새로고침해서 바꾸기',
 
+  // ── 묶음 끌기 — 미리보기 첫 조각의 글자 (domain/selection.bundleDragPlan, RM-14 · RM-48 → RM-82 에서 표로) ──
+  'selection.together': '{n}개 함께',
+
   // ── 여러 자리가 같이 쓰는 것 ──────────────────────────────────────────────
   'favorite.quickPlace.title': FAVORITE_QUICK,
 });
