@@ -3148,7 +3148,7 @@
             "Q139"
           ],
           "defaults": [],
-          "stage": "branch",
+          "stage": "merged",
           "pr": null,
           "what": "RM-38(#48)은 문서 ROADMAP.md 의 규모 다섯 칸과 로드맵 대조 시험 한 파일(roadmapFile.test.mjs 의 mismatches · 본문 규모 읽기)만 바꿨는데, 효과 판정(B382)은 선언하지 않은 cpu · usage5h 가 나빠졌다고 했다. 그 바뀐 것이 CPU 부하나 claude 사용량을 움직일 길이 있는지 재서 되돌릴지 정하고, 판정과 그 근거를 기록에 남긴다.",
           "kind": "feature",
@@ -3160,7 +3160,7 @@
             "in": "RM-38",
             "at": "2026-11-05T02:21:55Z"
           },
-          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T11:23:38+09:00)",
+          "note": "계획서가 없어 다듬기로 되돌림(2026-11-05T11:23:38+09:00) · 로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — 2026-12-26",
           "files": [
             "docs/DECISIONS.md",
             "docs/roadmap/plans/RM-38.md",
@@ -3168,7 +3168,12 @@
           ],
           "slug": "rm38-effect-verdict-causality-check",
           "plan": "docs/roadmap/plans/RM-75.md",
-          "startedAt": "2026-11-14"
+          "startedAt": "2026-11-14",
+          "mergedAt": "2026-12-26",
+          "commits": [
+            "06032ad",
+            "cca3911"
+          ]
         },
         {
           "id": "RM-76",
@@ -4528,7 +4533,7 @@
           "questions": [],
           "defaults": [],
           "what": "연습 영상을 외우기 쉬운 단위로 쪼개 보이려고, 프레이즈 틀에 1바(4카운트 — 한 줄의 반)와 하프 코러스(8카운트 × 8줄) 단위를 더한다. 지금 틀(PHRASING_PRESETS)은 줄 단위라 32마디 · 블루스 · 16마디 · 8카운트마다만 있어, 하프 코러스는 프리셋 한 줄이지만 1바는 반 줄 경계를 새로 그려야 한다. 뒤따를 일: 소리에서 박 저절로 찾기(VIDEO_TO_CHART 2단계) · 자세로 반복 동작 찾기(연구).",
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "files": [
             "src/domain/phrasing.js",
@@ -4538,7 +4543,12 @@
           "addedAt": "2026-12-21T14:58:15Z",
           "kind": "feature",
           "seat": "code",
-          "note": "RM-75 자리에서 올림 — 2026-11-24 사람: 「연습 영상을 … 1바(4카운트) 또는 8x4 · 8x8 · 8x16 · 8x6 블루스 … 단위에 알맞게 쪼개주고」 → 2026-12-21 「추천대로」(가. 단위 넓히기부터) · 2026-12-22 구현 53d7b10(1바 줄 halfBars · short 이름에 하프 코러스) — PR 전"
+          "note": "RM-75 자리에서 올림 — 2026-11-24 사람: 「연습 영상을 … 1바(4카운트) 또는 8x4 · 8x8 · 8x16 · 8x6 블루스 … 단위에 알맞게 쪼개주고」 → 2026-12-21 「추천대로」(가. 단위 넓히기부터) · 2026-12-22 구현 53d7b10(1바 줄 halfBars · short 이름에 하프 코러스) — PR 전 · 로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — 2026-12-26",
+          "mergedAt": "2026-12-26",
+          "commits": [
+            "e40c8f4",
+            "8b32bff"
+          ]
         }
       ]
     },
@@ -6302,7 +6312,7 @@
           "questions": [],
           "defaults": [],
           "what": "RM-59 확인 중에 봄 — 테마를 켜면 index.html 의 `:root[data-theme] button.danger` 빨간 발광 그림자(0 0 18px)가 블록 · 마디 · 파트 팝업의 지우기 단추에도 걸려, 팝업 줄 하나가 빨갛게 번져 보인다. 원칙 U-16 의 발광 세 자리(지금 자리 · 듣는 중 · 경고)에 팝업 줄 단추가 드는지 정하고, 들지 않으면 팝업 안에서는 그림자를 걷는다.",
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "files": [
             "index.html#:root[data-theme] button.danger",
@@ -6318,7 +6328,13 @@
             "at": "2026-12-05T12:44:27Z",
             "side": "feature",
             "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
-          }
+          },
+          "mergedAt": "2026-12-26",
+          "commits": [
+            "f631b4d",
+            "1be4962"
+          ],
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — 2026-12-26"
         },
         {
           "id": "RM-82",
@@ -6329,7 +6345,7 @@
           "questions": [],
           "defaults": [],
           "what": "RM-48 은 단위 시험이 문자열 표를 보지 않던 때(RM-71 전)라 「N개 함께」 글자를 화면 코드의 템플릿 문자열로 두어 피해 갔다. RM-71 로 시험과 CLI 가 같은 표를 보게 되었으니, 그 글자를 domain/strings.js 의 {n} 틀로 옮겨 글자의 주인을 하나로 하고 영어 화면(RM-78)에서도 옮겨지게 한다.",
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "files": [
             "src/domain/strings.js",
@@ -6346,7 +6362,12 @@
             "at": "2026-12-05T12:44:27Z",
             "side": "feature",
             "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
-          }
+          },
+          "mergedAt": "2026-12-26",
+          "commits": [
+            "5941bca"
+          ],
+          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — 2026-12-26"
         },
         {
           "id": "RM-83",
@@ -6411,7 +6432,18 @@
             "at": "2026-12-05T12:44:27Z",
             "side": "feature",
             "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
-          }
+          },
+          "startedAt": "2026-12-26",
+          "commits": [
+            "417206d",
+            "11c9d50",
+            "f67cbdc",
+            "7270a50",
+            "30faf4f",
+            "ae168a6",
+            "a1577d9"
+          ],
+          "note": " · 2026-12-26 1걸음 합침 — 영상 패널 · 설정 창 · index.html 마크업 · 안내 줄 · 배지 · 상태 줄 · 말로 채우기 창, 593/915자리. 남은 것: phrasingView 17 · boardView 6 · docsRegistry 44 · helpLinks 25 · docsHub 19 · poseView 27 · projectPanel 18 · quickPicker 18 · coachmarks 12 · onceHint 11 · thumbBar 11 · historyView 9 · commandPalette 8 · routineListView 8 · trashView 7 · practiceBar 6 · rowActionPopup 6 · savedListsView 6 · 그 밖 · index.html 25(명령 등록부와 같은 글자 12 · 자식 섞인 문단)"
         }
       ]
     }
