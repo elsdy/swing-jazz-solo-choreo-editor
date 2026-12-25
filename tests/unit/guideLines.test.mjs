@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  QUIET, NEED_BPM_TEXT, captureGuide, voiceGuide, markGuide, tapGuide, pointGuide,
+  QUIET, needBpmText, captureGuide, voiceGuide, markGuide, tapGuide, pointGuide,
   trimGuide, exportGuide, markerGuide, poseGuide, practiceGuide, applyGuide
 } from '../../src/ui/guideLines.js';
 
@@ -17,7 +17,7 @@ test('받아 적기 안내: 평소에는 비고, BPM 없음 · 밀림일 때만 
   assert.deepEqual(captureGuide({ ready: true, running: true, drift: null, bpm: 120 }), QUIET);
 
   // BPM 없음 — 왜 버튼이 죽었는지의 답
-  assert.deepEqual(captureGuide({ ready: false, running: false }), { text: NEED_BPM_TEXT, tone: 'warn' });
+  assert.deepEqual(captureGuide({ ready: false, running: false }), { text: needBpmText(), tone: 'warn' });
 
   // 갈수록 밀림 — 다시 잰 BPM 을 함께
   const fast = captureGuide({ ready: true, running: true, drift: { state: 'fast', bpmEstimate: 124 }, bpm: 120, formatBpm: (b) => `${b}` });

@@ -15,6 +15,7 @@
 //   급은 그대로 toastView 다 — 갈래는 app/noticeRouter 가 정한다.
 
 import { commandById } from '../domain/commands.js';
+import { fill, str } from '../domain/strings.js';
 import { iconLabel } from './icon.js';
 
 /** 참고 급 알림이 상태줄에 떠 있는 시간(ms). 토스트(3.2초)보다 조금 길다 — 한 줄이라 눈에 덜 띈다. */
@@ -57,7 +58,7 @@ export function saveTargetState(target) {
 // @complexity time=O(1) space=O(1) cc=4
 export function voiceLabel(voice) {
   if (!voice || !voice.available || !voice.wanted) return '';
-  return voice.listening ? '듣는 중' : '…';
+  return voice.listening ? str('status.voice.listening') : '…';
 }
 
 /**
@@ -86,30 +87,30 @@ export function voiceTone(voice) {
  */
 // @complexity time=O(1) space=O(1) cc=14
 export function statusParts(state, deps = {}) {
-  const fmt = deps.formatClock || ((sec) => `${sec}초`);
+  const fmt = deps.formatClock || ((sec) => fill('status.seconds', { n: sec }));
   const parts = [];
   const save = saveTargetState(state.save);
   if (save.state === 'stop-conflict') {
-    parts.push({ id: 'save', icon: 'alert', text: `담기 멈춤 — \`${save.bound || '작업 문서'}\` 이 다른 탭이나 기기에서 바뀌었습니다`, tone: 'warn' });
+    parts.push({ id: 'save', icon: 'alert', text: fill('status.save.conflict', { what: save.bound || str('status.save.workDoc') }), tone: 'warn' });
   } else if (save.state === 'stop-future') {
-    parts.push({ id: 'save', icon: 'alert', text: `담기 멈춤 — \`${save.bound || '작업 문서'}\` 는 더 새 판의 앱이 담은 것입니다`, tone: 'warn' });
+    parts.push({ id: 'save', icon: 'alert', text: fill('status.save.newer', { what: save.bound || str('status.save.workDoc') }), tone: 'warn' });
   } else if (save.state === 'stop-failed') {
-    parts.push({ id: 'save', icon: 'alert', text: '담기 실패 — 이 브라우저에 담지 못하고 있습니다', tone: 'warn' });
+    parts.push({ id: 'save', icon: 'alert', text: str('status.save.failed'), tone: 'warn' });
   }
 
   const start = state.capture ? state.capture.startSec : null;
-  if (Number.isFinite(start)) parts.push({ id: 'capture', icon: 'circle-dot', text: `${fmt(start)} 부터 받는 중`, tone: 'on' });
+  if (Number.isFinite(start)) parts.push({ id: 'capture', icon: 'circle-dot', text: fill('status.capture', { at: fmt(start) }), tone: 'on' });
 
   const mic = voiceLabel(state.voice);
   if (mic) parts.push({ id: 'voice', icon: 'mic', text: mic, tone: voiceTone(state.voice) });
 
-  if (state.routine && state.routine.editing) parts.push({ id: 'routine', text: '루틴 편집 중', tone: 'on' });
+  if (state.routine && state.routine.editing) parts.push({ id: 'routine', text: str('status.routine'), tone: 'on' });
 
-  if (save.state === 'bound') parts.push({ id: 'save', text: `보관 폴더의 \`${save.bound}.json\` 에 담김`, tone: 'muted' });
-  else if (save.state === 'draft') parts.push({ id: 'save', text: `임시 칸에 담김 — \`${commandById('saveProject').button}\` 로 이름을 붙이면 그 파일로`, tone: 'muted' });
-  else if (save.state === 'browser') parts.push({ id: 'save', text: '이 브라우저에만 담김', tone: 'muted' });
+  if (save.state === 'bound') parts.push({ id: 'save', text: fill('status.save.bound', { name: save.bound }), tone: 'muted' });
+  else if (save.state === 'draft') parts.push({ id: 'save', text: fill('status.save.draft', { save: commandById('saveProject').button }), tone: 'muted' });
+  else if (save.state === 'browser') parts.push({ id: 'save', text: str('status.save.browser'), tone: 'muted' });
 
-  if (state.history && state.history.canUndo) parts.push({ id: 'undo', text: '되돌릴 수 있음 (Ctrl+Z)', tone: 'muted' });
+  if (state.history && state.history.canUndo) parts.push({ id: 'undo', text: str('status.undo'), tone: 'muted' });
   return parts;
 }
 

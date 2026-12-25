@@ -18,6 +18,7 @@
 import { isTempoUsable, normalizeTempo } from '../domain/tempo.js';
 import { driftReport } from '../domain/captureDrift.js';
 import { activeClipOf } from '../domain/project/media.js';
+import { fill, str } from '../domain/strings.js';
 
 /** bpm 을 소수 한 자리까지만. 정수면 소수점을 붙이지 않는다(videoPanel 과 같은 규칙). */
 function formatBpm(bpm) {
@@ -32,28 +33,26 @@ function formatBpm(bpm) {
  */
 function noteOf(report) {
   if (report.state === 'fast' || report.state === 'slow') {
-    const word = report.state === 'fast' ? '영상이 더 빠름' : '영상이 더 느림';
+    const word = report.state === 'fast' ? str('bpm.note.fast') : str('bpm.note.slow');
     return report.bpmEstimate ? `${word} ≈${formatBpm(report.bpmEstimate)}` : word;
   }
   if (report.state === 'lag') {
     // 치우친 방향을 말해 준다 — `표 전체 옮기기` 의 어느 버튼을 누를지가 여기서 갈린다.
-    return report.mean > 0 ? '손이 늦음' : '손이 빠름';
+    return report.mean > 0 ? str('bpm.note.late') : str('bpm.note.early');
   }
   return '';
 }
 
 /** 마우스를 올렸을 때 나오는 긴 설명. 짧은 꼬리말이 못 하는 말을 여기서 한다. */
 function titleOf(tempo, ready, report) {
-  if (!ready) return '아직 박자가 없습니다. 누르면 영상 패널의 `② 박자 맞추기` 로 갑니다.';
-  const head = `기준 박자 ${formatBpm(tempo.bpm)} BPM · 1카운트 = ${tempo.beatsPerCount}박. 누르면 \`② 박자 맞추기\` 로 갑니다.`;
+  if (!ready) return str('bpm.title.none');
+  const head = fill('bpm.title.head', { bpm: formatBpm(tempo.bpm), beats: tempo.beatsPerCount });
   if (report.state === 'fast' || report.state === 'slow') {
-    const dir = report.state === 'fast' ? '빠릅니다' : '느립니다';
-    const est = report.bpmEstimate ? ` 끊은 자리로 다시 재면 약 ${formatBpm(report.bpmEstimate)} BPM 입니다.` : '';
-    return `${head}\n끊은 자리가 갈수록 밀립니다 — 영상이 이 값보다 ${dir}.${est} 여기서 저절로 바꾸지는 않습니다(이미 놓은 블록이 통째로 어긋납니다).`;
+    const est = report.bpmEstimate ? fill('bpm.title.estimate', { bpm: formatBpm(report.bpmEstimate) }) : '';
+    return `${head}\n${(report.state === 'fast' ? fill('bpm.title.fast', { est }) : fill('bpm.title.slow', { est }))}`;
   }
   if (report.state === 'lag') {
-    const dir = report.mean > 0 ? '늦게' : '일찍';
-    return `${head}\n끊은 자리가 고르게 ${dir} 찍힙니다(평균 ${Math.abs(report.mean).toFixed(2)}카운트). 박자가 아니라 손의 문제이므로 \`표 전체 옮기기\` 로 고칩니다.`;
+    return `${head}\n${(report.mean > 0 ? fill('bpm.title.late', { n: Math.abs(report.mean).toFixed(2) }) : fill('bpm.title.early', { n: Math.abs(report.mean).toFixed(2) }))}`;
   }
   return head;
 }
@@ -90,7 +89,7 @@ export function createBpmBadge(options) {
     const report = driftReport(video.captureDrift, tempo.bpm);
     const note = ready ? noteOf(report) : '';
 
-    if (numEl) numEl.textContent = ready ? formatBpm(tempo.bpm) : '박자 없음';
+    if (numEl) numEl.textContent = ready ? formatBpm(tempo.bpm) : str('bpm.none');
     if (unitEl) unitEl.hidden = !ready;
     if (noteEl) {
       noteEl.textContent = note;
