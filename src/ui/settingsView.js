@@ -157,7 +157,6 @@ const CSS = `
 `;
 
 /** 이 브라우저가 폴더 지정을 못 할 때의 안내. 기능이 없는 것이지 고장이 아니다. */
-const UNSUPPORTED_TEXT = '이 브라우저는 폴더 지정을 지원하지 않습니다(크롬·엣지에서만 됩니다). 영상 파일은 열 수 있지만 보관 폴더에 복사되지 않아, 다음에 열 때 같은 파일을 다시 골라야 합니다.';
 
 /**
  * @typedef {object} SettingsViewDeps
@@ -270,136 +269,136 @@ export function createSettingsView(deps) {
         <button class="ghost" data-act="close" type="button">${iconLabelHtml('x', str('settings.close'))}</button>
       </div>
       <div class="settings-main">
-        <nav class="settings-side" data-role="nav" aria-label="설정 갈래"></nav>
+        <nav class="settings-side" data-role="nav" aria-label="${escapeHtml(str('settings.nav.aria'))}"></nav>
       <div class="settings-body">
         <section class="settings-section" data-role="env-section" data-cat="env" data-available="1"
-          data-keywords="이 환경 지원 브라우저 사파리 크롬 파이어폭스 폰 서버 ffmpeg gpu 음성 폴더 안 되는 것 알림 support">
-          <h3>이 환경</h3>
-          <div class="helper">지금 이 브라우저 · 이 서버에서 <b>무엇이 되고 무엇이 안 되는지</b>입니다. 안 되는 것은 고장이 아니라 이 환경에 그 조건이 없는 것이고, 까닭을 함께 적습니다. 서버가 없어 숨은 설정 절(프로젝트 보관 폴더 · 자세 분석 모델 · 말로 채우기)도 여기서 까닭이 읽힙니다. 전체 표는 <code>문서</code> 의 <code>지원 범위</code> 에 있습니다.</div>
+          data-keywords="${escapeHtml(str('settings.env.keywords'))}">
+          <h3>${escapeHtml(str('settings.env.head'))}</h3>
+          <div class="helper">${str('settings.env.helper.html')}</div>
           <div class="settings-env" data-role="env-list"></div>
           <div class="settings-row">
-            <button class="ghost" data-act="env-notify" type="button" aria-pressed="true">안 되는 것 알림: 켬</button>
-            <span class="settings-label" data-role="env-note">켤 때 안 되는 것이 있으면 토스트로 한 번 알립니다 — 환경(브라우저 · 서버)이 바뀐 때만 다시 뜹니다.</span>
+            <button class="ghost" data-act="env-notify" type="button" aria-pressed="true">${escapeHtml(str('settings.env.notify.on'))}</button>
+            <span class="settings-label" data-role="env-note">${escapeHtml(str('settings.env.notify.note'))}</span>
           </div>
         </section>
         <section class="settings-section" data-cat="storage" data-available="1"
-          data-keywords="영상 클립 video clip 경로 path 폴더 디렉터리 저장 업로드 보관">
-          <h3>영상 보관 폴더</h3>
-          <div class="helper">영상 패널의 <code>영상 파일 열기</code> 로 고른 영상을 이 폴더 아래에 복사해 둡니다. 그러면 저장한 안무표를 다시 열 때 같은 파일을 다시 고르지 않아도 됩니다. 폴더는 이 브라우저에만 기억되고, 어디로도 올라가지 않습니다.</div>
+          data-keywords="${escapeHtml(str('settings.storage.keywords'))}">
+          <h3>${escapeHtml(str('settings.storage.head'))}</h3>
+          <div class="helper">${str('settings.storage.helper.html')}</div>
           <div class="settings-row" data-role="browser-row">
-            <span class="settings-label">폴더</span>
-            <span class="settings-chip is-off" data-role="folder">미지정</span>
-            <button class="ghost accent" data-act="pick" type="button">폴더 지정</button>
-            <button class="ghost" data-act="forget" type="button">해제</button>
+            <span class="settings-label">${escapeHtml(str('settings.storage.folder'))}</span>
+            <span class="settings-chip is-off" data-role="folder">${escapeHtml(str('settings.storage.unset'))}</span>
+            <button class="ghost accent" data-act="pick" type="button">${escapeHtml(str('settings.storage.pick'))}</button>
+            <button class="ghost" data-act="forget" type="button">${escapeHtml(str('settings.storage.forget'))}</button>
           </div>
           <!-- ⚠ 서버 모드에서는 **읽기만** 한다(2026-09-13). 보관 위치를 정하는 것은 서버의 일이다 —
                클라이언트가 정하면 브라우저마다 다른 답을 들고 같은 서버를 서로 다르게 설정하게 된다.
                바꾸는 자리는 서버의 관리 화면(/admin) 하나다. -->
           <div class="settings-row" data-role="server-row" hidden>
-            <span class="settings-label">보관 위치</span>
+            <span class="settings-label">${escapeHtml(str('settings.storage.root'))}</span>
             <span class="settings-chip" data-role="server-root">—</span>
-            <button class="ghost accent" data-act="open-admin" type="button"><span class="lbl">서버 설정 열기</span>${iconHtml('external')}</button>
+            <button class="ghost accent" data-act="open-admin" type="button"><span class="lbl">${escapeHtml(str('settings.openAdmin'))}</span>${iconHtml('external')}</button>
           </div>
           <div class="settings-row">
-            <span class="settings-label">하위 폴더</span>
+            <span class="settings-label">${escapeHtml(str('settings.storage.subdir'))}</span>
             <input class="settings-text" data-role="subdir" type="text" placeholder="video-clip" />
-            <span class="settings-label">/ 프로젝트 이름 / 파일 이름</span>
+            <span class="settings-label">${escapeHtml(str('settings.storage.subdir.tail'))}</span>
           </div>
           <div class="settings-path" data-role="preview"></div>
           <div class="helper" data-role="note"></div>
         </section>
 
         <section class="settings-section" data-role="projects-section" data-cat="storage"
-          data-keywords="프로젝트 안무표 json 저장 최근 목록 폴더 경로 백업 보관">
-          <h3>프로젝트 보관 폴더</h3>
-          <div class="helper"><code>${escapeHtml(commandById('saveProject').button)}</code> 를 누르면 안무표가 이 폴더에도 쌓이고, <b>최근 프로젝트 목록이 이 폴더를 읽습니다</b>. 다운로드 폴더로도 그대로 떨어지므로 남에게 보내거나 백업하는 길은 바뀌지 않습니다. 영상과 같은 루트 아래 <b>다른 폴더</b>라 한 자리만 백업하면 둘 다 들어갑니다.</div>
+          data-keywords="${escapeHtml(str('settings.projects.keywords'))}">
+          <h3>${escapeHtml(str('settings.projects.head'))}</h3>
+          <div class="helper">${fill('settings.projects.helper.html', { save: escapeHtml(commandById('saveProject').button) })}</div>
           <div class="settings-row">
-            <span class="settings-label">하위 폴더</span>
+            <span class="settings-label">${escapeHtml(str('settings.storage.subdir'))}</span>
             <input class="settings-text" data-role="projects-subdir" type="text" placeholder="projects" disabled />
-            <button class="ghost accent" data-act="open-admin" type="button"><span class="lbl">서버 설정 열기</span>${iconHtml('external')}</button>
-            <span class="settings-label">/ 프로젝트 이름.json</span>
+            <button class="ghost accent" data-act="open-admin" type="button"><span class="lbl">${escapeHtml(str('settings.openAdmin'))}</span>${iconHtml('external')}</button>
+            <span class="settings-label">${escapeHtml(str('settings.projects.subdir.tail'))}</span>
           </div>
           <div class="settings-path" data-role="projects-preview"></div>
           <div class="helper" data-role="projects-note"></div>
         </section>
 
         <section class="settings-section" data-role="models-section" data-cat="models"
-          data-keywords="자세 관절 포즈 pose mediapipe 모델 다운로드 내려받기 GPU 분석 크기 lite full heavy">
-          <h3>자세 분석 모델</h3>
-          <div class="helper">영상에서 관절 위치를 찾아 주는 파일입니다. 계산은 <b>이 브라우저가</b> 하고 서버는 파일을 받아 두고 내주기만 합니다 — 영상은 이 컴퓨터 밖으로 나가지 않습니다. 한 번 받아 두면 그 뒤로는 인터넷 없이 됩니다. 받지 않아도 나머지 기능은 전부 그대로입니다.</div>
+          data-keywords="${escapeHtml(str('settings.models.keywords'))}">
+          <h3>${escapeHtml(str('settings.models.head'))}</h3>
+          <div class="helper">${str('settings.models.helper.html')}</div>
           <div class="settings-row">
-            <span class="settings-label">저장 위치</span>
-            <input class="settings-text" data-role="models-dir" type="text" style="width: 22em; max-width: 100%;" placeholder="/절대/경로" />
-            <button class="ghost accent" data-act="models-browse" type="button" title="폴더 고르기 창을 띄웁니다">${iconLabelHtml('folder-open', '폴더 고르기')}</button>
-            <button class="ghost" data-act="models-apply" type="button">적용</button>
+            <span class="settings-label">${escapeHtml(str('settings.models.dir'))}</span>
+            <input class="settings-text" data-role="models-dir" type="text" style="width: 22em; max-width: 100%;" placeholder="${escapeHtml(str('settings.models.dir.placeholder'))}" />
+            <button class="ghost accent" data-act="models-browse" type="button" title="${escapeHtml(str('settings.models.browse.title'))}">${iconLabelHtml('folder-open', str('settings.models.browse'))}</button>
+            <button class="ghost" data-act="models-apply" type="button">${escapeHtml(str('settings.models.apply'))}</button>
           </div>
           <div class="settings-row" data-role="models-suggest"></div>
           <div class="settings-row">
-            <span class="settings-label">모델 크기</span>
+            <span class="settings-label">${escapeHtml(str('settings.models.size'))}</span>
             <select data-role="models-size" class="video-pick">
-              <option value="lite">가벼움 (lite)</option>
-              <option value="full">보통 (full)</option>
-              <option value="heavy">정확함 (heavy)</option>
+              <option value="lite">${escapeHtml(str('settings.models.size.lite'))}</option>
+              <option value="full">${escapeHtml(str('settings.models.size.full'))}</option>
+              <option value="heavy">${escapeHtml(str('settings.models.size.heavy'))}</option>
             </select>
-            <span class="settings-chip is-off" data-role="models-state">확인 중…</span>
-            <button class="ghost accent" data-act="models-fetch" type="button">내려받기</button>
+            <span class="settings-chip is-off" data-role="models-state">${escapeHtml(str('settings.models.checking'))}</span>
+            <button class="ghost accent" data-act="models-fetch" type="button">${escapeHtml(str('settings.models.download'))}</button>
           </div>
           <div class="settings-path" data-role="models-files"></div>
           <div class="helper" data-role="models-note"></div>
         </section>
 
         <section class="settings-section" data-role="llm-section" data-cat="models"
-          data-keywords="말로 채우기 LLM AI 프롬프트 claude anthropic openai gpt codex ollama lm studio 모델 API 키 key token 주소 baseurl">
-          <h3>말로 채우기 — LLM</h3>
-          <div class="helper"><code>말로 채우기</code> 가 쓰는 모델입니다. 호출은 로컬 서버가 대신 하고, API 키는 서버의 설정 파일에만 남습니다 — 저장소 밖, 안무·영상 폴더와도 다른 자리입니다. 브라우저로 오지 않습니다.</div>
+          data-keywords="${escapeHtml(str('settings.llm.keywords'))}">
+          <h3>${escapeHtml(str('settings.llm.head'))}</h3>
+          <div class="helper">${str('settings.llm.helper.html')}</div>
           <div class="settings-row">
-            <span class="settings-label">제공자</span>
+            <span class="settings-label">${escapeHtml(str('settings.llm.provider'))}</span>
             <select data-role="llm-provider" class="video-pick">
               <option value="anthropic">Claude (Anthropic)</option>
               <option value="openai">OpenAI (GPT·Codex)</option>
-              <option value="ollama">로컬 LLM (Ollama · LM Studio · llama.cpp)</option>
+              <option value="ollama">${escapeHtml(str('settings.llm.provider.local'))}</option>
             </select>
-            <span class="settings-label">모델</span>
+            <span class="settings-label">${escapeHtml(str('settings.llm.model'))}</span>
             <input class="settings-text" data-role="llm-model" type="text" placeholder="claude-opus-5" style="width: 16em;" />
-            <button class="ghost" data-act="llm-models" type="button" title="지금 주소·키로 모델 목록을 받아 옵니다">목록 받기</button>
+            <button class="ghost" data-act="llm-models" type="button" title="${escapeHtml(str('settings.llm.models.title'))}">${escapeHtml(str('settings.llm.models'))}</button>
           </div>
           <div class="settings-row" data-role="llm-pick-row" hidden>
-            <span class="settings-label">서버의 모델</span>
+            <span class="settings-label">${escapeHtml(str('settings.llm.pick'))}</span>
             <select data-role="llm-pick" class="video-pick" style="max-width: 100%;"></select>
           </div>
           <div class="settings-row">
-            <span class="settings-label">주소</span>
+            <span class="settings-label">${escapeHtml(str('settings.llm.base'))}</span>
             <input class="settings-text" data-role="llm-base" type="text" style="width: 22em; max-width: 100%;" placeholder="https://api.anthropic.com" />
           </div>
           <div class="settings-row" data-role="llm-key-row">
-            <span class="settings-label">API 키</span>
-            <input class="settings-text" data-role="llm-key" type="password" style="width: 22em; max-width: 100%;" placeholder="입력한 것만 서버에 저장됩니다" autocomplete="off" />
-            <span class="settings-chip is-off" data-role="llm-key-state">키 없음</span>
+            <span class="settings-label">${escapeHtml(str('settings.llm.key'))}</span>
+            <input class="settings-text" data-role="llm-key" type="password" style="width: 22em; max-width: 100%;" placeholder="${escapeHtml(str('settings.llm.key.placeholder'))}" autocomplete="off" />
+            <span class="settings-chip is-off" data-role="llm-key-state">${escapeHtml(str('settings.llm.key.none'))}</span>
           </div>
           <div class="settings-row">
-            <button class="ghost accent" data-act="llm-save" type="button">저장</button>
-            <button class="ghost" data-act="llm-clear-key" type="button">키 지우기</button>
+            <button class="ghost accent" data-act="llm-save" type="button">${escapeHtml(str('settings.llm.save'))}</button>
+            <button class="ghost" data-act="llm-clear-key" type="button">${escapeHtml(str('settings.llm.clearKey'))}</button>
           </div>
           <div class="helper" data-role="llm-note"></div>
         </section>
         <section class="settings-section" data-role="keys-section" data-cat="keys" data-available="1"
-          data-keywords="단축키 글쇠 키보드 hotkey shortcut key 스페이스 space 받아 적기 건너뛰기 재생 일시정지">
-          <h3>단축키</h3>
-          <div class="helper">영상을 보면서 손을 자판에 두고 쓰는 글쇠입니다. 바꾸려면 <code>바꾸기</code> 를 누르고 원하는 글쇠를 누르세요. <b>글자를 치는 중에는 듣지 않습니다</b> — 동작 이름을 입력하는 동안 안무표가 바뀌는 일은 없습니다. 이 설정은 이 브라우저에만 남고 안무표 파일에는 들어가지 않습니다.</div>
+          data-keywords="${escapeHtml(str('settings.keys.keywords'))}">
+          <h3>${escapeHtml(str('settings.keys.head'))}</h3>
+          <div class="helper">${str('settings.keys.helper.html')}</div>
           <div class="settings-keys" data-role="keys-list"></div>
           <div class="settings-row">
-            <button class="ghost" data-act="keys-reset" type="button">기본값으로</button>
+            <button class="ghost" data-act="keys-reset" type="button">${escapeHtml(str('settings.keys.reset'))}</button>
             <span class="settings-label" data-role="keys-note"></span>
           </div>
         </section>
         <section class="settings-section" data-role="theme-section" data-cat="theme" data-available="1"
-          data-keywords="테마 모양 색 디자인 네온 neon theme 다크 어둡게 빛">
-          <h3>테마</h3>
-          <div class="helper">화면의 색과 빛을 고릅니다. <b>안무 블록의 색은 바뀌지 않습니다</b> — 그 색은 카테고리의 뜻이라 테마가 아닙니다. 이 브라우저에만 남고 안무표 파일에는 들어가지 않습니다.</div>
+          data-keywords="${escapeHtml(str('settings.theme.keywords'))}">
+          <h3>${escapeHtml(str('settings.theme.head'))}</h3>
+          <div class="helper">${str('settings.theme.helper.html')}</div>
           <div class="settings-themes" data-role="theme-list"></div>
         </section>
         <section class="settings-section" data-role="language-section" data-cat="language" data-available="1"
-          data-keywords="언어 language 영어 English 한국어 Korean 글자 번역">
+          data-keywords="${escapeHtml(str('settings.language.keywords'))}">
           <h3>${escapeHtml(str('language.head'))}</h3>
           <div class="helper">${escapeHtml(str('language.helper'))}</div>
           <div class="settings-themes" data-role="language-list"></div>
@@ -409,26 +408,26 @@ export function createSettingsView(deps) {
           </div>
         </section>
         <section class="settings-section" data-role="flow-section" data-cat="flow" data-available="1"
-          data-keywords="작업 차례 workflow 순서 기록 버릇 통계 다음 적응형">
-          <h3>작업 차례</h3>
-          <div class="helper">어떤 버튼 다음에 어떤 버튼을 눌렀는지 세어 둔 것입니다. <b>이 기록으로 화면이 바뀌지는 않습니다</b> — 영상 아래 단계 줄에 <code>다음</code> 표식 하나를 어디에 붙일지만 정하고, 같은 길을 다섯 번 넘게 갔으며 그것이 절반을 넘을 때만 붙습니다. 이 브라우저에만 남고 안무표 파일에는 들어가지 않습니다.</div>
+          data-keywords="${escapeHtml(str('settings.flow.keywords'))}">
+          <h3>${escapeHtml(str('settings.flow.head'))}</h3>
+          <div class="helper">${str('settings.flow.helper.html')}</div>
           <div class="settings-path" data-role="flow-list"></div>
           <div class="settings-row">
-            <button class="ghost" data-act="flow-clear" type="button">기록 지우기</button>
+            <button class="ghost" data-act="flow-clear" type="button">${escapeHtml(str('settings.flow.clear'))}</button>
             <span class="settings-label" data-role="flow-note"></span>
           </div>
         </section>
         <section class="settings-section" data-role="coach-section" data-cat="flow" data-available="1"
-          data-keywords="안내 코치마크 처음 한 번 다시 보기 말풍선 튜토리얼 시작 도움말 hint 설명">
-          <h3>처음 한 번 안내</h3>
-          <div class="helper">처음 켰을 때 <b>채우기 줄 → 동작 목록 → 영상</b> 차례로 뜨는 말풍선 세 장입니다. 한 번 끝까지 보거나 건너뛰면 다시 뜨지 않습니다 — 기본값은 「처음 한 번만」입니다. 이 브라우저에만 남고 안무표 파일에는 들어가지 않습니다.</div>
+          data-keywords="${escapeHtml(str('settings.coach.keywords'))}">
+          <h3>${escapeHtml(str('settings.coach.head'))}</h3>
+          <div class="helper">${str('settings.coach.helper.html')}</div>
           <div class="settings-row">
-            <button class="ghost" data-act="coach-replay" type="button">안내 다시 보기</button>
+            <button class="ghost" data-act="coach-replay" type="button">${escapeHtml(str('settings.coach.replay'))}</button>
             <span class="settings-label" data-role="coach-note"></span>
           </div>
-          <div class="helper" data-role="hints-section">영상 패널의 단계 · 연습 줄 · 사이드바 서랍을 처음 열 때 한 번씩 뜨는 설명 말풍선도 있습니다. 이미 본 것은 다시 뜨지 않습니다.</div>
+          <div class="helper" data-role="hints-section">${escapeHtml(str('settings.coach.hints'))}</div>
           <div class="settings-row">
-            <button class="ghost" data-act="hints-reset" type="button">처음 한 번 안내 다시 보기</button>
+            <button class="ghost" data-act="hints-reset" type="button">${escapeHtml(str('settings.coach.hints.reset'))}</button>
             <span class="settings-label" data-role="hints-note"></span>
           </div>
         </section>
@@ -523,8 +522,8 @@ export function createSettingsView(deps) {
     if (emptyEl) {
       emptyEl.hidden = shown > 0;
       emptyEl.textContent = shown > 0 ? ''
-        : (searching ? `‘${searchEl.value.trim()}’ 에 맞는 설정이 없습니다. 다른 말로 찾아보세요 — 폴더 · 모델 · 키 · 주소.`
-          : '이 갈래에 지금 쓸 수 있는 설정이 없습니다. 서버로 열면(python3 server.py) 더 나옵니다.');
+        : (searching ? fill('settings.empty.search', { q: searchEl.value.trim() })
+          : str('settings.empty.cat'));
     }
   }
 
@@ -629,30 +628,30 @@ export function createSettingsView(deps) {
     if (!active) return;
     const st = await models.getStatus();
     if (!st) {
-      if (modelsNote) modelsNote.textContent = '서버에서 모델 설정을 읽지 못했습니다. 서버가 켜져 있는지 확인하세요.';
+      if (modelsNote) modelsNote.textContent = str('settings.models.readFail');
       return;
     }
     if (modelsDir && doc.activeElement !== modelsDir) modelsDir.value = st.dir;
     if (modelsSize && doc.activeElement !== modelsSize) modelsSize.value = st.poseModel;
     if (modelsState) {
-      modelsState.textContent = st.ready ? '준비됨' : `${st.missing}개 필요 · 약 ${mb(st.missingBytes)}`;
+      modelsState.textContent = st.ready ? str('settings.models.ready') : fill('settings.models.missing', { n: st.missing, size: mb(st.missingBytes) });
       modelsState.classList.toggle('is-off', !st.ready);
     }
     if (modelsFetchBtn) {
       modelsFetchBtn.disabled = fetching || st.ready;
-      modelsFetchBtn.textContent = fetching ? '내려받는 중…' : (st.ready ? '받아 둠' : `내려받기 (약 ${mb(st.missingBytes)})`);
+      modelsFetchBtn.textContent = fetching ? str('settings.models.downloading') : (st.ready ? str('settings.models.have') : fill('settings.models.downloadSize', { size: mb(st.missingBytes) }));
     }
     if (modelsFiles) {
       modelsFiles.textContent = st.files
         .filter(f => f.needed || f.present)
-        .map(f => `${f.present ? '있음' : '없음'}  ${f.name}  ${mb(f.present ? f.bytes : f.approx)}`)
+        .map(f => `${f.present ? str('settings.models.file.present') : str('settings.models.file.absent')}  ${f.name}  ${mb(f.present ? f.bytes : f.approx)}`)
         .join('\n');
     }
     // 창을 못 띄우는 환경(리눅스에 zenity 도 없는 경우 등)에서는 버튼을 감춘다 — 눌러도 안 되는 버튼은 없느니만 못하다.
     if (modelsBrowseBtn) {
       modelsBrowseBtn.hidden = !st.canChoose;
       modelsBrowseBtn.disabled = fetching || browsing;
-      iconLabel(modelsBrowseBtn, 'folder-open', browsing ? '창에서 고르는 중…' : '폴더 고르기', doc);
+      iconLabel(modelsBrowseBtn, 'folder-open', browsing ? str('settings.models.browsing') : str('settings.models.browse'), doc);
     }
     // 추천 위치. 창을 못 띄워도 한 번 눌러 고를 수 있는 길이다.
     if (modelsSuggest) {
@@ -662,7 +661,7 @@ export function createSettingsView(deps) {
       if (list.length) {
         const label = doc.createElement('span');
         label.className = 'settings-label';
-        label.textContent = '추천';
+        label.textContent = str('settings.models.suggest');
         modelsSuggest.appendChild(label);
       }
       for (const item of list) {
@@ -678,8 +677,8 @@ export function createSettingsView(deps) {
     }
     if (modelsNote && !fetching && !browsing) {
       modelsNote.textContent = st.ready
-        ? `${st.dir} 에 받아 두었습니다. 이 컴퓨터에서는 인터넷 없이 분석할 수 있습니다. 모델 크기를 바꾸면 그 크기의 파일을 한 번 더 받아야 합니다.`
-        : `내려받기를 누르면 ${st.dir} 에 받습니다. 저장 위치를 바꾸려면 절대 경로를 넣고 적용을 누르세요(없는 폴더는 만듭니다). 크기는 가벼울수록 빠르고 정확할수록 느립니다.`;
+        ? fill('settings.models.note.ready', { dir: st.dir })
+        : fill('settings.models.note.todo', { dir: st.dir });
     }
   }
 
@@ -696,11 +695,11 @@ export function createSettingsView(deps) {
       const todo = st ? st.files.filter(f => f.needed && !f.present) : [];
       for (let i = 0; i < todo.length; i++) {
         const f = todo[i];
-        if (modelsNote) modelsNote.textContent = `${i + 1}/${todo.length} 받는 중 — ${f.label} (약 ${mb(f.approx)})`;
+        if (modelsNote) modelsNote.textContent = fill('settings.models.progress', { i: i + 1, total: todo.length, name: f.label, size: mb(f.approx) });
         const res = await models.fetchOne(f.key);
         if (!res.ok) {
           fetching = false;
-          if (modelsNote) modelsNote.textContent = `${f.label} 을 받지 못했습니다: ${res.error} — 인터넷 연결을 확인하고 다시 누르면 남은 것부터 이어 받습니다.`;
+          if (modelsNote) modelsNote.textContent = fill('settings.models.downloadFail', { name: f.label, error: res.error });
           renderModels();
           return;
         }
@@ -721,7 +720,7 @@ export function createSettingsView(deps) {
     if (!models) return;
     const st = await models.setConfig({ dir });
     if (!st) {
-      if (modelsNote) modelsNote.textContent = '서버가 그 경로를 만들지 못했습니다. 절대 경로인지, 쓸 수 있는 곳인지 확인하세요.';
+      if (modelsNote) modelsNote.textContent = str('settings.models.dirFail');
       return;
     }
     await renderModels();
@@ -736,22 +735,22 @@ export function createSettingsView(deps) {
     setAvailable(llmSection, active);
     if (!active) return;
     const cfg = await llm.getConfig();
-    if (!cfg) { if (llmNote) llmNote.textContent = '서버에서 LLM 설정을 읽지 못했습니다.'; return; }
+    if (!cfg) { if (llmNote) llmNote.textContent = str('settings.llm.readFail'); return; }
     const typing = (el) => el && doc.activeElement === el;
     if (llmProvider && !typing(llmProvider)) llmProvider.value = cfg.provider;
     if (llmModel && !typing(llmModel)) llmModel.value = cfg.model;
     if (llmBase && !typing(llmBase)) llmBase.value = cfg.baseUrl;
     if (llmKeyRow) llmKeyRow.hidden = false;      // 로컬도 LM Studio 처럼 토큰을 요구할 수 있다
     if (llmKeyState) {
-      llmKeyState.textContent = cfg.hasKey ? (cfg.keyFromEnv ? '키 있음(서버 환경 변수)' : '키 있음(설정 파일)') : (cfg.provider === 'ollama' ? '키 없음(Ollama 는 필요 없음, LM Studio 는 필요)' : '키 없음');
+      llmKeyState.textContent = cfg.hasKey ? (cfg.keyFromEnv ? str('settings.llm.key.env') : str('settings.llm.key.file')) : (cfg.provider === 'ollama' ? str('settings.llm.key.noneOllama') : str('settings.llm.key.none'));
       llmKeyState.classList.toggle('is-off', !cfg.hasKey);
     }
     if (llmNote) {
       llmNote.textContent = cfg.available
-        ? `지금 ${cfg.provider} · ${cfg.baseUrl} 의 ${cfg.model} 을 씁니다.${cfg.provider === 'ollama' ? ' 모델 이름이 그 서버에 없으면 로드된 모델을 씁니다 — 목록 받기로 확인하세요.' : ''}`
+        ? fill('settings.llm.note.using', { provider: cfg.provider, base: cfg.baseUrl, model: cfg.model }) + (cfg.provider === 'ollama' ? str('settings.llm.note.ollamaModel') : '')
         : (cfg.provider === 'ollama'
-          ? `${cfg.baseUrl} 에 Ollama 나 LM Studio 가 떠 있어야 합니다.`
-          : `키가 없어 말로 채우기가 동작하지 않습니다. 위에 키를 넣거나 서버를 ${cfg.provider === 'openai' ? 'OPENAI_API_KEY' : 'ANTHROPIC_API_KEY'} 환경 변수와 함께 띄우세요.`);
+          ? fill('settings.llm.note.local', { base: cfg.baseUrl })
+          : fill('settings.llm.note.noKey', { env: cfg.provider === 'openai' ? 'OPENAI_API_KEY' : 'ANTHROPIC_API_KEY' }));
     }
   }
   const forgetBtn = overlay.querySelector('[data-act="forget"]');
@@ -780,26 +779,26 @@ export function createSettingsView(deps) {
     const folder = supported ? await clips.getFolder() : null;
 
     if (folderChip) {
-      folderChip.textContent = folder ? folder.name : '미지정';
+      folderChip.textContent = folder ? folder.name : str('settings.storage.unset');
       folderChip.classList.toggle('is-off', !folder);
       folderChip.title = folder ? folder.name : '';
     }
     if (pickBtn) {
       pickBtn.disabled = !supported;
-      pickBtn.textContent = folder ? '다른 폴더 지정' : '폴더 지정';
+      pickBtn.textContent = folder ? str('settings.storage.pickOther') : str('settings.storage.pick');
     }
     if (forgetBtn) forgetBtn.disabled = !folder;
     if (subdirInput && doc.activeElement !== subdirInput) subdirInput.value = setting.subdir || '';
     if (previewEl) {
       const parts = previewDirParts(setting.subdir, getProjectName());
-      previewEl.textContent = `${folder ? folder.name : '<폴더>'}/${parts.join('/')}/<파일 이름>`;
+      previewEl.textContent = `${folder ? folder.name : str('settings.storage.preview.folder')}/${parts.join('/')}/${str('settings.storage.preview.file')}`;
     }
     if (noteEl) {
       noteEl.textContent = !supported
-        ? UNSUPPORTED_TEXT
+        ? str('settings.storage.unsupported')
         : (folder
-          ? '브라우저가 세션마다 이 폴더의 사용 허가를 다시 물을 수 있습니다. 그때는 영상 패널의 `보관 폴더에서 불러오기` 를 누르면 됩니다.'
-          : '폴더를 지정하면 그 아래에 하위 폴더를 만들어 영상을 복사합니다. 이미 있는 파일은 건드리지 않고, 같은 이름이 있으면 `(2)` 를 붙입니다.');
+          ? str('settings.storage.note.reask')
+          : str('settings.storage.note.pick'));
     }
   }
 
@@ -817,12 +816,12 @@ export function createSettingsView(deps) {
     const sub = (cfg && cfg.projectsSubdir) || 'projects';
     if (projectsSubdirInput && doc.activeElement !== projectsSubdirInput) projectsSubdirInput.value = sub;
     if (projectsPreview) {
-      projectsPreview.textContent = `${cfg ? cfg.root : '<서버 루트>'}/${sub}/<프로젝트 이름>.json`;
+      projectsPreview.textContent = `${cfg ? cfg.root : str('settings.preview.serverRoot')}/${sub}/${str('settings.projects.preview.file')}.json`;
     }
     if (projectsNote) {
       projectsNote.textContent = cfg
-        ? `지금 보관 폴더는 ${cfg.projectsDir} 입니다. 같은 이름으로 저장하면 덮어씁니다 — 같은 안무를 여러 번 저장하는 것이 정상이기 때문입니다(영상 클립은 반대로 " (2)" 가 붙습니다).`
-        : '로컬 서버에서 설정을 읽지 못했습니다. 서버가 켜져 있는지 확인하세요.';
+        ? fill('settings.projects.note', { dir: cfg.projectsDir })
+        : str('settings.server.readFail');
     }
   }
 
@@ -830,33 +829,33 @@ export function createSettingsView(deps) {
     if (browserRow) browserRow.hidden = true;
     if (serverRow) serverRow.hidden = false;
     const cfg = await server.getConfig();
-    if (serverRootChip) serverRootChip.textContent = cfg ? cfg.root : '읽지 못했습니다';
+    if (serverRootChip) serverRootChip.textContent = cfg ? cfg.root : str('settings.server.rootFail');
     // ⚠ 관리 화면은 **서버를 도는 기계에서만** 열린다(2026-09-13). 폰에서 눌러 403 을 보게 두지 않는다 —
     //   눌러도 안 되는 버튼은 없느니만 못하다(U-13 과 같은 규칙).
     const local = isLocalHost();
     for (const btn of adminBtns) {
       btn.disabled = !local;
       btn.title = local
-        ? '서버 설정 화면을 새 탭에서 엽니다.'
-        : '보관 위치는 서버를 도는 기계에서만 바꿉니다 — 그 기계에서 /admin 을 여세요.';
+        ? str('settings.admin.title')
+        : str('settings.admin.remote');
     }
     // ⚠ 서버 모드에서는 칸을 **잠근다.** 바꾸는 자리는 서버의 관리 화면 하나다.
     if (subdirInput) {
       subdirInput.value = cfg ? cfg.subdir : '';
       subdirInput.disabled = true;
-      subdirInput.title = '보관 위치는 서버가 정합니다 — `서버 설정 열기` 에서 바꿉니다.';
+      subdirInput.title = str('settings.subdir.title');
     }
     if (previewEl) {
       const parts = previewDirParts(cfg ? cfg.subdir : '', getProjectName());
-      previewEl.textContent = `${cfg ? cfg.root : '<서버 루트>'}/${parts.join('/')}/<파일 이름>`;
+      previewEl.textContent = `${cfg ? cfg.root : str('settings.preview.serverRoot')}/${parts.join('/')}/${str('settings.storage.preview.file')}`;
     }
     if (noteEl) {
       noteEl.textContent = cfg
-        ? `로컬 서버(server.py)가 영상을 보관합니다. 지금 보관 폴더는 ${cfg.dir} 이고, 서버를 다시 켜도 유지됩니다. `
+        ? fill('settings.storage.note.server', { dir: cfg.dir })
           + (isLocalHost()
-            ? '어느 디스크에 쌓을지는 서버가 정합니다 — 바꾸려면 `서버 설정 열기` 를 누르세요(같은 서버를 보는 모든 기기에 함께 적용됩니다).'
-            : '어느 디스크에 쌓을지는 서버가 정합니다 — 바꾸려면 서버를 도는 기계에서 `/admin` 을 여세요. 이 기기에서는 바꿀 수 없습니다.')
-        : '로컬 서버에서 설정을 읽지 못했습니다. 서버가 켜져 있는지 확인하세요.';
+            ? str('settings.storage.note.local')
+            : str('settings.storage.note.remote'))
+        : str('settings.server.readFail');
     }
   }
 
@@ -913,7 +912,7 @@ export function createSettingsView(deps) {
       if (llmKey && llmKey.value) next.apiKey = llmKey.value;      // 비어 있으면 보내지 않는다(기존 키 유지)
       llm.setConfig(next).then((cfg) => {
         if (llmKey) llmKey.value = '';
-        if (!cfg && llmNote) llmNote.textContent = '저장하지 못했습니다. 서버가 켜져 있는지 확인하세요.';
+        if (!cfg && llmNote) llmNote.textContent = str('settings.llm.saveFail');
         renderLlm();
         onChange();
       });
@@ -938,7 +937,7 @@ export function createSettingsView(deps) {
           if (llmModel && models.includes(llmModel.value)) llmPick.value = llmModel.value;
         }
         if (llmPickRow) llmPickRow.hidden = models.length === 0;
-        if (llmNote) llmNote.textContent = models.length ? `서버에 모델 ${models.length}개. 아래에서 고르면 모델 칸에 들어갑니다 — 그 뒤 저장하세요. 로드되지 않은 모델은 첫 호출 때 LM Studio 가 그 자리에서 로드합니다.` : (error || '모델 목록이 비어 있습니다.');
+        if (llmNote) llmNote.textContent = models.length ? fill('settings.llm.models.found', { n: models.length }) : (error || str('settings.llm.models.empty'));
         if (llmModel && models.length && !models.includes(llmModel.value)) { llmModel.value = models[0]; if (llmPick) llmPick.value = models[0]; }
       });
       return;
@@ -954,7 +953,7 @@ export function createSettingsView(deps) {
     if (kind === 'models-browse' && models) {
       // ★ 서버가 **사용자 화면**에 네이티브 폴더 고르기 창을 띄운다. 고를 때까지 안 끝나므로 그동안 잠근다.
       browsing = true;
-      if (modelsNote) modelsNote.textContent = '폴더 고르기 창을 띄웠습니다. 화면에서 폴더를 고르세요.';
+      if (modelsNote) modelsNote.textContent = str('settings.models.browse.opened');
       renderModels();
       models.chooseDir().then(async (res) => {
         browsing = false;
@@ -967,8 +966,8 @@ export function createSettingsView(deps) {
         await renderModels();
         if (modelsNote) {
           modelsNote.textContent = res.canceled
-            ? '폴더를 고르지 않았습니다. 지금 위치를 그대로 씁니다.'
-            : `폴더 고르기 창을 띄우지 못했습니다: ${res.error} — 경로를 직접 넣고 \`적용\` 을 누르세요.`;
+            ? str('settings.models.browse.none')
+            : fill('settings.models.browse.fail', { error: res.error });
         }
       });
       return;
@@ -1047,7 +1046,7 @@ export function createSettingsView(deps) {
       caps.className = 'settings-key-caps';
       const cap = doc.createElement('span');
       cap.className = 'settings-key-cap';
-      cap.textContent = listeningFor === action.id ? '글쇠를 누르세요…' : keysLabel(map[action.id]);
+      cap.textContent = listeningFor === action.id ? str('settings.keys.listening') : keysLabel(map[action.id]);
       caps.appendChild(cap);
 
       row.append(main, caps);
@@ -1057,7 +1056,7 @@ export function createSettingsView(deps) {
         btn.className = 'ghost';
         btn.type = 'button';
         btn.dataset.act = 'keys-listen';
-        btn.textContent = listeningFor === action.id ? '취소' : '바꾸기';
+        btn.textContent = listeningFor === action.id ? str('settings.keys.cancel') : str('settings.keys.change');
         row.appendChild(btn);
       }
       keysListEl.appendChild(row);
@@ -1073,7 +1072,7 @@ export function createSettingsView(deps) {
       listeningFor = listeningFor === id ? '' : id;
       if (keysNoteEl) {
         keysNoteEl.textContent = listeningFor
-          ? '누른 글쇠가 그 자리에 들어갑니다. `Esc` 로 그만둡니다.'
+          ? str('settings.keys.note.listening')
           : '';
       }
       renderKeys();
@@ -1113,8 +1112,8 @@ export function createSettingsView(deps) {
       if (keysNoteEl) {
         const owner = taken ? (HOTKEY_ACTIONS.find(a => a.id === taken) || {}).label : '';
         keysNoteEl.textContent = owner
-          ? `\`${key}\` 를 옮겼습니다 — \`${owner}\` 에서는 빠졌습니다.`
-          : `\`${key}\` 로 바꿨습니다.`;
+          ? fill('settings.keys.note.moved', { key, owner })
+          : fill('settings.keys.note.changed', { key });
       }
     }, true);
   }
@@ -1132,10 +1131,10 @@ export function createSettingsView(deps) {
    * ⚠ step4~6 은 RM-20 부터 번호 없는 **도구**다 — 열쇠는 그대로라 2026-10-05 의 판정 기록이 끊기지 않는다.
    */
   const FLOW_LABELS = Object.freeze({
-    step1: '① 영상 고르기', step2: '② 박자 맞추기', step3: '③ 받아 적기',
-    step4: '구간 잡고 잘라내기(도구)', step5: '마커(도구)', step6: '자세 분석(도구)',
-    play: '재생·일시정지', tap: '탭', tapok: 'BPM 정하기',
-    capture: '받아 적기·끊기', skip: '건너뛰기', stop: '그만'
+    step1: str('settings.flow.step1'), step2: str('settings.flow.step2'), step3: str('settings.flow.step3'),
+    step4: str('settings.flow.step4'), step5: str('settings.flow.step5'), step6: str('settings.flow.step6'),
+    play: str('settings.flow.play'), tap: str('settings.flow.tap'), tapok: str('settings.flow.tapok'),
+    capture: str('settings.flow.capture'), skip: commandById('skip').label, stop: commandById('stop').button
   });
   const flowLabel = (id) => FLOW_LABELS[id] || id;
 
@@ -1144,9 +1143,9 @@ export function createSettingsView(deps) {
     const rows = typeof flow.top === 'function' ? flow.top(12) : [];
     const total = typeof flow.total === 'function' ? flow.total() : 0;
     flowListEl.textContent = rows.length
-      ? rows.map(t => `${flowLabel(t.from)} → ${flowLabel(t.to)}   ${t.n}번`).join('\n')
-      : '아직 기록이 없습니다. 영상 아래 단계 줄과 조작 줄을 쓰면 여기에 쌓입니다.';
-    if (flowNoteEl) flowNoteEl.textContent = total ? `모두 ${total}번` : '';
+      ? rows.map(t => fill('settings.flow.row', { from: flowLabel(t.from), to: flowLabel(t.to), n: t.n })).join('\n')
+      : str('settings.flow.empty');
+    if (flowNoteEl) flowNoteEl.textContent = total ? fill('settings.flow.total', { n: total }) : '';
   }
 
   // ── 이 환경 (2026-11-02, RM-27) ──────────────────────────────────────────
@@ -1166,7 +1165,7 @@ export function createSettingsView(deps) {
     if (!caps) {
       const row = doc.createElement('div');
       row.className = 'settings-env-row';
-      row.textContent = '이 환경을 아직 탐지하지 못했습니다.';
+      row.textContent = str('settings.env.undetected');
       envListEl.appendChild(row);
     } else {
       for (const line of environmentLines(caps)) {
@@ -1182,8 +1181,8 @@ export function createSettingsView(deps) {
         const name = doc.createElement('b');
         name.textContent = line.label;
         const why = doc.createElement('small');
-        why.textContent = line.status === 'ok' ? '됩니다'
-          : line.status === 'unknown' ? '아직 모릅니다 — 자세 분석을 한 번 돌리면 GPU 로 섰는지 여기에 적힙니다'
+        why.textContent = line.status === 'ok' ? str('settings.env.ok')
+          : line.status === 'unknown' ? str('settings.env.unknown')
             : line.reasons.join(' / ');
         main.append(name, why);
         row.append(sym, main);
@@ -1192,7 +1191,7 @@ export function createSettingsView(deps) {
     }
     if (envNotifyBtn) {
       const on = !!getSupportNotify();
-      envNotifyBtn.textContent = on ? '안 되는 것 알림: 켬' : '안 되는 것 알림: 끔';
+      envNotifyBtn.textContent = on ? str('settings.env.notify.on') : str('settings.env.notify.off');
       envNotifyBtn.setAttribute('aria-pressed', String(on));
     }
   }
@@ -1269,7 +1268,7 @@ export function createSettingsView(deps) {
     flowClearBtn.onclick = () => {
       if (typeof flow.clear === 'function') flow.clear();
       renderFlow();
-      if (flowNoteEl) flowNoteEl.textContent = '기록을 지웠습니다.';
+      if (flowNoteEl) flowNoteEl.textContent = str('settings.flow.cleared');
     };
   }
 
@@ -1281,13 +1280,13 @@ export function createSettingsView(deps) {
   function renderHints() {
     if (!hintsNoteEl) return;
     const n = typeof hints.count === 'function' ? hints.count() : 0;
-    hintsNoteEl.textContent = n > 0 ? `본 안내 ${n}개` : '아직 본 안내가 없습니다.';
+    hintsNoteEl.textContent = n > 0 ? fill('settings.coach.hints.seen', { n }) : str('settings.coach.hints.none');
   }
   if (hintsResetBtn) {
     hintsResetBtn.onclick = () => {
       if (typeof hints.reset === 'function') hints.reset();
       renderHints();
-      if (hintsNoteEl) hintsNoteEl.textContent = '되살렸습니다 — 그 단계를 다시 열면 안내가 뜹니다.';
+      if (hintsNoteEl) hintsNoteEl.textContent = str('settings.coach.hints.restored');
     };
   }
 
@@ -1297,7 +1296,7 @@ export function createSettingsView(deps) {
       saveHotkeys(normalizeHotkeys(null));
       listeningFor = '';
       renderKeys();
-      if (keysNoteEl) keysNoteEl.textContent = '기본값으로 되돌렸습니다.';
+      if (keysNoteEl) keysNoteEl.textContent = str('settings.keys.note.reset');
     };
   }
 
