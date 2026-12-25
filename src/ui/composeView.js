@@ -10,7 +10,7 @@
 // ⚠ 음성 인식(webkitSpeechRecognition)은 크롬 계열에서만 있고, 없으면 `말하기` 버튼이 그 사실을 말한다.
 
 import { cellLabel } from '../domain/choreoPlan.js';
-import { str } from '../domain/strings.js';
+import { fill, str } from '../domain/strings.js';
 import { iconLabel, iconLabelHtml, iconHtml, setLabel } from './icon.js';
 
 const STYLE_ID = 'compose-view-style';
@@ -53,7 +53,6 @@ const CSS = `
 .compose-model { font-size: var(--fs-1); color: var(--muted); }
 `;
 
-const NO_SPEECH_TEXT = '이 브라우저에는 음성 인식이 없습니다(크롬·엣지에서 됩니다). 아래 칸에 적어 주세요.';
 
 /**
  * @typedef {object} ComposeViewDeps
@@ -98,55 +97,55 @@ export function createComposeView(deps) {
   openBtn.id = 'composeOpenBtn';
   openBtn.className = 'ghost accent';
   openBtn.type = 'button';
-  iconLabel(openBtn, 'sparkles', '말로 채우기', doc);
-  openBtn.title = '말하거나 대충 적은 안무를 LLM 이 다듬어 안무표에 채웁니다';
+  iconLabel(openBtn, 'sparkles', str('compose.title'), doc);
+  openBtn.title = str('compose.open.title');
   if (container) container.appendChild(openBtn);
 
   const overlay = doc.createElement('div');
   overlay.className = 'compose-overlay';
   overlay.innerHTML = `
-    <div class="compose-shell" role="dialog" aria-modal="true" aria-label="말로 채우기">
+    <div class="compose-shell" role="dialog" aria-modal="true" aria-label="${esc(str('compose.title'))}">
       <div class="compose-head">
-        <h2>말로 채우기</h2>
-        <button class="help-q" type="button" data-help="compose" aria-label="말로 채우기 설명 보기" title="설명서의 이 절로">?</button>
+        <h2>${esc(str('compose.title'))}</h2>
+        <button class="help-q" type="button" data-help="compose" aria-label="${esc(str('compose.help.aria'))}" title="${esc(str('markup.helpQ.title'))}">?</button>
         <span class="compose-model" data-role="model"></span>
         <span class="compose-spacer"></span>
-        <button class="ghost" data-act="close" type="button">${iconLabelHtml('x', '닫기')}</button>
+        <button class="ghost" data-act="close" type="button">${iconLabelHtml('x', str('compose.close'))}</button>
       </div>
 
       <section class="compose-step">
-        <h3><span class="compose-badge">1</span>말하거나 적는다</h3>
-        <textarea data-role="raw" placeholder="예: 첫 마디는 찰스턴 여덟 카운트, 그 다음 재즈 스퀘어, 그리고 셋째 마디 5카운트부터 킥볼체인지 두 번…"></textarea>
+        <h3><span class="compose-badge">1</span>${esc(str('compose.step1'))}</h3>
+        <textarea data-role="raw" placeholder="${esc(str('compose.raw.placeholder'))}"></textarea>
         <div class="compose-row">
-          <button class="ghost compose-mic" data-act="mic" type="button" title="브라우저 음성 인식으로 받아 적습니다">${iconLabelHtml('mic', '말하기')}</button>
-          <button class="ghost" data-act="clear-raw" type="button">비우기</button>
+          <button class="ghost compose-mic" data-act="mic" type="button" title="${esc(str('compose.mic.title'))}">${iconLabelHtml('mic', str('compose.mic'))}</button>
+          <button class="ghost" data-act="clear-raw" type="button">${esc(str('compose.clearRaw'))}</button>
           <span class="compose-grow"></span>
-          <button class="primary" data-act="refine" type="button"><span class="lbl">프롬프트 다듬기</span>${iconHtml('arrow-right')}</button>
+          <button class="primary" data-act="refine" type="button"><span class="lbl">${esc(str('compose.refine'))}</span>${iconHtml('arrow-right')}</button>
         </div>
         <div class="compose-status" data-role="status1"></div>
       </section>
 
       <section class="compose-step">
-        <h3><span class="compose-badge">2</span>다듬은 설명 (고쳐도 됩니다)</h3>
-        <textarea data-role="prompt" placeholder="1단계를 거치면 여기에 마디·카운트가 명시된 설명이 들어옵니다. 직접 적어도 됩니다."></textarea>
+        <h3><span class="compose-badge">2</span>${esc(str('compose.step2'))}</h3>
+        <textarea data-role="prompt" placeholder="${esc(str('compose.prompt.placeholder'))}"></textarea>
         <div class="compose-row">
           <span class="compose-grow"></span>
-          <button class="primary" data-act="compose" type="button"><span class="lbl">안무표 만들기</span>${iconHtml('arrow-right')}</button>
+          <button class="primary" data-act="compose" type="button"><span class="lbl">${esc(str('compose.compose'))}</span>${iconHtml('arrow-right')}</button>
         </div>
         <div class="compose-status" data-role="status2"></div>
       </section>
 
       <section class="compose-step" data-role="preview-section" hidden>
-        <h3><span class="compose-badge">3</span>미리 보고 채운다</h3>
+        <h3><span class="compose-badge">3</span>${esc(str('compose.step3'))}</h3>
         <div class="compose-table-wrap"><table class="compose-table"><thead>
-          <tr><th>#</th><th>시작</th><th>길이</th><th>동작</th><th>카테고리</th><th>비고</th></tr>
+          <tr><th>#</th><th>${esc(str('compose.col.start'))}</th><th>${esc(str('compose.col.length'))}</th><th>${esc(str('compose.col.move'))}</th><th>${esc(str('compose.col.category'))}</th><th>${esc(str('compose.col.note'))}</th></tr>
         </thead><tbody data-role="rows"></tbody></table></div>
         <ul class="compose-notes" data-role="notes"></ul>
         <div class="compose-row">
-          <label class="compose-status"><input type="radio" name="composeMode" value="append" checked /> 지금 안무표에 더한다</label>
-          <label class="compose-status" data-role="replace-label"><input type="radio" name="composeMode" value="replace" /> 배치를 비우고 새로 채운다</label>
+          <label class="compose-status"><input type="radio" name="composeMode" value="append" checked /> ${esc(str('compose.mode.append'))}</label>
+          <label class="compose-status" data-role="replace-label"><input type="radio" name="composeMode" value="replace" /> ${esc(str('compose.mode.replace'))}</label>
           <span class="compose-grow"></span>
-          <button class="primary special" data-act="apply" type="button">안무표에 채우기</button>
+          <button class="primary special" data-act="apply" type="button">${esc(str('compose.apply'))}</button>
         </div>
         <div class="compose-status" data-role="status3"></div>
       </section>
@@ -198,12 +197,12 @@ export function createComposeView(deps) {
   function stopMic() {
     if (recognizer) { try { recognizer.stop(); } catch { /* 이미 멈춤 */ } }
     recognizer = null;
-    if (micBtn) { micBtn.classList.remove('is-on'); iconLabel(micBtn, 'mic', '말하기', doc); }
+    if (micBtn) { micBtn.classList.remove('is-on'); iconLabel(micBtn, 'mic', str('compose.mic'), doc); }
   }
 
   // @complexity time=O(1) space=O(1) cc=5
   function startMic() {
-    if (!SpeechCtor) { setStatus(status1, NO_SPEECH_TEXT, 'error'); return; }
+    if (!SpeechCtor) { setStatus(status1, str('compose.noSpeech'), 'error'); return; }
     const rec = new SpeechCtor();
     rec.lang = 'ko-KR';
     rec.continuous = true;
@@ -221,16 +220,16 @@ export function createComposeView(deps) {
     };
     rec.onerror = (ev) => {
       setStatus(status1, ev && ev.error === 'not-allowed'
-        ? '마이크 사용이 거부됐습니다. 주소창의 권한에서 허용해 주세요.'
-        : `음성 인식 오류: ${ev && ev.error}`, 'error');
+        ? str('compose.mic.denied')
+        : fill('compose.mic.error', { error: ev && ev.error }), 'error');
       stopMic();
     };
     rec.onend = () => { if (recognizer === rec) stopMic(); };
     recognizer = rec;
-    try { rec.start(); } catch (e) { setStatus(status1, `음성 인식을 시작하지 못했습니다: ${e && e.message}`, 'error'); stopMic(); return; }
+    try { rec.start(); } catch (e) { setStatus(status1, fill('compose.mic.startFail', { error: e && e.message }), 'error'); stopMic(); return; }
     micBtn.classList.add('is-on');
-    iconLabel(micBtn, 'square', '그만 듣기', doc);
-    setStatus(status1, '듣고 있습니다 — 말이 끝나면 다시 눌러 멈추세요.', 'busy');
+    iconLabel(micBtn, 'square', str('compose.mic.stop'), doc);
+    setStatus(status1, str('compose.mic.listening'), 'busy');
   }
 
   // ── 단계 ────────────────────────────────────────────────────────────────
@@ -239,39 +238,39 @@ export function createComposeView(deps) {
   async function refreshModel() {
     const cfg = await llm.getConfig();
     if (!modelEl) return;
-    if (!cfg) { modelEl.textContent = '서버 없음 — python3 server.py 로 열어야 됩니다'; return; }
+    if (!cfg) { modelEl.textContent = str('compose.model.noServer'); return; }
     modelEl.textContent = cfg.available
       ? `${cfg.provider} · ${cfg.model}`
-      : `${cfg.provider} · ${cfg.model} — 키 없음(설정)`;
+      : fill('compose.model.noKey', { provider: cfg.provider, model: cfg.model });
   }
 
   async function refine() {
     if (busy) return;
     stopMic();
     const text = rawEl.value.trim();
-    if (!text) { setStatus(status1, '먼저 말하거나 적어 주세요.', 'error'); return; }
+    if (!text) { setStatus(status1, str('compose.raw.empty'), 'error'); return; }
     setBusy(true);
-    setStatus(status1, 'LLM 이 다듬는 중… (수십 초 걸릴 수 있습니다)', 'busy');
+    setStatus(status1, str('compose.refining'), 'busy');
     const r = await llm.refine(text, getContext());
     setBusy(false);
     if (!r.ok) { setStatus(status1, r.error, 'error'); return; }
     promptEl.value = r.prompt;
-    setStatus(status1, '다듬었습니다. 2단계에서 고치거나 바로 만들 수 있습니다.');
+    setStatus(status1, str('compose.refined'));
     promptEl.focus();
   }
 
   async function compose() {
     if (busy) return;
     const prompt = promptEl.value.trim();
-    if (!prompt) { setStatus(status2, '다듬은 설명이 비어 있습니다. 1단계를 거치거나 직접 적어 주세요.', 'error'); return; }
+    if (!prompt) { setStatus(status2, str('compose.prompt.empty'), 'error'); return; }
     setBusy(true);
-    setStatus(status2, 'LLM 이 안무표 스키마를 만드는 중…', 'busy');
+    setStatus(status2, str('compose.composing'), 'busy');
     const r = await llm.compose(prompt, getContext());
     setBusy(false);
     if (!r.ok) { setStatus(status2, r.error, 'error'); return; }
     lastPlan = r.plan;
     renderPreview();
-    setStatus(status2, `${(r.plan.moves || []).length}개 동작으로 정리했습니다. 아래에서 확인하세요.`);
+    setStatus(status2, fill('compose.composed', { n: (r.plan.moves || []).length }));
   }
 
   function renderPreview() {
@@ -284,17 +283,17 @@ export function createComposeView(deps) {
       if (it.created) tr.className = 'is-new';
       tr.innerHTML =
         `<td>${i + 1}</td><td>${esc(cellLabel(it.row, it.index, cols))}</td><td>${it.length}c</td>`
-        + `<td>${esc(it.name)}${it.created ? '<span class="compose-new">새 동작</span>' : ''}</td>`
+        + `<td>${esc(it.name)}${it.created ? '<span class="compose-new">' + esc(str('compose.newMove')) + '</span>' : ''}</td>`
         + `<td>${esc(it.category)}</td><td class="compose-note">${esc(it.note)}</td>`;
       rowsEl.appendChild(tr);
     });
     notesEl.innerHTML = '';
     const lines = [];
-    if (p.title) lines.push(`제목: ${p.title}`);
-    if (p.rowsNeeded > 0) lines.push(`마지막 마디: ${cols}x${p.rowsNeeded} (모자라면 행을 늘립니다)`);
-    if (p.newMoves.length) lines.push(`동작 목록에 없어 새로 만들 동작 ${p.newMoves.length}개: ${p.newMoves.join(', ')}`);
-    for (const d of p.dropped) lines.push(`버림: ${d.name} — ${d.reason}`);
-    for (const n of p.notes) lines.push(`모델 메모: ${n}`);
+    if (p.title) lines.push(fill('compose.note.title', { title: p.title }));
+    if (p.rowsNeeded > 0) lines.push(fill('compose.note.lastBar', { bar: `${cols}x${p.rowsNeeded}` }));
+    if (p.newMoves.length) lines.push(fill('compose.note.newMoves', { n: p.newMoves.length, list: p.newMoves.join(', ') }));
+    for (const d of p.dropped) lines.push(fill('compose.note.dropped', { name: d.name, reason: d.reason }));
+    for (const n of p.notes) lines.push(fill('compose.note.model', { note: n }));
     for (const line of lines) {
       const li = doc.createElement('li');
       li.textContent = line;
@@ -302,7 +301,7 @@ export function createComposeView(deps) {
     }
     if (replaceLabel) replaceLabel.hidden = !hasPlacements();
     previewSection.hidden = false;
-    setStatus(status3, p.items.length ? '' : '놓을 수 있는 동작이 없습니다.', p.items.length ? '' : 'error');
+    setStatus(status3, p.items.length ? '' : str('compose.nothing'), p.items.length ? '' : 'error');
     if (applyBtn) applyBtn.disabled = p.items.length === 0;
   }
 
@@ -313,7 +312,7 @@ export function createComposeView(deps) {
     const { placed = 0, skipped = 0, ...dirty } = applyPlan(lastPlan, { mode }) || {};
     render(dirty);
     commitHistory();
-    setStatus(status3, `${placed}개를 놓았습니다${skipped ? `, ${skipped}개는 자리가 없어 건너뛰었습니다` : ''}. ${str('compose.undoHint')}`);
+    setStatus(status3, `${fill('compose.placed', { n: placed })}${skipped ? fill('compose.skipped', { n: skipped }) : ''}. ${str('compose.undoHint')}`);
     if (placed) close();
   }
 
