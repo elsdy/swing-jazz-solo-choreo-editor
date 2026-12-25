@@ -6315,7 +6315,7 @@
           "stage": "merged",
           "pr": null,
           "files": [
-            "index.html#:root[data-theme] button.danger",
+            "index.html",
             "tests/unit/popupThemeContrast.test.mjs"
           ],
           "addedAt": "2026-12-05T12:44:27Z",
@@ -6355,19 +6355,11 @@
           "addedAt": "2026-12-05T12:44:27Z",
           "kind": "feature",
           "seat": "code",
-          "found": {
-            "by": "claude",
-            "kind": "feature",
-            "in": "RM-71",
-            "at": "2026-12-05T12:44:27Z",
-            "side": "feature",
-            "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
-          },
           "mergedAt": "2026-12-26",
           "commits": [
             "5941bca"
           ],
-          "note": "로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — 2026-12-26"
+          "note": "RM-71 레인 보고에서 판에 올릴 후보로 남김 · 로컬 main 에 cherry-pick 으로 합쳤다(PR 없음) — 2026-12-26"
         },
         {
           "id": "RM-83",
@@ -6417,7 +6409,7 @@
           "stage": null,
           "pr": null,
           "files": [
-            "src/ui",
+            "src/ui/",
             "index.html",
             "src/domain/strings.js",
             "src/domain/stringsEn.js"
@@ -6425,14 +6417,6 @@
           "addedAt": "2026-12-05T12:44:27Z",
           "kind": "feature",
           "seat": "code",
-          "found": {
-            "by": "claude",
-            "kind": "feature",
-            "in": "RM-78",
-            "at": "2026-12-05T12:44:27Z",
-            "side": "feature",
-            "why": "2026-12-05 레인 보고에서 판에 올릴 후보로 남김"
-          },
           "startedAt": "2026-12-26",
           "commits": [
             "417206d",
@@ -6443,7 +6427,7 @@
             "ae168a6",
             "a1577d9"
           ],
-          "note": "2026-12-26 1걸음 합침 — 영상 패널 · 설정 창 · index.html 마크업 · 안내 줄 · 배지 · 상태 줄 · 말로 채우기 창, 593/915자리. 남은 것: phrasingView 17 · boardView 6 · docsRegistry 44 · helpLinks 25 · docsHub 19 · poseView 27 · projectPanel 18 · quickPicker 18 · coachmarks 12 · onceHint 11 · thumbBar 11 · historyView 9 · commandPalette 8 · routineListView 8 · trashView 7 · practiceBar 6 · rowActionPopup 6 · savedListsView 6 · 그 밖 · index.html 25(명령 등록부와 같은 글자 12 · 자식 섞인 문단)"
+          "note": "RM-78 레인 보고에서 판에 올릴 후보로 남김 · 2026-12-26 1걸음 합침 — 영상 패널 · 설정 창 · index.html 마크업 · 안내 줄 · 배지 · 상태 줄 · 말로 채우기 창, 593/915자리. 남은 것: phrasingView 17 · boardView 6 · docsRegistry 44 · helpLinks 25 · docsHub 19 · poseView 27 · projectPanel 18 · quickPicker 18 · coachmarks 12 · onceHint 11 · thumbBar 11 · historyView 9 · commandPalette 8 · routineListView 8 · trashView 7 · practiceBar 6 · rowActionPopup 6 · savedListsView 6 · 그 밖 · index.html 25(명령 등록부와 같은 글자 12 · 자식 섞인 문단)"
         }
       ]
     }
@@ -6973,14 +6957,14 @@
     {
       "id": "BUG-38",
       "title": "인쇄에 영상 띠 크기 손잡이(.resize-divider)가 찍힌다",
-      "symptom": "RM-45 인쇄 확인 중 찾음: headless Chrome printToPDF 로 찍으면 격자 바로 밑에 회색 막대(48×4px)가 나온다. .resize-divider 가 index.html @media print 의 숨김 목록에 없어 ::before 손잡이가 종이에 찍힌다(고치기 전 · 뒤 PDF 모두). 숨김 목록에 .resize-divider 를 더하면 된다.",
+      "symptom": "RM-45 인쇄 확인 중 찾음: headless Chrome printToPDF 로 찍으면 격자 바로 밑에 회색 막대(48×4px)가 나온다. .resize-divider 가 index.html @media print 의 숨김 목록에 없어 ::before 손잡이가 종이에 찍힌다(고치기 전 · 뒤 PDF 모두). 숨김 목록에 .resize-divider 를 더하면 된다. → 2026-12-05 고칠 항목 RM-70 이 재현 안 됨으로 닫혀 판에서 지워졌다(21경우 모두 display:none — DECISIONS.md 「인쇄에 찍히는 크기 손잡이는 재현 안 됨으로 닫는다」).",
       "elements": [
         {
           "name": "인쇄에 영상 띠 크기 손잡이(.resize-divider)가 찍힌다"
         }
       ],
       "reportedAt": "2026-11-03",
-      "fixedBy": "RM-70"
+      "fixedBy": null
     },
     {
       "id": "BUG-39",
