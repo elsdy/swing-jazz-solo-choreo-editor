@@ -279,3 +279,71 @@ test('[RM-59 요구 3] 테마마다 지우기 글자와 팝업 바탕의 대비�
   const broken = HTML.replace('</style>', `:root[data-theme] ${DANGER} { color: rgba(var(--danger-rgb), 0.4); }\n</style>`);
   assert.ok(dangerContrast(broken).candy.ratio < DANGER_MIN);
 });
+
+// ── RM-81: 테마의 빨간 발광이 팝업 줄의 지우기에도 걸렸다 ───────────────────────────────────────────
+// `:root[data-theme] button.danger { box-shadow: 0 0 18px … }` 는 홀로 선 위험 단추(빛의 세 자리 중 「경고」)를 위한 것인데,
+// 구체성(0,3,1)이 팝업 규칙 `.routine-action-popup button.danger`(0,2,1)보다 높아 블록 · 마디 · 파트 팝업의 줄 단추에도
+// 걸려 줄 하나가 빨갛게 번졌다. 팝업 줄은 메뉴의 한 줄이지 경고 자리가 아니다(원칙 U-16) — 팝업 안에서는 그림자가 없어야 한다.
+// 여기서는 이 단추에 닿을 수 있는 선택자들만 모아 구체성 · 순서로 이기는 box-shadow 를 고른다.
+
+/** 단순 선택자의 구체성 [id, 클래스 · 속성 · 가상 클래스, 요소] — 이 파일이 다루는 꼴(:root · [..] · .x · 태그)만 센다. */
+// @complexity time=O(n) space=O(1) cc=1
+function specificity(sel) {
+  const ids = (sel.match(/#[\w-]+/g) || []).length;
+  const classes = (sel.match(/\.[\w-]+|\[[^\]]*\]|:(?!:)[\w-]+/g) || []).length;
+  const tags = (sel.replace(/\[[^\]]*\]/g, '').match(/(?:^|[\s>+~])[a-z][\w-]*/gi) || []).length;
+  return ids * 10000 + classes * 100 + tags;
+}
+
+/** 팝업 안 지우기(.routine-action-popup button.danger)나 팝업 밖 위험 단추에 닿는 선택자들 — 테마 id 를 받아 만든다. */
+// @complexity time=O(1) space=O(1) cc=2
+function dangerSelectors(theme, inPopup) {
+  const leaf = ['button', 'button.danger'];
+  const scopes = inPopup ? ['', `${POPUP} `] : [''];
+  const roots = theme === 'basic' ? [''] : ['', ':root[data-theme] ', `:root[data-theme="${theme}"] `];
+  return roots.flatMap((r) => scopes.flatMap((s) => leaf.map((l) => `${r}${s}${l}`)));
+}
+
+/** 테마 하나에서 그 단추의 box-shadow 로 이기는 값 — 구체성이 높은 것, 같으면 뒤의 것. 아무도 정하지 않으면 null. */
+// @complexity time=O(r·s) space=O(s) cc=5
+function dangerShadow(all, theme, inPopup) {
+  const want = new Set(dangerSelectors(theme, inPopup));
+  let best = null;
+  let rank = -1;
+  for (const r of all) {
+    const v = r.decls['box-shadow'];
+    if (v == null) continue;
+    for (const s of r.selectors) {
+      if (!want.has(s)) continue;
+      const k = specificity(s);
+      if (k >= rank) { rank = k; best = v; }
+    }
+  }
+  return best;
+}
+
+/** 번짐 그림자(흐림 반경이 4px 넘음)인가 — none · 없음은 아니다. */
+// @complexity time=O(1) space=O(1) cc=2
+function isGlow(value) {
+  if (value == null || value.trim() === 'none') return false;
+  return /\b0\s+0\s+(?:[5-9]|\d{2,})px/.test(value);
+}
+
+test('[RM-81 요구 1] 테마마다 팝업 줄의 지우기 단추에 발광 그림자가 없다', () => {
+  const all = rules(HTML);
+  for (const theme of ['basic', 'neon', 'rose', 'candy']) {
+    const v = dangerShadow(all, theme, true);
+    assert.ok(!isGlow(v), `${theme}: 팝업 지우기에 발광이 걸린다 — box-shadow: ${v}`);
+  }
+  // 견본 — 팝업 덮개가 없던 꼴(고치기 전)이면 테마에서 전역 발광이 이긴다.
+  const broken = HTML.replace(/\n\s*:root\[data-theme\] \.routine-action-popup button\.danger \{[^{}]*\}/g, '');
+  assert.ok(isGlow(dangerShadow(rules(broken), 'candy', true)), '견본: 덮개를 빼도 발광이 안 잡힌다');
+});
+
+test('[RM-81 요구 2] 팝업 밖의 위험 단추는 테마에서 발광(경고 자리)을 그대로 지닌다', () => {
+  const all = rules(HTML);
+  for (const theme of ['neon', 'rose', 'candy']) {
+    assert.ok(isGlow(dangerShadow(all, theme, false)), `${theme}: 홀로 선 위험 단추의 경고 빛이 사라졌다`);
+  }
+  assert.ok(!isGlow(dangerShadow(all, 'basic', false)), 'basic: 기본 테마에는 발광이 없어야 한다');
+});

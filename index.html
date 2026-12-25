@@ -3089,8 +3089,10 @@
       border-bottom-color: rgba(var(--t-glow), 0.18);
     }
     /* 팝업의 지우기 — 위 `:root[data-theme] button`(글자 --t-ink)이 기본 `.routine-action-popup button.danger` 와
-       구체성이 같고 뒤에 있어 테마에서는 빨강을 덮었다(RM-59, 390px 손가락 탭으로 잼). 뜻이 있는 색이라 테마에서도 --danger 로 되살린다. */
-    :root[data-theme] .routine-action-popup button.danger { color: var(--danger); }
+       구체성이 같고 뒤에 있어 테마에서는 빨강을 덮었다(RM-59, 390px 손가락 탭으로 잼). 뜻이 있는 색이라 테마에서도 --danger 로 되살린다.
+       빛은 걷는다(RM-81) — 위 `:root[data-theme] button.danger` 의 발광은 홀로 선 위험 단추(빛의 세 자리 중 「경고」)의 것이고,
+       팝업 줄은 메뉴의 한 줄이라 그 자리가 아니다. 구체성이 더 높아(0,3,1 > 0,2,1) 줄 하나가 빨갛게 번졌다. */
+    :root[data-theme] .routine-action-popup button.danger { color: var(--danger); box-shadow: none; }
 
     /* ── 작업 차례 = **길** ──────────────────────────────────────────────────
        사용자가 건네준 `boot-flow.html` 의 길을 이 띠 크기로 옮겼다(2026-09-21).
