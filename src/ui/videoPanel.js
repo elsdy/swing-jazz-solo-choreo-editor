@@ -42,6 +42,7 @@ import { markersAt, normalizeMarkers } from '../domain/markers.js';
 import { activeClipOf, clipCoverage, normalizeMedia } from '../domain/project/media.js';
 import { EXCERPT_LEAD_COUNTS, excerptLabel, excerptSpan } from '../domain/excerpt.js';
 import { fill, str } from '../domain/strings.js';
+import { commandById } from '../domain/commands.js';
 
 /** 메인 보드의 store 상 id. usecases/store.BOARD_MAIN 과 같은 문자열이다(ui 는 usecases 를 import 하지 않는다). */
 const BOARD_MAIN = 'main';
@@ -59,22 +60,24 @@ const DEFAULT_PANEL = Object.freeze({ open: false, collapsed: false, follow: tru
 // 평소 설명(In/Out 을 먼저 · 블록을 고르면 …)은 버튼 툴팁과 「처음 한 번」 안내로 갔다.
 
 /**
- * 재생기 오류 코드 → 한국어 문구. **어댑터는 문구를 만들지 않는다** — 코드만 준다.
+ * 재생기 오류 코드 → 글자. **어댑터는 문구를 만들지 않는다** — 코드만 준다.
  * 'network' 는 IFrame API 스크립트가 막힌 경우이고(광고 차단기·사내망·오프라인),
  * 'not-embeddable' 은 퍼블리셔가 막은 것이라 사용자가 할 수 있는 게 없다.
- * @type {Readonly<Record<string, string>>}
+ * 글자는 표(domain/strings 의 video.error.*)에 있고 그릴 때 읽는다 — 모듈을 불러올 때 굳히면 고른 언어를 못 탄다(RM-84).
+ * 키를 낱낱이 적는 것은 시험(strings.test)이 부르는 자리를 키 글자 그대로 세기 때문이다.
  */
-const ERROR_TEXT = Object.freeze({
-  'not-found': '영상을 찾을 수 없습니다. `① 영상 고르기` 의 주소를 확인하세요.',
-  'not-embeddable': '이 영상은 외부 재생이 막혀 있습니다. 주소 칸 옆 `새 창에서 열기` 단추로 유튜브에서 여세요.',
-  'network': '유튜브 재생 스크립트를 불러오지 못했습니다. 광고 차단기·사내망·오프라인 상태를 확인하세요.',
-  'unsupported': '지원하지 않는 영상 주소입니다.',
-  'unknown': '영상을 재생할 수 없습니다.'
-});
+// @complexity time=O(1) space=O(1) cc=6
+function errorText(code) {
+  switch (code) {
+    case 'not-found': return str('video.error.not_found');
+    case 'not-embeddable': return str('video.error.not_embeddable');
+    case 'network': return str('video.error.network');
+    case 'unsupported': return str('video.error.unsupported');
+    default: return str('video.error.unknown');
+  }
+}
 
-/** 소스가 없을 때의 안내. `① 영상 고르기` 의 주소 칸과 파일 버튼을 가리킨다 — 입구는 그 한 자리다(RM-20). */
-const CLOCK_TEXT = '영상 없이 박자만으로 돕니다 — 아래 `재생` 으로 재생 헤드와 카운트 소리를 안무표 위에서 돌립니다. 영상을 고르면 그 영상으로 바뀝니다.';
-const NO_SOURCE_TEXT = '`① 영상 고르기` 의 `YouTube URL 입력...` 칸에 주소를 넣거나 `영상 파일 열기` 로 내 컴퓨터의 영상을 고르면 여기에 뜹니다.';
+/* 소스가 없을 때의 안내(video.status.clock · noSource)는 `① 영상 고르기` 의 주소 칸과 파일 버튼을 가리킨다 — 입구는 그 한 자리다(RM-20). */
 
 /**
  * 파일 소스는 저장됐는데 이 세션에서 아직 안 골랐을 때의 안내.
@@ -82,17 +85,17 @@ const NO_SOURCE_TEXT = '`① 영상 고르기` 의 `YouTube URL 입력...` 칸�
  * @param {string} name
  * @returns {string}
  */
-const REPICK_TEXT = (name) => `이 안무표는 영상 파일 \`${name}\` 을 쓰던 것입니다. 브라우저는 파일 위치를 기억하지 못하므로 \`영상 파일 열기\` 로 같은 파일을 다시 골라 주세요.`;
+const REPICK_TEXT = (name) => fill('video.status.repick', { name });
 
 /**
  * 보관 폴더에 복사해 둔 파일인데 아직 이 세션에서 못 읽었을 때의 안내. 권한만 다시 받으면 되므로 버튼을 가리킨다.
  * @param {string} path
  * @returns {string}
  */
-const LIB_TEXT = (path) => `보관 폴더의 \`${path}\` 을 쓰던 안무표입니다. \`보관 폴더에서 불러오기\` 를 누르면 다시 읽어 옵니다(브라우저가 폴더 사용 허가를 물으면 허용하세요).`;
+const LIB_TEXT = (path) => fill('video.status.lib', { path });
 
 /** 보관 폴더에서 읽으려 했는데 파일이 없을 때. 옮겼거나 지웠거나 다른 컴퓨터다. */
-const LIB_MISSING_TEXT = (path) => `보관 폴더에 \`${path}\` 이 없습니다. 파일을 옮겼거나 다른 컴퓨터라면 \`영상 파일 열기\` 로 다시 고르세요(고르면 다시 보관됩니다).`;
+const LIB_MISSING_TEXT = (path) => fill('video.status.libMissing', { path });
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 표시용 순수 헬퍼
@@ -121,7 +124,7 @@ export function formatClock(sec) {
 export function formatCell(linear, cols) {
   const { row, index } = cellOf(linear, cols);
   const label = row === 0 ? 'intro' : `${cols}x${row}`;
-  return `${label}의 ${index + 1}카운트`;
+  return fill('video.cell', { row: label, n: index + 1 });
 }
 
 /** bpm 을 소수 한 자리까지만. 정수면 소수점을 붙이지 않는다. */
@@ -143,9 +146,9 @@ export function formatRange(from, to, cols) {
   const b = cellOf(to - 1, cols);
   const label = (row) => (row === 0 ? 'intro' : `${cols}x${row}`);
   if (a.row === b.row) {
-    return a.index === b.index ? `${label(a.row)}의 ${a.index + 1}카운트` : `${label(a.row)}의 ${a.index + 1}~${b.index + 1}카운트`;
+    return a.index === b.index ? fill('video.cell', { row: label(a.row), n: a.index + 1 }) : fill('video.cell.span', { row: label(a.row), from: a.index + 1, to: b.index + 1 });
   }
-  return `${label(a.row)}의 ${a.index + 1}카운트 ~ ${label(b.row)}의 ${b.index + 1}카운트`;
+  return fill('video.cell.across', { row: label(a.row), from: a.index + 1, row2: label(b.row), to: b.index + 1 });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -538,7 +541,7 @@ export function createVideoPanel(deps) {
     }
     if (fileClearBtn) fileClearBtn.hidden = !isFile;
     if (fileLibBtn) fileLibBtn.hidden = !(inLibrary && !getFileLoaded());
-    if (fileBtn) iconLabel(fileBtn, 'folder', isFile ? '다른 파일 열기' : '영상 파일 열기');
+    if (fileBtn) iconLabel(fileBtn, 'folder', isFile ? str('video.file.other') : commandById('videoFile').button);
 
     if (!statusEl) return;
     if (isFile && !getFileLoaded()) {
@@ -552,26 +555,26 @@ export function createVideoPanel(deps) {
     const url = getSourceUrl();
     if (!url && !isFile) {
       // 박자만 있으면 영상 없이 박자 시계로 돈다(RM-22) — 화면이 빈 것이 아니라 「영상 없이」 라고 말한다.
-      statusEl.textContent = getPlayerKind() === 'clock' ? CLOCK_TEXT : NO_SOURCE_TEXT;
+      statusEl.textContent = (getPlayerKind() === 'clock' ? str('video.status.clock') : str('video.status.noSource'));
       statusEl.classList.remove(CLS.isError);
       return;
     }
     // 주소는 있는데 널 재생기다 = 유튜브 주소로 알아보지 못했다. 오류가 아니라 안내다.
     if (!isFile && getPlayerKind() === 'null') {
-      statusEl.textContent = '유튜브 주소로 알아보지 못했습니다. `① 영상 고르기` 의 주소를 확인하세요.';
+      statusEl.textContent = str('video.status.badUrl');
       statusEl.classList.remove(CLS.isError);
       return;
     }
     const state = getPlayerState() || {};
     if (state.load === 'error') {
       const code = state.error && state.error.code;
-      statusEl.textContent = ERROR_TEXT[code] || ERROR_TEXT.unknown;
+      statusEl.textContent = errorText(code);
       statusEl.classList.add(CLS.isError);
       return;
     }
     statusEl.classList.remove(CLS.isError);
     // 준비가 끝났으면 아무 말도 하지 않는다 — 화면에 영상이 떠 있는 것이 곧 상태다.
-    statusEl.textContent = state.load === 'ready' ? '' : '영상을 불러오는 중…';
+    statusEl.textContent = state.load === 'ready' ? '' : str('video.status.loading');
   }
 
   /** 템포 구획 전체. "지금 무엇이 정해졌는지"를 화면이 말하게 하는 것이 이 함수의 목적이다. */
@@ -592,24 +595,24 @@ export function createVideoPanel(deps) {
     const bpm = bpmFromTaps(taps, 1);
     if (bpm === null) return null;   // 간격을 못 읽었다 — tapGuide 가 경고로 바꾼다
 
-    const parts = [`탭 ${taps.length}번 → ${formatBpm(bpm)} BPM`];
+    const parts = [fill('video.tap.result', { n: taps.length, bpm: formatBpm(bpm) })];
     const spread = tapSpread(taps);
     if (spread !== null) {
       const stdErr = spread / Math.sqrt(Math.max(1, taps.length - 1));
       const own = driftCounts(bpm * (1 + stdErr), bpm, totalCounts);
-      parts.push(`흔들림 ±${(spread * 100).toFixed(1)}%`);
-      if (own !== null) parts.push(`이대로면 표 끝에서 ±${own.toFixed(1)}카운트`);
+      parts.push(fill('video.tap.spread', { pct: (spread * 100).toFixed(1) }));
+      if (own !== null) parts.push(fill('video.tap.own', { n: own.toFixed(1) }));
     }
     // 이미 정해 둔 값이 있으면 **둘의 차이**를 같은 단위로 말한다 — 그것이 하이브리드의 판단 근거다.
     if (isTempoUsable(t)) {
       const gap = driftCounts(bpm, t.bpm, totalCounts);
       if (gap !== null) {
         parts.push(gap < 0.5
-          ? `지금 값(${formatBpm(t.bpm)})과 표 끝에서 ${gap.toFixed(1)}카운트 차이 — 바꿀 것 없습니다`
-          : `지금 값(${formatBpm(t.bpm)})과 표 끝에서 ${gap.toFixed(1)}카운트 차이`);
+          ? fill('video.tap.gapOk', { bpm: formatBpm(t.bpm), n: gap.toFixed(1) })
+          : fill('video.tap.gap', { bpm: formatBpm(t.bpm), n: gap.toFixed(1) }));
       }
     } else {
-      parts.push('두 점 맞추기(위)가 훨씬 정확합니다 — 멀리 떨어진 두 지점일수록 좋습니다');
+      parts.push(str('video.tap.preferPoints'));
     }
     return parts.join(' · ');
   }
@@ -624,8 +627,8 @@ export function createVideoPanel(deps) {
 
     if (bpmText) {
       bpmText.textContent = ready
-        ? `BPM ${formatBpm(t.bpm)} · 1카운트 = ${t.beatsPerCount}박 · 기준 ${formatCell(t.anchorCount, board.cols)} = ${formatClock(t.anchorSec)}`
-        : 'BPM 미설정 — 아직 재생 위치를 안무표에 표시할 수 없습니다.';
+        ? fill('video.tempo.summary', { bpm: formatBpm(t.bpm), beats: t.beatsPerCount, cell: formatCell(t.anchorCount, board.cols), clock: formatClock(t.anchorSec) })
+        : str('video.tempo.unset');
     }
 
     // 두 점 앵커의 진행 상태. 사용자가 "두 번 찍어야 한다"를 모르면 이 기능을 못 쓴다.
@@ -643,7 +646,7 @@ export function createVideoPanel(deps) {
 
     // 탭 템포. 재생 중이면 미디어 시계로, 멈춰 있으면 지금 시각으로 잰다(tapClockSec).
     const taps = p.taps || [];
-    if (tapBtn) tapBtn.textContent = taps.length ? `탭 (${taps.length})` : '탭';
+    if (tapBtn) tapBtn.textContent = taps.length ? fill('video.tap.count', { n: taps.length }) : str('video.tap');
     if (tapCommitBtn) tapCommitBtn.disabled = taps.length < 2;
     if (tapClearBtn) tapClearBtn.disabled = taps.length === 0;
     if (tapHelp) applyGuide(tapHelp, tapGuide({ taps: taps.length, measured: tapHelpText(taps, t, board) }), CLS.isError);
@@ -664,7 +667,7 @@ export function createVideoPanel(deps) {
       const shown = pts.slice(0, 6).map(pt => `${formatCell(pt.count, board.cols)} = ${formatClock(pt.sec)}`).join(' · ');
       applyGuide(pointHelp, pointGuide({
         rejected: pointRejected,
-        listed: pts.length ? `보정점 ${pts.length}개: ${shown}${pts.length > 6 ? ' · …' : ''}` : ''
+        listed: pts.length ? fill('video.points.listed', { n: pts.length, list: shown + (pts.length > 6 ? ' · …' : '') }) : ''
       }), CLS.isError);
     }
   }
@@ -700,7 +703,7 @@ export function createVideoPanel(deps) {
     const pending = pendingSelected();
     if (nameSelBtn) {
       nameSelBtn.disabled = pending === 0;
-      nameSelBtn.textContent = pending > 1 ? `고른 블록 ${pending}개에 이름 붙이기` : '고른 블록에 이름 붙이기';
+      nameSelBtn.textContent = pending > 1 ? fill('video.nameSel.many', { n: pending }) : str('video.nameSel');
     }
     // `?` 정리함의 입구(RM-24). 셀 것이 없으면 잠그고, 열려 있으면 잠근다(목록이 바로 아래에 있다).
     if (pendingBtn) {
@@ -744,7 +747,7 @@ export function createVideoPanel(deps) {
     const trayOn = typeof commands.trayOpen === 'function' && commands.trayOpen();
     if (voiceBtn) {
       voiceBtn.disabled = !trayOn && (!ready || (!running && !wanted));
-      iconLabel(voiceBtn, 'mic', wanted ? '마이크 끄기' : '마이크 켜기');
+      iconLabel(voiceBtn, 'mic', (wanted ? str('video.mic.off') : str('video.mic.on')));
       voiceBtn.dataset.listening = wanted ? (listening ? 'on' : 'wait') : 'off';
     }
     if (voiceNow) {
@@ -767,8 +770,8 @@ export function createVideoPanel(deps) {
    */
   function storageOf(source) {
     if (!source || source.kind !== 'file') return '';
-    if (!source.path) return '이 기기에만';
-    return getStorageMode() === 'server' ? '서버에 보관됨' : '보관 폴더에 있음';
+    if (!source.path) return str('video.keep.device');
+    return (getStorageMode() === 'server' ? str('video.keep.server') : str('video.keep.folder'));
   }
 
   /**
@@ -796,7 +799,7 @@ export function createVideoPanel(deps) {
       pick.type = 'button';
       pick.className = 'video-clip-pick';
       pick.dataset.act = 'pick';
-      iconOnly(pick, c.id === activeId ? 'circle-dot' : 'circle', c.id === activeId ? '지금 보고 있는 영상' : '이 영상으로 갈아타기');
+      iconOnly(pick, c.id === activeId ? 'circle-dot' : 'circle', (c.id === activeId ? str('video.clip.active') : str('video.clip.switch')));
 
       const main = document.createElement('div');
       main.className = 'video-clip-main';
@@ -806,13 +809,13 @@ export function createVideoPanel(deps) {
       const sub = document.createElement('div');
       sub.className = 'video-clip-sub';
       const cov = clipCoverage(c);
-      const src = c.source ? (c.source.kind === 'file' ? c.source.name : '유튜브') : '소스 없음';
+      const src = c.source ? (c.source.kind === 'file' ? c.source.name : str('video.clip.youtube')) : str('video.clip.noSource');
       // 보관 상태를 줄에 적는다(2026-09-13). 그전에는 서버가 파일을 받아 두고도 화면이 아무 말을
       // 하지 않아, 올린 사람이 "저장이 안 됐나" 하고 같은 파일을 또 골랐다.
       const keep = storageOf(c.source);
       sub.textContent = [src, keep, cov
-        ? `${formatRange(cov.fromCount, cov.toCount - 1, board.cols)} · 마커 ${cov.markers}개`
-        : '마커 없음'].filter(Boolean).join(' · ');
+        ? fill('video.clip.coverage', { range: formatRange(cov.fromCount, cov.toCount - 1, board.cols), n: cov.markers })
+        : str('video.clip.noMarkers')].filter(Boolean).join(' · ');
       sub.title = sub.textContent;
       main.append(name, sub);
       if (cov) {
@@ -831,11 +834,11 @@ export function createVideoPanel(deps) {
       acts.className = 'video-clip-acts';
       const ren = document.createElement('button');
       ren.type = 'button'; ren.className = CLS.ghost;
-      iconOnly(ren, 'pencil', '이름 바꾸기');
+      iconOnly(ren, 'pencil', commandById('rename').label);
       ren.onclick = () => {
         if (!commands.renameClip) return;
         // 그 줄 위에서 바로 적는다(RM-04 — 전에는 prompt 창이 재생을 가렸다)
-        askText({ anchor: main, title: '이 영상의 이름', value: c.name }).then((next) => {
+        askText({ anchor: main, title: str('video.clip.name'), value: c.name }).then((next) => {
           if (next == null) return;
           render(commands.renameClip({ id: c.id, name: next }));
           commitHistory();
@@ -843,10 +846,10 @@ export function createVideoPanel(deps) {
       };
       const del = document.createElement('button');
       del.type = 'button'; del.className = CLS.ghost;
-      del.title = '이 영상을 목록에서 빼기(찍어 둔 박자·마커도 함께 사라집니다)';
-      iconOnly(del, 'x', '목록에서 빼기');
+      del.title = str('video.clip.remove.title');
+      iconOnly(del, 'x', str('video.clip.remove'));
       // ⚠ 되돌리는 길이 Undo 하나뿐이라 2단계 확인을 받는다(이 저장소의 confirmOnce 관습).
-      del.onclick = () => confirmOnce(del, '목록에서 빼기', () => {
+      del.onclick = () => confirmOnce(del, str('video.clip.remove'), () => {
         if (!commands.removeClip) return;
         render(commands.removeClip({ id: c.id }));
         commitHistory();
@@ -1086,8 +1089,8 @@ export function createVideoPanel(deps) {
         box = document.createElement('div');
         box.className = 'step-todo';
         box.innerHTML = '<div class="step-todo-head"></div><div class="step-todo-list"></div>'
-          + '<div class="step-todo-add"><input type="text" placeholder="여기서 할 일을 적어 둡니다 — Enter" maxlength="120" />'
-          + '<button type="button" class="ghost accent">' + iconLabelHtml('plus', '추가') + '</button></div>';
+          + '<div class="step-todo-add"><input type="text" placeholder="' + str('video.todo.placeholder') + '" maxlength="120" />'
+          + '<button type="button" class="ghost accent">' + iconLabelHtml('plus', str('video.todo.add')) + '</button></div>';
         body.appendChild(box);
         const input = box.querySelector('input');
         const addBtn = box.querySelector('button');
@@ -1108,8 +1111,8 @@ export function createVideoPanel(deps) {
       const head = box.querySelector('.step-todo-head');
       const open = list.filter(t => !t.done).length;
       head.textContent = list.length
-        ? `할 일 ${open}개 남음 · 모두 ${list.length}개`
-        : '할 일 — 지금 멈추지 않고 적어 두었다가 나중에 처리합니다';
+        ? fill('video.todo.count', { open, all: list.length })
+        : str('video.todo.head');
       const listEl = box.querySelector('.step-todo-list');
       listEl.textContent = '';
       for (const todo of list) {
@@ -1118,8 +1121,8 @@ export function createVideoPanel(deps) {
         const check = document.createElement('button');
         check.type = 'button';
         check.className = 'step-todo-check';
-        iconOnly(check, todo.done ? 'square-check' : 'square', todo.done ? '아직 안 한 것으로' : '했다고 표시');
-        check.title = todo.done ? '아직 안 한 것으로' : '했다고 표시';
+        iconOnly(check, todo.done ? 'square-check' : 'square', (todo.done ? str('video.todo.undone') : str('video.todo.done')));
+        check.title = (todo.done ? str('video.todo.undone') : str('video.todo.done'));
         check.onclick = () => {
           applyCommitting({ ...commands.toggleStepTodo({ stepId: stepId(el, i), id: todo.id }), committed: true });
           renderStepTodos();
@@ -1130,8 +1133,8 @@ export function createVideoPanel(deps) {
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'step-todo-del';
-        del.title = '이 할 일을 지웁니다';
-        iconOnly(del, 'x', '이 할 일 지우기');
+        del.title = str('video.todo.remove.title');
+        iconOnly(del, 'x', str('video.todo.remove'));
         del.onclick = () => {
           applyCommitting({ ...commands.removeStepTodo({ stepId: stepId(el, i), id: todo.id }), committed: true });
           renderStepTodos();
@@ -1437,7 +1440,7 @@ export function createVideoPanel(deps) {
     const state = range ? getTrimState() : 'no-inout';
     if (trimBtn) {
       trimBtn.disabled = state !== 'ready';
-      iconLabel(trimBtn, 'scissors', state === 'busy' ? '잘라내는 중…' : '잘라서 새 클립으로');
+      iconLabel(trimBtn, 'scissors', (state === 'busy' ? str('video.trim.busy') : str('video.trim')));
     }
     // 평소에는 빈 줄이다(RM-19) — 실패 · 도는 중 · 환경 막힘(서버 · ffmpeg · 보관 전)만 적는다.
     if (trimHelp) applyGuide(trimHelp, trimGuide({ state, error: getTrimError() }), CLS.isError);
@@ -1453,10 +1456,10 @@ export function createVideoPanel(deps) {
     if (markerHelp) {
       let target = '';
       if (range && sel) {
-        target = `선택: ${formatRange(sel.from, sel.to, board.cols)} (${sel.names.slice(0, 4).join(' · ')}${sel.names.length > 4 ? ' …' : ''}) ← In~Out 을 여기에 맵핑합니다.`;
+        target = fill('video.marker.target', { range: formatRange(sel.from, sel.to, board.cols), names: sel.names.slice(0, 4).join(' · ') + (sel.names.length > 4 ? ' …' : '') });
       } else if (range) {
         const r = markerRowRange();
-        target = `블록을 선택하지 않았습니다 — \`이 마디에 맵핑\` 은 왼쪽 \`마디\` 칸의 ${formatRange(r.from, r.to, board.cols)} 전체에 맵핑합니다.`;
+        target = fill('video.marker.targetRow', { range: formatRange(r.from, r.to, board.cols) });
       }
       applyGuide(markerHelp, markerGuide({ rejected: !!markerRejectedId, hasRange: !!range, target }), CLS.isError);
     }
@@ -1472,8 +1475,8 @@ export function createVideoPanel(deps) {
         const play = document.createElement('button');
         play.type = 'button';
         play.className = CLS.ghost;
-        play.title = '이 구간을 In/Out 으로 삼고 그 시작에서 재생합니다';
-        iconOnly(play, 'play', '이 구간 재생');
+        play.title = str('video.marker.play.title');
+        iconOnly(play, 'play', str('video.marker.play'));
         play.onclick = () => {
           if (commands.setInOut) render(commands.setInOut({ inSec: m.inSec, outSec: m.outSec }));
           onSeek(m.inSec, { play: true });
@@ -1491,10 +1494,10 @@ export function createVideoPanel(deps) {
         const tempoBtn = document.createElement('button');
         tempoBtn.type = 'button';
         tempoBtn.className = CLS.ghost;
-        tempoBtn.textContent = '박자에 반영';
+        tempoBtn.textContent = str('video.marker.tempo');
         tempoBtn.title = isTempoUsable(tempo())
-          ? '이 마커의 양 끝을 보정점으로 넣어 세로선이 이 구간에서 딱 맞게 합니다'
-          : 'BPM 이 아직 없으므로 이 마커의 양 끝을 두 지점으로 삼아 BPM 과 시작 지점을 정합니다';
+          ? str('video.marker.tempo.title')
+          : str('video.marker.tempo.titleNoBpm');
         tempoBtn.onclick = () => {
           if (!commands.applyMarkerToTempo) return;
           const { rejected, ...dirty } = commands.applyMarkerToTempo({ id: m.id }) || {};
@@ -1507,8 +1510,8 @@ export function createVideoPanel(deps) {
         const del = document.createElement('button');
         del.type = 'button';
         del.className = CLS.ghost;
-        del.title = '이 마커를 지웁니다';
-        iconOnly(del, 'x', '이 마커 지우기');
+        del.title = str('video.marker.remove.title');
+        iconOnly(del, 'x', str('video.marker.remove'));
         del.onclick = () => {
           if (!commands.removeMarker) return;
           markerRejectedId = '';
@@ -1544,7 +1547,7 @@ export function createVideoPanel(deps) {
     // ⚠ 차례가 있다 — 띄우기 판정이 먼저다. renderPip 이 빈 자리의 글귀를 쓸 때 detachMode 를 읽는다.
     const mode = syncDetached();
     renderPip();
-    if (collapseBtn) collapseBtn.textContent = p.collapsed ? '펼치기' : '접기';
+    if (collapseBtn) collapseBtn.textContent = (p.collapsed ? str('video.expand') : str('video.collapse'));
 
     // ── 패널 밖으로 띄우기(2026-09-13, 받아 적기까지 넓힘 2026-09-20) ──
     // ⚠ 상태는 <body> 의 data-videofloat · data-videoband 이고 CSS 가 그것만 읽는다.
@@ -1556,7 +1559,7 @@ export function createVideoPanel(deps) {
       //   창을 띄우는 버튼이 폰에 뜬 채로 2026-09-13 까지 있었다. 상태 클래스만 토글한다.
       floatBtn.classList.toggle(CLS.quickBtnActive, mode === 'float');
       floatBtn.classList.toggle(CLS.ghost, mode !== 'float');
-      iconLabel(floatBtn, mode === 'float' ? 'minimize' : 'maximize', mode === 'float' ? '제자리로' : '크게');
+      iconLabel(floatBtn, mode === 'float' ? 'minimize' : 'maximize', (mode === 'float' ? str('video.float.back') : str('video.float')));
     }
 
     renderFlowSteps();
@@ -1601,17 +1604,17 @@ export function createVideoPanel(deps) {
     document.body.dataset.videopip = state === 'on' ? 'on' : 'off';
     // 빈 자리의 글귀는 어디로 갔는지에 따라 다르다. 띄운 창과 PiP 는 되돌리는 방법이 서로 다르다.
     if (frameSlot && state === 'on') {
-      frameSlot.innerHTML = '영상은 <b>PiP 창</b>으로 빼 두었습니다 — <b>PiP 끄기</b> 로 되돌립니다';
+      frameSlot.innerHTML = str('video.slot.pip.html');
     } else if (frameSlot) {
       // ⚠ detachMode 는 syncDetached 가 **이 함수보다 먼저** 정해 둔 값이다(render 의 차례를 보라).
       frameSlot.innerHTML = detachMode === 'band'
-        ? '영상은 <b>안무표 바로 위</b>에 크게 떠 있습니다 — 위 <b>채우기</b> 줄의 <b>영상으로 채우기</b> 로 접습니다'
-        : '영상은 큰 창으로 띄워 두었습니다 — 창의 <b>제자리로</b> 로 되돌립니다';
+        ? str('video.slot.stage.html')
+        : str('video.slot.float.html');
     }
     if (!pipBtn) return;
     pipBtn.hidden = state === 'unavailable';
     pipBtn.className = state === 'on' ? CLS.quickBtnActive : CLS.ghost;
-    iconLabel(pipBtn, 'pip', state === 'on' ? 'PiP 끄기' : 'PiP');
+    iconLabel(pipBtn, 'pip', (state === 'on' ? str('video.pip.off') : str('video.pip')));
   }
 
   if (pipBtn) pipBtn.onclick = () => { onTogglePip(); };
@@ -1776,7 +1779,7 @@ export function createVideoPanel(deps) {
     const plan = excerptPlan();
     if (exportBtn) {
       exportBtn.disabled = plan.state !== 'ready';
-      iconLabel(exportBtn, 'film', plan.state === 'busy' ? '잘라내는 중…' : '고른 대목 잘라 내보내기');
+      iconLabel(exportBtn, 'film', (plan.state === 'busy' ? str('video.trim.busy') : str('video.excerpt')));
     }
     if (!exportHelp) return;
     // 평소(고른 블록 없음)에는 빈 줄이다(RM-19). 고른 뒤에는 — 준비됐으면 잘릴 초 구간, 아니면 왜 안 되는지.
@@ -1784,11 +1787,10 @@ export function createVideoPanel(deps) {
     if (plan.state === 'ready') {
       const { span, label } = plan;
       const notes = [];
-      if (span.leadSec > 0) notes.push(`앞 ${EXCERPT_LEAD_COUNTS}카운트 여유 포함`);
-      if (span.clippedStart) notes.push('앞부분이 영상 0초보다 앞이라 잘렸습니다');
-      if (span.clippedEnd) notes.push('뒷부분이 영상 끝을 넘어 잘렸습니다');
-      readyText = `「${label}」 → ${formatClock(span.startSec)} ~ ${formatClock(span.endSec)} (${(span.endSec - span.startSec).toFixed(1)}초`
-        + `${notes.length ? ' · ' + notes.join(' · ') : ''}). 새 클립은 영상 목록에 더해지고 지금 영상은 그대로입니다.`;
+      if (span.leadSec > 0) notes.push(fill('video.excerpt.lead', { n: EXCERPT_LEAD_COUNTS }));
+      if (span.clippedStart) notes.push(str('video.excerpt.clippedStart'));
+      if (span.clippedEnd) notes.push(str('video.excerpt.clippedEnd'));
+      readyText = fill('video.excerpt.ready', { label, from: formatClock(span.startSec), to: formatClock(span.endSec), sec: (span.endSec - span.startSec).toFixed(1), notes: notes.length ? ' · ' + notes.join(' · ') : '' })        ;
     }
     applyGuide(exportHelp, exportGuide({
       state: plan.state,
@@ -1997,8 +1999,8 @@ export function createVideoPanel(deps) {
     captureHelp.hidden = false;
     captureHelp.classList.toggle(CLS.isError, capped);
     captureHelp.textContent = capped
-      ? `안무표를 ${rows}마디까지 늘렸습니다 — 더 늘리지 않습니다. 박자가 실제와 맞는지 \`② 박자 맞추기\` 에서 확인하세요.`
-      : `영상 길이에 맞춰 안무표를 ${rows}마디로 늘렸습니다.` + (rest ? ' ' + rest : '');
+      ? fill('video.capture.capped', { rows })
+      : fill('video.capture.grown', { rows }) + (rest ? ' ' + rest : '');
   }
 
   // ⚠ 한 커맨드다. 처음 누르면 열고(그 시각이 1카운트), 그 뒤로는 경계를 찍는다 — 그 판정은
@@ -2030,9 +2032,9 @@ export function createVideoPanel(deps) {
       // 결과일 때만 적고 평소에는 숨는다(RM-19). 막혔으면 경고 색.
       const text = blocked
         ? (delta < 0
-          ? '더 당길 수 없습니다 — 인트로 마디 앞으로 나가는 블록이 있습니다.'
-          : '더 밀 수 없습니다 — 표 끝을 넘는 블록이 있습니다. 안무표 크기를 늘린 뒤 다시 누르세요.')
-        : (moved ? `표 전체를 ${delta < 0 ? '한 카운트 앞으로 당겼습니다' : '한 카운트 뒤로 밀었습니다'}.` : '');
+          ? str('video.shift.blockedEarlier')
+          : str('video.shift.blockedLater'))
+        : (moved ? (delta < 0 ? str('video.shift.earlier') : str('video.shift.later')) : '');
       applyGuide(shiftHelp, { text, tone: blocked ? 'warn' : 'info' }, CLS.isError);
     }
     if (moved) commitHistory();
@@ -2055,7 +2057,7 @@ export function createVideoPanel(deps) {
       // 블록 위 이름 입력(RM-15)과 같은 입력이다 — 추천 목록 · Tab 이 함께 온다. 조립부가 이어 주지 않았으면 예전 입력으로.
       if (commands.openNaming) { commands.openNaming(nameSelBtn); return; }
       // 이름은 버튼 위에서 바로 적는다(RM-04). 받아 적는 중에도 재생이 멈추지 않는다 — prompt 창은 멈췄다.
-      askText({ anchor: nameSelBtn, title: '이 블록의 이름', value: '' }).then((label) => {
+      askText({ anchor: nameSelBtn, title: str('video.nameSel.prompt'), value: '' }).then((label) => {
         const { named, ...dirty } = commands.nameSelected(label) || {};
         render(dirty);
         renderCapture();
