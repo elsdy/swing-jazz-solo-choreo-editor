@@ -3895,8 +3895,8 @@
            ⚠ 안의 버튼 id 는 하나도 바뀌지 않았다 — input/controls.js 가 그 id 로 건다. -->
       <div class="file-menu" id="fileMenuWrap">
         <h1>
-          <button id="fileMenuBtn" class="file-menu-btn" type="button" aria-expanded="false" aria-haspopup="true" title="이름 바꾸기 · 저장 · 불러오기 · 초기화">
-            <span class="file-menu-name" id="fileMenuName">제목 없는 안무</span>
+          <button id="fileMenuBtn" class="file-menu-btn" type="button" aria-expanded="false" aria-haspopup="true" title="이름 바꾸기 · 저장 · 불러오기 · 초기화" data-title="markup.fileMenuBtn.title">
+            <span class="file-menu-name" id="fileMenuName" data-label="markup.fileMenuName">제목 없는 안무</span>
             <span class="file-menu-caret"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg></span>
           </button>
         </h1>
@@ -3905,22 +3905,22 @@
                **어느 파일에 담기는지**가 적혀 있어야 한다. 앱바가 아니라 이 패널에 두는 까닭:
                앱바에 상태 글자를 넣으면 길이가 변해 옆의 Undo 가 밀린다(기준 박자 배지와 같은 교훈). -->
           <div class="file-menu-save" id="fileMenuSaveNote"></div>
-          <label class="file-menu-label" for="fileNameInput">안무표 이름 <button class="help-q" type="button" data-help="file-menu" aria-label="파일 메뉴 설명 보기" title="설명서의 이 절로">?</button></label>
+          <label class="file-menu-label" for="fileNameInput">안무표 이름 <button class="help-q" type="button" data-help="file-menu" aria-label="파일 메뉴 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.fileMenuSaveNote.aria">?</button></label>
           <div class="appbar-file">
-            <input id="fileNameInput" type="text" placeholder="프로젝트 파일 이름" />
+            <input id="fileNameInput" type="text" placeholder="프로젝트 파일 이름" data-placeholder="markup.fileNameInput.placeholder" />
             <button id="saveBtn" class="primary" data-command="saveProject">파일로 내보내기</button>
           </div>
           <div class="file-menu-row">
-            <button id="loadFileBtn" class="ghost">전체 불러오기</button>
-            <button id="mergeFileBtn" class="ghost accent">부분 불러오기</button>
+            <button id="loadFileBtn" class="ghost" data-label="markup.loadFileBtn">전체 불러오기</button>
+            <button id="mergeFileBtn" class="ghost accent" data-label="markup.mergeFileBtn">부분 불러오기</button>
             <!-- 내용이 있어도 여는 길(RM-26) — 그때는 `정말요?` 확인을 거친다. 빈 안무표 안내의 것과 같은 일이다. -->
-            <button id="openExampleMenuBtn" class="ghost" type="button" disabled title="Shim Sham 8마디 예제를 엽니다. 지금 안무표를 갈아치우므로 한 번 더 묻습니다">예제 열기</button>
+            <button id="openExampleMenuBtn" class="ghost" type="button" disabled title="Shim Sham 8마디 예제를 엽니다. 지금 안무표를 갈아치우므로 한 번 더 묻습니다" data-title="markup.openExampleMenuBtn.title" data-label="markup.openExampleMenuBtn">예제 열기</button>
           </div>
           <input id="fileLoader" class="file-input" type="file" accept=".json,application/json" />
           <input id="mergeFileLoader" class="file-input" type="file" accept=".json,application/json" />
           <!-- 내보내기(2026-11-02, RM-21) — 남에게 줄 수 있는 꼴 셋. 저장 · 불러오기는 「나를 위한 파일」(다시 열기용
                JSON)이고 이 줄은 「남을 위한 한 장」이라 줄을 갈라 둔다. 누름은 data-command 로 명령 등록부가 듣는다. -->
-          <div class="file-menu-label">내보내기 — 남에게 줄 한 장</div>
+          <div class="file-menu-label" data-label="markup.mergeFileLoader">내보내기 — 남에게 줄 한 장</div>
           <div class="file-menu-row file-menu-export">
             <button id="copySheetBtn" class="ghost" type="button" data-command="copySheet"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-clipboard"></use></svg><span class="lbl">텍스트 시트 복사</span></button>
             <button id="downloadSheetHtmlBtn" class="ghost" type="button" data-command="downloadSheetHtml"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg><span class="lbl">읽기 전용 HTML</span></button>
@@ -3931,8 +3931,8 @@
           <div class="file-menu-danger">
             <!-- 받아 적기를 한 판 망쳤을 때 필요한 것은 블록을 비우는 것뿐이다. 아래 `전체 초기화` 는
                  영상과 박자까지 날려서 애써 맞춘 싱크를 다시 잡게 만든다 — 그래서 둘을 갈라 둔다. -->
-            <button id="clearBoardBtn" class="ghost danger">안무표만 비우기</button>
-            <button id="clearBtn" class="danger">전체 초기화(링크 포함)</button>
+            <button id="clearBoardBtn" class="ghost danger" data-label="markup.clearBoardBtn">안무표만 비우기</button>
+            <button id="clearBtn" class="danger" data-label="markup.clearBtn">전체 초기화(링크 포함)</button>
           </div>
         </div>
       </div>
@@ -3942,8 +3942,8 @@
       <!-- 기준 박자 — 위 `.bpm-badge` 주석이 이 자리의 규칙이다. 받아 적는 중에는 꼬리말로
            속도 어긋남까지 말한다(ui/bpmBadge.js · domain/captureDrift.js). -->
       <div class="bpm-badge-wrap" id="bpmBadgeWrap" data-bpm="off">
-        <button id="bpmBadge" class="bpm-badge" type="button" title="기준 박자">
-          <span class="bpm-badge-num" id="bpmBadgeNum">박자 없음</span>
+        <button id="bpmBadge" class="bpm-badge" type="button" title="기준 박자" data-title="markup.bpmBadge.title">
+          <span class="bpm-badge-num" id="bpmBadgeNum" data-label="markup.bpmBadgeNum">박자 없음</span>
           <span class="bpm-badge-unit" id="bpmBadgeUnit" hidden>BPM</span>
         </button>
         <span class="bpm-badge-note" id="bpmBadgeNote" hidden></span>
@@ -3960,14 +3960,14 @@
     </header>
 
     <!-- 채우기 줄 — 안무표를 **무엇으로 채울까**. 위 CSS 의 `.mode-bar` 주석이 이 줄의 규칙이다. -->
-    <nav class="mode-bar" id="modeBar" aria-label="안무표를 채우는 길">
-      <span class="mode-bar-label">채우기</span>
-      <button class="help-q" type="button" data-help="fill-bar" aria-label="채우기 줄 설명 보기" title="설명서의 이 절로">?</button>
+    <nav class="mode-bar" id="modeBar" aria-label="안무표를 채우는 길" data-aria-label="markup.modeBar.aria">
+      <span class="mode-bar-label" data-label="markup.modeBar">채우기</span>
+      <button class="help-q" type="button" data-help="fill-bar" aria-label="채우기 줄 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.modeBar.aria2">?</button>
       <!-- app/main.js 가 여기에 `✨ 말로 채우기` 를 붙인다(전에는 앱바였다). -->
       <span class="mode-slot" id="modeComposeSlot"></span>
       <button id="videoPanelBtn" class="ghost" type="button" data-command="videoPanel"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg><span class="lbl">영상으로 채우기</span></button>
       <button id="quickPlaceBtn" class="ghost" type="button" data-command="quickPlace"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span class="lbl">빠른 배치</span></button>
-      <button id="modeManualBtn" class="ghost" type="button" title="왼쪽 동작 목록에서 끌어다 놓습니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hand"></use></svg><span class="lbl">직접 놓기</span></button>
+      <button id="modeManualBtn" class="ghost" type="button" title="왼쪽 동작 목록에서 끌어다 놓습니다" data-title="markup.modeManualBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-hand"></use></svg><span class="lbl" data-label="markup.modeManualBtn">직접 놓기</span></button>
       <span class="mode-sep"></span>
       <!-- app/main.js 가 여기에 `🎵 프레이즈` 를 붙인다(전에는 캔버스 바였다). -->
       <span class="mode-slot" id="phrasingSlot"></span>
@@ -3977,9 +3977,9 @@
 
     <aside class="panel sidebar">
       <div class="panel-header">
-        <h2 style="font-size:var(--fs-3);">넣을 것</h2>
-        <p>동작을 끌어다 놓거나, 카드를 눌러 고른 뒤 격자를 쓴다</p>
-        <button id="sheetCloseBtn" class="ghost only-stacked" type="button" title="닫기" aria-label="닫기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+        <h2 style="font-size:var(--fs-3);" data-label="markup.modeBarNote">넣을 것</h2>
+        <p data-label="markup.modeBarNote2">동작을 끌어다 놓거나, 카드를 눌러 고른 뒤 격자를 쓴다</p>
+        <button id="sheetCloseBtn" class="ghost only-stacked" type="button" title="닫기" aria-label="닫기" data-title="markup.sheetCloseBtn.title" data-aria-label="markup.sheetCloseBtn.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
       </div>
 
       <div class="sidebar-scroll">
@@ -4004,51 +4004,51 @@
            만드는 일·루틴·카테고리는 서랍으로 내려갔다. ⚠ 안의 id 는 하나도 바뀌지 않았다. -->
       <section class="section stack" style="min-height:0; flex:1;">
         <div class="row wrap" style="justify-content:space-between;">
-          <h3 style="margin:0; font-size:var(--fs-2);">동작 목록</h3>
+          <h3 style="margin:0; font-size:var(--fs-2);" data-label="markup.practiceLogs">동작 목록</h3>
           <div class="legend" id="legend"></div>
         </div>
-        <input id="paletteSearch" type="text" placeholder="동작 검색..." style="width:100%;box-sizing:border-box;" />
+        <input id="paletteSearch" type="text" placeholder="동작 검색..." style="width:100%;box-sizing:border-box;" data-placeholder="markup.paletteSearch.placeholder" />
         <div class="row" style="gap:var(--sp-1);">
-          <button id="sortAlphaBtn" class="sort-mode-btn active" title="가나다 순">가나다</button>
-          <button id="sortAddedBtn" class="sort-mode-btn" title="추가된 순">추가순</button>
-          <button id="sortCategoryBtn" class="sort-mode-btn" title="카테고리별 정렬">카테고리</button>
-          <button id="sortDirBtn" class="sort-dir-btn" title="정렬 방향" aria-label="정렬 방향"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up"></use></svg></button>
+          <button id="sortAlphaBtn" class="sort-mode-btn active" title="가나다 순" data-title="markup.sortAlphaBtn.title" data-label="markup.sortAlphaBtn">가나다</button>
+          <button id="sortAddedBtn" class="sort-mode-btn" title="추가된 순" data-title="markup.sortAddedBtn.title" data-label="markup.sortAddedBtn">추가순</button>
+          <button id="sortCategoryBtn" class="sort-mode-btn" title="카테고리별 정렬" data-title="markup.sortCategoryBtn.title" data-label="markup.sortCategoryBtn">카테고리</button>
+          <button id="sortDirBtn" class="sort-dir-btn" title="정렬 방향" aria-label="정렬 방향" data-title="markup.sortDirBtn.title" data-aria-label="markup.sortDirBtn.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up"></use></svg></button>
         </div>
         <div class="palette-list" id="paletteList"></div>
 
         <details class="drawer drawer-plus">
-          <summary>목록에 없는 동작 만들기</summary>
+          <summary data-label="markup.paletteList">목록에 없는 동작 만들기</summary>
           <div class="compact-grid" style="grid-template-columns: 1.4fr 1fr auto;">
-            <input id="newMoveName" type="text" placeholder="예: Shorty George" />
+            <input id="newMoveName" type="text" placeholder="예: Shorty George" data-placeholder="markup.newMoveName.placeholder" />
             <select id="newMoveCategory"></select>
-            <button id="addMoveBtn" class="warn">추가</button>
+            <button id="addMoveBtn" class="warn" data-label="markup.addMoveBtn">추가</button>
           </div>
         </details>
       </section>
 
       <details class="drawer">
-        <summary>루틴 목록 — 동작 여러 개를 한 덩이로</summary>
+        <summary data-label="markup.addMoveBtn2">루틴 목록 — 동작 여러 개를 한 덩이로</summary>
         <div class="stack">
           <div class="row wrap" style="justify-content:flex-end;">
-            <button id="addRoutineBtn" class="warn" style="font-size:var(--fs-1);padding:var(--sp-1) var(--sp-2);" title="루틴을 드래그해서 안무표에 배치하거나, 연필 버튼으로 편집하세요."><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span class="lbl">새 루틴</span></button>
+            <button id="addRoutineBtn" class="warn" style="font-size:var(--fs-1);padding:var(--sp-1) var(--sp-2);" title="루틴을 드래그해서 안무표에 배치하거나, 연필 버튼으로 편집하세요." data-title="markup.addRoutineBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span class="lbl" data-label="markup.addRoutineBtn">새 루틴</span></button>
           </div>
           <div class="palette-list" id="routineList"></div>
         </div>
       </details>
 
       <details class="drawer">
-        <summary>카테고리 관리 — 색과 이름</summary>
+        <summary data-label="markup.routineList">카테고리 관리 — 색과 이름</summary>
         <div class="stack">
           <div id="categoryManager" class="stack"></div>
         </div>
       </details>
 
       <details class="drawer">
-        <summary>파일 — 최근 프로젝트 · 동작 · 카테고리</summary>
+        <summary data-label="markup.categoryManager">파일 — 최근 프로젝트 · 동작 · 카테고리</summary>
         <div class="stack">
           <div class="row" style="gap:var(--sp-1);">
-            <button id="savedSortRecentBtn" class="sort-mode-btn active" title="최근 작업순">최근순</button>
-            <button id="savedSortAlphaBtn" class="sort-mode-btn" title="이름순">이름순</button>
+            <button id="savedSortRecentBtn" class="sort-mode-btn active" title="최근 작업순" data-title="markup.savedSortRecentBtn.title" data-label="markup.savedSortRecentBtn">최근순</button>
+            <button id="savedSortAlphaBtn" class="sort-mode-btn" title="이름순" data-title="markup.savedSortAlphaBtn.title" data-label="markup.savedSortAlphaBtn">이름순</button>
           </div>
           <div class="saved-list" id="savedList"></div>
           <!-- 지난 판(RM-25, 2026-11-02). 서버가 덮어쓰기 전에 .history/ 에 남긴 묶인 안무표의 판을 고르는 자리 —
@@ -4060,21 +4060,21 @@
         </div>
         <div class="compact-grid">
           <div class="soft-card stack">
-            <div style="font-size:var(--fs-1); font-weight:800; color:var(--text);">동작 저장 / 불러오기</div>
-            <input id="moveListFileNameInput" type="text" placeholder="동작 파일 이름" />
+            <div style="font-size:var(--fs-1); font-weight:800; color:var(--text);" data-label="markup.savedTrash">동작 저장 / 불러오기</div>
+            <input id="moveListFileNameInput" type="text" placeholder="동작 파일 이름" data-placeholder="markup.moveListFileNameInput.placeholder" />
             <div class="row wrap">
-              <button id="saveMoveListBtn" class="warn">동작 저장</button>
-              <button id="loadMoveListBtn" class="ghost">동작 열기</button>
+              <button id="saveMoveListBtn" class="warn" data-label="markup.saveMoveListBtn">동작 저장</button>
+              <button id="loadMoveListBtn" class="ghost" data-label="markup.loadMoveListBtn">동작 열기</button>
               <input id="moveListLoader" class="file-input" type="file" accept=".json,application/json" />
             </div>
             <div class="saved-list" id="savedMoveList"></div>
           </div>
           <div class="soft-card stack">
-            <div style="font-size:var(--fs-1); font-weight:800; color:var(--text);">카테고리 저장 / 불러오기</div>
-            <input id="categoryFileNameInput" type="text" placeholder="카테고리 파일 이름" />
+            <div style="font-size:var(--fs-1); font-weight:800; color:var(--text);" data-label="markup.savedMoveList">카테고리 저장 / 불러오기</div>
+            <input id="categoryFileNameInput" type="text" placeholder="카테고리 파일 이름" data-placeholder="markup.categoryFileNameInput.placeholder" />
             <div class="row wrap">
-              <button id="saveCategoriesBtn" class="ghost accent">카테고리 저장</button>
-              <button id="loadCategoriesBtn" class="ghost">카테고리 열기</button>
+              <button id="saveCategoriesBtn" class="ghost accent" data-label="markup.saveCategoriesBtn">카테고리 저장</button>
+              <button id="loadCategoriesBtn" class="ghost" data-label="markup.loadCategoriesBtn">카테고리 열기</button>
               <input id="categoryLoader" class="file-input" type="file" accept=".json,application/json" />
             </div>
             <div class="saved-list" id="savedCategoryList"></div>
@@ -4095,34 +4095,34 @@
         <div class="main-board-area">
           <div class="toolbar canvas-bar">
             <div>
-              <h2 id="boardTitle">8x8 안무 테이블</h2>
-              <p>몸통을 끌어 옮기기 · 양 끝을 끌어 자르기 · 두 번 눌러 동작 정하기</p>
+              <h2 id="boardTitle" data-label="markup.boardTitle">8x8 안무 테이블</h2>
+              <p data-label="markup.boardTitle2">몸통을 끌어 옮기기 · 양 끝을 끌어 자르기 · 두 번 눌러 동작 정하기</p>
             </div>
             <div class="canvas-actions">
-              <button id="sidebarSheetBtn" class="ghost accent only-stacked" type="button" title="동작 목록을 아래에서 엽니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg><span class="lbl">동작</span></button>
-              <span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;"><span class="size-pill-label">안무표 크기</span><span class="size-pill" style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;">8 x <input id="boardColsInput" type="number" min="1" max="128" value="8" style="width:2.8em;text-align:center;background:transparent;border:none;outline:none;font:inherit;padding:0;" /><button id="boardColsDec" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="안무표 크기 줄이기" aria-label="안무표 크기 줄이기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button><button id="boardColsInc" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="안무표 크기 늘리기" aria-label="안무표 크기 늘리기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></span></span>
-              <span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;"><span class="size-pill-label">기본 카운트</span><span class="size-pill" style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;"><button id="defaultCountDec" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="기본 카운트 줄이기" aria-label="기본 카운트 줄이기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button><input id="defaultCountInput" type="number" min="1" max="64" value="1" style="width:2.8em;text-align:center;background:transparent;border:none;outline:none;font:inherit;padding:0;" /><button id="defaultCountInc" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="기본 카운트 늘리기" aria-label="기본 카운트 늘리기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></span></span>
+              <button id="sidebarSheetBtn" class="ghost accent only-stacked" type="button" title="동작 목록을 아래에서 엽니다" data-title="markup.sidebarSheetBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg><span class="lbl" data-label="markup.sidebarSheetBtn">동작</span></button>
+              <span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;"><span class="size-pill-label" data-label="markup.sidebarSheetBtn2">안무표 크기</span><span class="size-pill" style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;">8 x <input id="boardColsInput" type="number" min="1" max="128" value="8" style="width:2.8em;text-align:center;background:transparent;border:none;outline:none;font:inherit;padding:0;" /><button id="boardColsDec" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="안무표 크기 줄이기" aria-label="안무표 크기 줄이기" data-title="markup.boardColsDec.title" data-aria-label="markup.boardColsDec.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button><button id="boardColsInc" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="안무표 크기 늘리기" aria-label="안무표 크기 늘리기" data-title="markup.boardColsInc.title" data-aria-label="markup.boardColsInc.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></span></span>
+              <span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;"><span class="size-pill-label" data-label="markup.boardColsInc">기본 카운트</span><span class="size-pill" style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;"><button id="defaultCountDec" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="기본 카운트 줄이기" aria-label="기본 카운트 줄이기" data-title="markup.defaultCountDec.title" data-aria-label="markup.defaultCountDec.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button><input id="defaultCountInput" type="number" min="1" max="64" value="1" style="width:2.8em;text-align:center;background:transparent;border:none;outline:none;font:inherit;padding:0;" /><button id="defaultCountInc" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="기본 카운트 늘리기" aria-label="기본 카운트 늘리기" data-title="markup.defaultCountInc.title" data-aria-label="markup.defaultCountInc.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></span></span>
               <!-- ⚠ `🎵 프레이즈` · `+ 빠른 배치` · `▶ 영상으로 채우기` 는 2026-09-21 에 **채우기 줄**
                    (앱바 바로 아래)로 옮겼다. 여기 남은 것은 이 안무표의 **표시 설정**뿐이다.
                    같은 버튼을 두 곳에 두지 마라 — 라벨을 고칠 때마다 두 곳을 같이 고쳐야 한다. -->
-              <button id="linksToggleBtn" class="ghost" type="button" title="링크 줄(ClickUp · 직접 더한 링크)을 보이거나 숨깁니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg><span class="lbl">링크</span></button>
-              <button id="notesToggleBtn" class="ghost only-stacked" type="button" title="비고 칸을 보이거나 숨깁니다">비고</button>
+              <button id="linksToggleBtn" class="ghost" type="button" title="링크 줄(ClickUp · 직접 더한 링크)을 보이거나 숨깁니다" data-title="markup.linksToggleBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg><span class="lbl" data-label="markup.linksToggleBtn">링크</span></button>
+              <button id="notesToggleBtn" class="ghost only-stacked" type="button" title="비고 칸을 보이거나 숨깁니다" data-title="markup.notesToggleBtn.title" data-label="markup.notesToggleBtn">비고</button>
             </div>
             <!-- 선택 액션 바(RM-14) — 고른 블록이 있을 때만 이 줄 바로 밑에 **떠서** 뜬다(아래 줄을 밀지 않는다 —
                  고른 직후 손 밑의 칸이 움직이지 않게). 안은 ui/selectionBar 가 명령 등록부의 글자로 채운다.
                  ⚠ 단추를 여기 손으로 적지 마라. 도구 모음의 「루틴으로 편성 (N)」 단추도 이 바 안으로 옮겼다. -->
-            <div id="selectionBar" class="selection-bar" role="toolbar" aria-label="고른 블록에 할 일" hidden></div>
+            <div id="selectionBar" class="selection-bar" role="toolbar" aria-label="고른 블록에 할 일" hidden data-aria-label="markup.selectionBar.aria"></div>
           </div>
           <div class="links-bar" id="linksBar">
             <!-- ⚠ 유튜브 주소 칸은 여기 없다(RM-20 · 2026-11-02) — 영상 패널 `① 영상 고르기` 맨 위로 옮겼다.
                  영상을 넣는 입구는 그 한 자리다. 여기는 ClickUp 과 직접 더한 참고 링크만 둔다. -->
             <div class="link-row" id="clickupLinkRow">
               <span class="link-badge clickup"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-square-check"></use></svg><span class="lbl">ClickUp</span></span>
-              <input type="url" id="clickupUrlInput" placeholder="ClickUp 태스크 URL 입력..." autocomplete="off" spellcheck="false" />
-              <button id="clickupResetBtn" class="ghost link-reset-btn" type="button" title="초기화" aria-label="초기화"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+              <input type="url" id="clickupUrlInput" placeholder="ClickUp 태스크 URL 입력..." autocomplete="off" spellcheck="false" data-placeholder="markup.clickupUrlInput.placeholder" />
+              <button id="clickupResetBtn" class="ghost link-reset-btn" type="button" title="초기화" aria-label="초기화" data-title="markup.clickupResetBtn.title" data-aria-label="markup.clickupResetBtn.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
             </div>
             <div id="customLinksContainer"></div>
-            <div><button id="addCustomLinkBtn" class="ghost link-add-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span class="lbl">링크 추가</span></button></div>
+            <div><button id="addCustomLinkBtn" class="ghost link-add-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span class="lbl" data-label="markup.addCustomLinkBtn">링크 추가</span></button></div>
           </div>
           <!-- 놓인 블록이 하나도 없을 때만 보인다(ui/modeBar.js 가 켜고 끈다).
                ⚠ 방향(`왼쪽`)으로 가리키지 않는다 — 좁은 화면(≤1040)에서는 줄이 옆으로 밀리므로
@@ -4130,10 +4130,10 @@
                2026-11-02(RM-26): 네 갈래 나열 대신 **한 걸음**만 말하고 곁에 `예제 열기` 를 둔다. 단추는 부팅의
                「작업 중 문서 되살리기」가 끝나야 켜진다(app/main) — 그 전에 열면 되살릴 것을 예제가 이긴다. -->
           <div class="board-empty" id="boardEmpty" hidden>
-            <span>아직 놓인 동작이 없습니다 — <b>예제를 열어 보거나, 영상을 넣으세요.</b></span>
+            <span>아직 놓인 동작이 없습니다 — <b data-label="markup.boardEmpty">예제를 열어 보거나, 영상을 넣으세요.</b></span>
             <div class="board-empty-actions">
-              <button id="openExampleBtn" class="ghost accent" type="button" disabled title="Shim Sham 8마디 예제를 엽니다 — 영상 링크와 박자까지">예제 열기</button>
-              <button class="help-q" type="button" data-help="example" aria-label="예제 설명 보기" title="설명서의 이 절로">?</button>
+              <button id="openExampleBtn" class="ghost accent" type="button" disabled title="Shim Sham 8마디 예제를 엽니다 — 영상 링크와 박자까지" data-title="markup.openExampleBtn.title" data-label="markup.openExampleMenuBtn">예제 열기</button>
+              <button class="help-q" type="button" data-help="example" aria-label="예제 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.openExampleBtn.aria">?</button>
             </div>
           </div>
           <div class="board-wrap" id="mainBoardWrap"><div class="board" id="board"></div></div>
@@ -4143,17 +4143,17 @@
         <div class="routine-editor-panel" id="routineEditorPanel" style="display:none;">
           <div class="re-toolbar">
             <div>
-              <h2 id="reTitle">루틴 편집</h2>
-              <p id="reSubtitle">이름을 클릭해 편집</p>
+              <h2 id="reTitle" data-label="markup.reTitle">루틴 편집</h2>
+              <p id="reSubtitle" data-label="markup.reSubtitle">이름을 클릭해 편집</p>
             </div>
             <div class="top-actions" style="flex-wrap:wrap;">
-              <span style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;"><span class="size-pill-label">박자</span><span class="size-pill" style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;"><button id="reColsDec" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="박자 수 줄이기" aria-label="박자 수 줄이기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button><input id="reColsInput" type="number" min="1" max="64" value="8" style="width:2.4em;text-align:center;background:transparent;border:none;outline:none;font:inherit;padding:0;" /><button id="reColsInc" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="박자 수 늘리기" aria-label="박자 수 늘리기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></span></span>
-              <span style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;"><span class="size-pill-label">행</span><span class="size-pill" style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;"><button id="reRowsDec" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="행 수 줄이기" aria-label="행 수 줄이기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button><input id="reRowsInput" type="number" min="1" max="32" value="4" style="width:2.4em;text-align:center;background:transparent;border:none;outline:none;font:inherit;padding:0;" /><button id="reRowsInc" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="행 수 늘리기" aria-label="행 수 늘리기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></span></span>
+              <span style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;"><span class="size-pill-label" data-label="markup.reSubtitle2">박자</span><span class="size-pill" style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;"><button id="reColsDec" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="박자 수 줄이기" aria-label="박자 수 줄이기" data-title="markup.reColsDec.title" data-aria-label="markup.reColsDec.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button><input id="reColsInput" type="number" min="1" max="64" value="8" style="width:2.4em;text-align:center;background:transparent;border:none;outline:none;font:inherit;padding:0;" /><button id="reColsInc" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="박자 수 늘리기" aria-label="박자 수 늘리기" data-title="markup.reColsInc.title" data-aria-label="markup.reColsInc.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></span></span>
+              <span style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;"><span class="size-pill-label" data-label="markup.reColsInc">행</span><span class="size-pill" style="display:inline-flex;align-items:center;gap:var(--sp-1);white-space:nowrap;"><button id="reRowsDec" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="행 수 줄이기" aria-label="행 수 줄이기" data-title="markup.reRowsDec.title" data-aria-label="markup.reRowsDec.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minus"></use></svg></button><input id="reRowsInput" type="number" min="1" max="32" value="4" style="width:2.4em;text-align:center;background:transparent;border:none;outline:none;font:inherit;padding:0;" /><button id="reRowsInc" class="ghost" style="padding:0 var(--sp-1);line-height:1;" title="행 수 늘리기" aria-label="행 수 늘리기" data-title="markup.reRowsInc.title" data-aria-label="markup.reRowsInc.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></span></span>
               <button id="reQuickPlaceBtn" class="ghost" data-command="quickPlace" data-board="routine"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span class="lbl">빠른 배치</span></button>
               <button id="reUndoBtn" class="ghost" data-command="undo" data-board="routine" disabled>되돌리기</button>
               <button id="reRedoBtn" class="ghost" data-command="redo" data-board="routine" disabled>다시 하기</button>
-              <button id="reClearBtn" class="danger">초기화</button>
-              <button id="closeRoutineEditorBtn" class="re-close-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span class="lbl">닫기</span></button>
+              <button id="reClearBtn" class="danger" data-label="markup.reClearBtn">초기화</button>
+              <button id="closeRoutineEditorBtn" class="re-close-btn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span class="lbl" data-label="markup.closeRoutineEditorBtn">닫기</span></button>
             </div>
           </div>
           <div class="board-wrap" id="reBoardWrap"><div class="board" id="reBoard"></div></div>
@@ -4167,48 +4167,48 @@
         <aside class="video-panel" id="videoPanel" hidden>
           <div class="video-head">
             <div class="video-head-main">
-              <h2>영상</h2>
+              <h2 data-label="markup.videoPanel">영상</h2>
               <span class="video-title-chip" id="videoTitleChip" hidden></span>
             </div>
             <div class="video-head-actions">
-              <button id="videoFollowBtn" class="ghost" type="button" title="재생 위치를 안무표가 따라 스크롤합니다">따라가기</button>
-              <button id="videoPipBtn" class="ghost" type="button" title="영상을 화면 위에 떠 있는 작은 창으로 뺍니다. 다른 화면을 보는 동안에도 계속 보입니다" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pip"></use></svg><span class="lbl">PiP</span></button>
-              <button id="videoFloatBtn" class="ghost only-wide" type="button" title="영상을 큰 창으로 띄웁니다. 창은 끌어 옮기고 오른쪽 아래 모서리로 크기를 바꿉니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-maximize"></use></svg><span class="lbl">크게</span></button>
-              <button id="videoCollapseBtn" class="ghost" type="button">접기</button>
-              <button id="videoCloseBtn" class="ghost" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span class="lbl">닫기</span></button>
+              <button id="videoFollowBtn" class="ghost" type="button" title="재생 위치를 안무표가 따라 스크롤합니다" data-title="markup.videoFollowBtn.title" data-label="markup.videoFollowBtn">따라가기</button>
+              <button id="videoPipBtn" class="ghost" type="button" title="영상을 화면 위에 떠 있는 작은 창으로 뺍니다. 다른 화면을 보는 동안에도 계속 보입니다" hidden data-title="markup.videoPipBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pip"></use></svg><span class="lbl">PiP</span></button>
+              <button id="videoFloatBtn" class="ghost only-wide" type="button" title="영상을 큰 창으로 띄웁니다. 창은 끌어 옮기고 오른쪽 아래 모서리로 크기를 바꿉니다" data-title="markup.videoFloatBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-maximize"></use></svg><span class="lbl" data-label="markup.videoFloatBtn">크게</span></button>
+              <button id="videoCollapseBtn" class="ghost" type="button" data-label="markup.videoCollapseBtn">접기</button>
+              <button id="videoCloseBtn" class="ghost" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span class="lbl" data-label="markup.closeRoutineEditorBtn">닫기</span></button>
             </div>
           </div>
           <div class="video-body" id="videoBody">
             <div class="video-frame" id="videoFrame">
               <!-- 띄웠을 때만 보인다. 여기를 잡아 끈다. ⚠ 프레임 **안**에 둔다 — 밖에 두면 같이 안 움직인다. -->
-              <div class="video-float-bar" id="videoFloatBar" data-keep="1"><span>영상</span><span style="flex:1"></span><button id="videoFloatDockBtn" class="ghost" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minimize"></use></svg><span class="lbl">제자리로</span></button></div>
+              <div class="video-float-bar" id="videoFloatBar" data-keep="1"><span data-label="markup.videoPanel">영상</span><span style="flex:1"></span><button id="videoFloatDockBtn" class="ghost" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-minimize"></use></svg><span class="lbl" data-label="markup.videoFloatDockBtn">제자리로</span></button></div>
               <canvas class="video-pose" id="videoPoseCanvas" data-keep="1" hidden></canvas>
               <!-- 받아 적는 동안 영상이 작은 창으로 뜨면 안무표의 그 귀퉁이를 가린다(2026-09-20).
                    가린 자리를 보려고 영상을 끄는 대신 반대쪽으로 보낸다. 받는 동안에만 보인다. -->
-              <button id="videoPipSideBtn" class="video-pip-side" type="button" data-keep="1" title="영상을 반대쪽 구석으로 보냅니다" aria-label="영상을 반대쪽 구석으로"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-swap"></use></svg></button>
+              <button id="videoPipSideBtn" class="video-pip-side" type="button" data-keep="1" title="영상을 반대쪽 구석으로 보냅니다" aria-label="영상을 반대쪽 구석으로" data-title="markup.videoPipSideBtn.title" data-aria-label="markup.videoPipSideBtn.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-swap"></use></svg></button>
             </div>
             <!-- 띄운 동안 패널에 남는 빈 자리. 영상이 어디로 갔는지 말해 준다. -->
-            <div class="video-frame-slot" id="videoFrameSlot">영상은 큰 창으로 띄워 두었습니다 — 창의 <b>제자리로</b> 로 되돌립니다</div>
+            <div class="video-frame-slot" id="videoFrameSlot">영상은 큰 창으로 띄워 두었습니다 — 창의 <b data-label="markup.videoFloatDockBtn">제자리로</b> 로 되돌립니다</div>
             <div class="video-status" id="videoStatus"></div>
             <!-- 연습 조작 줄(RM-22 · 2026-10-01) — 유튜브 · 내 영상 · 영상 없는 박자 시계가 함께 쓴다.
                  반복 구간은 초가 아니라 마디·블록(카운트)으로 잡는다. 전부 화면 상태라 저장하지 않는다.
                  그리는 것은 ui/practiceBar.js 다. -->
             <div class="video-practice" id="videoPractice">
               <div class="video-field">
-                <button id="practicePlayBtn" class="primary" type="button" title="재생과 멈춤을 번갈아 합니다. 영상이 없으면 박자 시계가 돕니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg><span class="lbl">재생</span></button>
-                <span class="video-label">배속</span>
-                <select id="practiceRate" class="video-pick" title="재생 빠르기. 카운트 소리도 함께 느려집니다"></select>
-                <button id="practiceLoopBtn" class="ghost" type="button" title="반복 구간의 끝에 닿으면 처음으로 되감습니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repeat"></use></svg><span class="lbl">반복</span></button>
-                <button id="practiceMirrorBtn" class="ghost" type="button" title="영상을 좌우로 뒤집어 거울 보듯 봅니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flip"></use></svg><span class="lbl">미러</span></button>
-                <button id="practiceClickBtn" class="ghost" type="button" title="박자에 맞춰 카운트마다 틱 소리를 냅니다. 마디의 1이 가장 높습니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="lbl">카운트 소리</span></button>
+                <button id="practicePlayBtn" class="primary" type="button" title="재생과 멈춤을 번갈아 합니다. 영상이 없으면 박자 시계가 돕니다" data-title="markup.practicePlayBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg><span class="lbl">재생</span></button>
+                <span class="video-label" data-label="markup.practicePlayBtn">배속</span>
+                <select id="practiceRate" class="video-pick" title="재생 빠르기. 카운트 소리도 함께 느려집니다" data-title="markup.practiceRate.title"></select>
+                <button id="practiceLoopBtn" class="ghost" type="button" title="반복 구간의 끝에 닿으면 처음으로 되감습니다" data-title="markup.practiceLoopBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repeat"></use></svg><span class="lbl" data-label="markup.practiceLoopBtn">반복</span></button>
+                <button id="practiceMirrorBtn" class="ghost" type="button" title="영상을 좌우로 뒤집어 거울 보듯 봅니다" data-title="markup.practiceMirrorBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flip"></use></svg><span class="lbl" data-label="markup.practiceMirrorBtn">미러</span></button>
+                <button id="practiceClickBtn" class="ghost" type="button" title="박자에 맞춰 카운트마다 틱 소리를 냅니다. 마디의 1이 가장 높습니다" data-title="markup.practiceClickBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="lbl" data-label="markup.practiceClickBtn">카운트 소리</span></button>
               </div>
               <div class="video-field">
-                <select id="practiceFromRow" class="video-pick" title="반복할 첫 마디"></select>
+                <select id="practiceFromRow" class="video-pick" title="반복할 첫 마디" data-title="markup.practiceFromRow.title"></select>
                 <span class="video-label">~</span>
-                <select id="practiceToRow" class="video-pick" title="반복할 마지막 마디"></select>
-                <button id="practiceRowsBtn" class="ghost accent" type="button" title="고른 마디들을 반복 구간으로 잡고 그 처음부터 재생합니다">마디 반복</button>
+                <select id="practiceToRow" class="video-pick" title="반복할 마지막 마디" data-title="markup.practiceToRow.title"></select>
+                <button id="practiceRowsBtn" class="ghost accent" type="button" title="고른 마디들을 반복 구간으로 잡고 그 처음부터 재생합니다" data-title="markup.practiceRowsBtn.title" data-label="markup.practiceRowsBtn">마디 반복</button>
                 <button id="practiceSelBtn" class="ghost accent" type="button" title="안무표에서 고른 블록들이 덮는 구간을 반복합니다">고른 블록 반복</button>
-                <button id="practiceClearBtn" class="ghost" type="button" title="마디 반복 구간을 풉니다. In/Out 이 있으면 그 구간으로 돌아갑니다">구간 풀기</button>
+                <button id="practiceClearBtn" class="ghost" type="button" title="마디 반복 구간을 풉니다. In/Out 이 있으면 그 구간으로 돌아갑니다" data-title="markup.practiceClearBtn.title" data-label="markup.practiceClearBtn">구간 풀기</button>
               </div>
               <div class="helper" id="practiceHelp"></div>
             </div>
@@ -4223,25 +4223,25 @@
             <!-- 작업 차례(2026-09-21). 눕힌 띠에서만 보인다 — ui/videoPanel 이 아래 차례 `.vstep` 들(도구는 빼고)을
                  **읽어서** 채우므로 이름과 순서의 주인은 여전히 그 `<summary>` 들이다.
                  ⚠ 여기에 버튼을 손으로 적지 마라. 차례를 하나 더하면 `<details data-step>` 만 더하면 된다. -->
-            <nav class="flow-steps" id="videoFlowSteps" aria-label="작업 차례"></nav>
+            <nav class="flow-steps" id="videoFlowSteps" aria-label="작업 차례" data-aria-label="markup.videoFlowSteps.aria"></nav>
             <details class="vstep" open data-icon="play" data-step="step1">
-              <summary>① 영상 고르기<button class="help-q" type="button" data-help="video-pick" aria-label="영상 고르기 설명 보기" title="설명서의 이 절로">?</button></summary>
+              <summary>① 영상 고르기<button class="help-q" type="button" data-help="video-pick" aria-label="영상 고르기 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoFlowSteps.aria2">?</button></summary>
               <div class="vstep-body">
             <!-- 유튜브 주소 칸 — 영상을 넣는 첫 입구라 ① 맨 위다(RM-20). 안무표 위 링크 줄에서 **같은 엘리먼트를** 옮겼다 —
                  저장 · 제목 조회 · 영상 소스 확정은 ui/linksBarView 가 id 로 묶어 그대로 한다. 칸을 둘 두지 마라(상태를 두 곳에 두지 않는다). -->
             <div class="link-row" id="youtubeLinkRow">
               <span class="link-badge yt"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg><span class="lbl">YouTube</span></span>
               <div class="yt-url-group" id="ytUrlGroup">
-                <input type="url" id="youtubeUrlInput" placeholder="YouTube URL 입력..." autocomplete="off" spellcheck="false" />
+                <input type="url" id="youtubeUrlInput" placeholder="YouTube URL 입력..." autocomplete="off" spellcheck="false" data-placeholder="markup.youtubeUrlInput.placeholder" />
               </div>
-              <button id="ytResetBtn" class="ghost link-reset-btn" type="button" title="초기화" aria-label="초기화"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
+              <button id="ytResetBtn" class="ghost link-reset-btn" type="button" title="초기화" aria-label="초기화" data-title="markup.clickupResetBtn.title" data-aria-label="markup.clickupResetBtn.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
             </div>
             <div class="video-field video-source">
               <input id="videoFileInput" type="file" accept="video/*" hidden />
               <button id="videoFileBtn" class="ghost" type="button" data-command="videoFile"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg><span class="lbl">영상 파일 열기</span></button>
               <span class="video-file-name" id="videoFileName" hidden></span>
-              <button id="videoFileLibBtn" class="ghost accent" type="button" title="설정에서 지정한 보관 폴더에서 이 안무표의 영상을 다시 읽어 옵니다" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-folder-open"></use></svg><span class="lbl">보관 폴더에서 불러오기</span></button>
-              <button id="videoFileClearBtn" class="ghost" type="button" title="영상 파일을 놓고 위 칸의 유튜브 주소로 돌아갑니다" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span class="lbl">파일 놓기</span></button>
+              <button id="videoFileLibBtn" class="ghost accent" type="button" title="설정에서 지정한 보관 폴더에서 이 안무표의 영상을 다시 읽어 옵니다" hidden data-title="markup.videoFileLibBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-folder-open"></use></svg><span class="lbl" data-label="markup.videoFileLibBtn">보관 폴더에서 불러오기</span></button>
+              <button id="videoFileClearBtn" class="ghost" type="button" title="영상 파일을 놓고 위 칸의 유튜브 주소로 돌아갑니다" hidden data-title="markup.videoFileClearBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span class="lbl" data-label="markup.videoFileClearBtn">파일 놓기</span></button>
             </div>
             <!-- 이 안무에 달린 영상들(2026-09-12). 같은 안무를 여러 번 찍으면 여기 쌓인다. -->
             <div class="helper" id="videoClipHelp"></div>
@@ -4249,7 +4249,7 @@
               </div>
             </details>
             <details class="vstep" id="videoTempoStep" open data-icon="music" data-step="step2">
-              <summary>② 박자 맞추기<button class="help-q" type="button" data-help="video-tempo" aria-label="박자 맞추기 설명 보기" title="설명서의 이 절로">?</button></summary>
+              <summary>② 박자 맞추기<button class="help-q" type="button" data-help="video-tempo" aria-label="박자 맞추기 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoTempoStep.aria">?</button></summary>
               <div class="vstep-body">
             <div class="video-tempo">
               <div class="video-bpm" id="videoBpmText"></div>
@@ -4258,9 +4258,9 @@
                    (두 점을 찍으려면 영상을 두 번 정확히 멈춰야 한다) 처음 오는 사람이 먼저 찾는 것이 이쪽이다.
                    정확도는 아래 도움줄이 **카운트 단위로** 말해 준다. 두 점 앵커 · 직접 입력 · 보정점은 아래 접힌 칸으로 내렸다. -->
               <div class="video-field">
-                <button id="videoTapBtn" class="warn" type="button" title="박자에 맞춰 네 번 이상 두드린 뒤 탭으로 BPM 정하기">탭</button>
-                <button id="videoTapCommitBtn" class="ghost accent" type="button">탭으로 BPM 정하기</button>
-                <button id="videoTapClearBtn" class="ghost" type="button">탭 지우기</button>
+                <button id="videoTapBtn" class="warn" type="button" title="박자에 맞춰 네 번 이상 두드린 뒤 탭으로 BPM 정하기" data-title="markup.videoTapBtn.title" data-label="markup.videoTapBtn">탭</button>
+                <button id="videoTapCommitBtn" class="ghost accent" type="button" data-label="markup.videoTapCommitBtn">탭으로 BPM 정하기</button>
+                <button id="videoTapClearBtn" class="ghost" type="button" data-label="markup.videoTapClearBtn">탭 지우기</button>
               </div>
               <div class="helper" id="videoTapHelp"></div>
 
@@ -4268,16 +4268,16 @@
               <!-- 세로선이 어긋날 때 — 두 점 앵커 · 직접 입력 · 보정점. 옛 `고급` 칸을 넓힌 것이다(RM-20).
                    ⚠ 마커의 `이 마디에 맵핑` 은 여기의 `여기가` 칸을 읽지 않는다 — 마커 탭에 제 마디 칸이 있다. -->
               <details class="vsub" id="videoTempoAdvanced">
-                <summary>세로선이 어긋날 때 — 두 점 앵커 · 직접 입력 · 보정점</summary>
+                <summary data-label="markup.videoTempoAdvanced">세로선이 어긋날 때 — 두 점 앵커 · 직접 입력 · 보정점</summary>
                 <div class="vstep-body">
               <div class="video-field">
-                <span class="video-label">여기가</span>
+                <span class="video-label" data-label="markup.videoTempoAdvanced2">여기가</span>
                 <select id="videoAnchorRow" class="video-pick"></select>
-                <span class="video-label">의</span>
+                <span class="video-label" data-label="markup.videoAnchorRow">의</span>
                 <input id="videoAnchorCount" class="video-num" type="number" min="1" value="1" />
-                <span class="video-label">카운트</span>
-                <button id="videoMarkBtn" class="primary" type="button" title="박자가 딱 떨어지는 순간에 누릅니다. 두 지점을 찍으면 그 사이로 BPM 을 정합니다 — 멀수록 정확합니다">지금 여기</button>
-                <button id="videoMarkCancelBtn" class="ghost" type="button">취소</button>
+                <span class="video-label" data-label="markup.videoAnchorCount">카운트</span>
+                <button id="videoMarkBtn" class="primary" type="button" title="박자가 딱 떨어지는 순간에 누릅니다. 두 지점을 찍으면 그 사이로 BPM 을 정합니다 — 멀수록 정확합니다" data-title="markup.videoMarkBtn.title" data-label="markup.videoMarkBtn">지금 여기</button>
+                <button id="videoMarkCancelBtn" class="ghost" type="button" data-label="markup.videoMarkCancelBtn">취소</button>
               </div>
               <div class="helper" id="videoMarkHelp"></div>
 
@@ -4285,19 +4285,19 @@
               <div class="video-field">
                 <span class="video-label">BPM</span>
                 <input id="videoBpmInput" class="video-num" type="number" min="20" max="400" step="0.1" />
-                <span class="video-label">1카운트 =</span>
+                <span class="video-label" data-label="markup.videoBpmInput">1카운트 =</span>
                 <input id="videoBeatsPerCount" class="video-num" type="number" min="0.125" max="8" step="0.5" />
-                <span class="video-label">박</span>
+                <span class="video-label" data-label="markup.videoBeatsPerCount">박</span>
               </div>
               <div class="video-field">
-                <button id="videoReanchorBtn" class="ghost" type="button">여기로 다시 맞추기</button>
-                <button id="videoTempoClearBtn" class="ghost" type="button">템포 지우기</button>
+                <button id="videoReanchorBtn" class="ghost" type="button" data-label="markup.videoReanchorBtn">여기로 다시 맞추기</button>
+                <button id="videoTempoClearBtn" class="ghost" type="button" data-label="markup.videoTempoClearBtn">템포 지우기</button>
               </div>
 
               <div class="video-field">
-                <button id="videoPointBtn" class="ghost accent" type="button" title="위의 행·카운트가 지금 영상 시각에서 시작한다고 기록합니다. 템포가 흔들리는 영상에서 구간마다 찍어 두면 그 사이가 저절로 맞습니다">보정점 추가</button>
-                <button id="videoPointSelBtn" class="ghost accent" type="button" title="안무표에서 선택한 블록이 지금 영상 시각에서 시작한다고 기록합니다">선택한 블록이 여기서 시작</button>
-                <button id="videoPointClearBtn" class="ghost" type="button">보정점 지우기</button>
+                <button id="videoPointBtn" class="ghost accent" type="button" title="위의 행·카운트가 지금 영상 시각에서 시작한다고 기록합니다. 템포가 흔들리는 영상에서 구간마다 찍어 두면 그 사이가 저절로 맞습니다" data-title="markup.videoPointBtn.title" data-label="markup.videoPointBtn">보정점 추가</button>
+                <button id="videoPointSelBtn" class="ghost accent" type="button" title="안무표에서 선택한 블록이 지금 영상 시각에서 시작한다고 기록합니다" data-title="markup.videoPointSelBtn.title" data-label="markup.videoPointSelBtn">선택한 블록이 여기서 시작</button>
+                <button id="videoPointClearBtn" class="ghost" type="button" data-label="markup.videoPointClearBtn">보정점 지우기</button>
               </div>
               <div class="helper" id="videoPointHelp"></div>
                 </div>
@@ -4308,7 +4308,7 @@
 
             <!-- 받아 적기(2026-09-12). 영상을 보면서 표에 바로 놓는 길 — docs/EDITING_FLOWS.md 1단계. -->
             <details class="vstep" open data-icon="pencil" data-step="step3">
-              <summary>③ 받아 적기 — 보면서 표에 놓기<button class="help-q" type="button" data-help="video-capture" aria-label="받아 적기 설명 보기" title="설명서의 이 절로">?</button></summary>
+              <summary>③ 받아 적기 — 보면서 표에 놓기<button class="help-q" type="button" data-help="video-capture" aria-label="받아 적기 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoPointHelp.aria">?</button></summary>
               <div class="vstep-body">
             <div class="video-cut" style="border-top:none; padding-top:0;">
               <!-- 받아 적기는 **두 걸음**이다(2026-09-22). ② 박자 맞추기는 영상의 **일부**로 싱크를
@@ -4319,22 +4319,22 @@
                       갈라 보니 손이 하는 일은 똑같은 한 번의 누름이었고 — 첫 타든 열째 타든 `K` 다 —
                       버튼만 둘이라 "지금은 어느 쪽인가"를 도로 읽게 만들었다. 하나로 되돌린다. -->
               <div class="video-field">
-                <button id="videoRewindBtn" class="ghost" type="button" title="영상을 맨 처음으로 되감고 바로 재생합니다. 받아 적기는 처음부터 훑는 일이라 여기서 시작합니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-skip-back"></use></svg><span class="lbl">처음으로</span></button>
+                <button id="videoRewindBtn" class="ghost" type="button" title="영상을 맨 처음으로 되감고 바로 재생합니다. 받아 적기는 처음부터 훑는 일이라 여기서 시작합니다" data-title="markup.videoRewindBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-skip-back"></use></svg><span class="lbl" data-label="markup.videoRewindBtn">처음으로</span></button>
                 <button id="videoCaptureBtn" class="warn" type="button" data-command="capture"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mark"></use></svg><span class="lbl">끊기</span></button>
                 <button id="videoCaptureSkipBtn" class="ghost" type="button" data-command="skip">건너뛰기</button>
                 <button id="videoCaptureCancelBtn" class="ghost" type="button" data-command="stop"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-square"></use></svg><span class="lbl">그만</span></button>
-                <button id="videoMarkerBlocksBtn" class="ghost accent" type="button" title="찍어 둔 마커를 전부 안무표의 블록으로 옮깁니다. 마커는 그대로 남습니다">마커를 블록으로</button>
-                <button id="videoNameSelBtn" class="ghost accent" type="button" title="안무표에서 고른 이름 없는 블록에 이름을 붙입니다">고른 블록에 이름 붙이기</button>
-                <button id="videoPendingBtn" class="ghost accent" type="button" title="받아 적은 이름 없는 블록(?)만 모아 차례로 이름을 붙이는 목록을 엽니다. 줄을 고르면 영상이 그 대목을 되풀이합니다">이름 붙일 것 0개</button>
+                <button id="videoMarkerBlocksBtn" class="ghost accent" type="button" title="찍어 둔 마커를 전부 안무표의 블록으로 옮깁니다. 마커는 그대로 남습니다" data-title="markup.videoMarkerBlocksBtn.title" data-label="markup.videoMarkerBlocksBtn">마커를 블록으로</button>
+                <button id="videoNameSelBtn" class="ghost accent" type="button" title="안무표에서 고른 이름 없는 블록에 이름을 붙입니다" data-title="markup.videoNameSelBtn.title" data-label="markup.videoNameSelBtn">고른 블록에 이름 붙이기</button>
+                <button id="videoPendingBtn" class="ghost accent" type="button" title="받아 적은 이름 없는 블록(?)만 모아 차례로 이름을 붙이는 목록을 엽니다. 줄을 고르면 영상이 그 대목을 되풀이합니다" data-title="markup.videoPendingBtn.title" data-label="markup.videoPendingBtn">이름 붙일 것 0개</button>
               </div>
               <div class="helper" id="videoCaptureHelp"></div>
 
               <!-- `?` 정리함(RM-24 · 2026-11-03) — 편집 흐름 2단계 「나중에 이름 붙이기」. 받아 적은 `?` 를 표 위 차례로 모으고,
                    줄을 고르면 그 블록을 고르고 영상이 그 대목을 마디 반복으로 되풀이한다. 줄은 ui/pendingTray 가 그린다.
                    ⚠ 닫으면 열 때의 마디 반복으로 되돌리고 마이크를 끈다. -->
-              <section class="pending-tray" id="videoPendingTray" hidden aria-label="이름 붙일 것">
+              <section class="pending-tray" id="videoPendingTray" hidden aria-label="이름 붙일 것" data-aria-label="markup.videoPendingTray.aria">
                 <div class="pending-tray-head">
-                  <span class="pending-tray-title" id="videoPendingTitle">이름 붙일 것 0개</span>
+                  <span class="pending-tray-title" id="videoPendingTitle" data-label="markup.videoPendingBtn">이름 붙일 것 0개</span>
                   <button id="videoPendingCloseBtn" class="ghost" type="button" data-label="tray.close" data-title="tray.close.title" title="목록을 닫고 열기 전의 마디 반복으로 되돌립니다. 마이크도 끕니다">닫기</button>
                 </div>
                 <div class="pending-tray-basis" id="videoPendingBasis"></div>
@@ -4348,8 +4348,8 @@
                    붙고 나서 알면 영상을 다시 봐야 한다.
                    ⚠ 이 버튼은 음성 인식이 없는 브라우저에서는 app/main 이 감춘다. -->
               <div class="video-field video-voice" id="videoVoiceField">
-                <span class="video-voice-label">말로 이름</span>
-                <button id="videoVoiceBtn" class="ghost" type="button" title="마이크를 켜고 동작 이름을 말하면 지금 열려 있는 구간에 붙습니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg><span class="lbl">마이크 켜기</span></button>
+                <span class="video-voice-label" data-label="markup.videoVoiceField">말로 이름</span>
+                <button id="videoVoiceBtn" class="ghost" type="button" title="마이크를 켜고 동작 이름을 말하면 지금 열려 있는 구간에 붙습니다" data-title="markup.videoVoiceBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg><span class="lbl" data-label="markup.videoVoiceBtn">마이크 켜기</span></button>
                 <span class="video-voice-now" id="videoVoiceNow" hidden></span>
               </div>
               <div class="helper" id="videoVoiceHelp"></div>
@@ -4357,9 +4357,9 @@
               <!-- 통째로 밀렸을 때 고치는 자리(2026-09-20). 받아 적기는 누른 자리를 가장 가까운
                    칸으로 붙이므로 반 칸까지만 흡수한다 — 그 이상 밀린 날은 여기서 표 전체를 옮긴다. -->
               <div class="video-field video-shift">
-                <span class="video-shift-label">표 전체 옮기기</span>
-                <button id="videoShiftBackBtn" class="ghost" type="button" title="놓인 블록 전부를 한 카운트 앞으로 당깁니다. 하나라도 인트로 앞으로 나가면 옮기지 않습니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="lbl">1카운트 당기기</span></button>
-                <button id="videoShiftFwdBtn" class="ghost" type="button" title="놓인 블록 전부를 한 카운트 뒤로 밉니다. 하나라도 표 끝을 넘으면 옮기지 않습니다"><span class="lbl">1카운트 밀기</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></button>
+                <span class="video-shift-label" data-label="markup.videoVoiceHelp">표 전체 옮기기</span>
+                <button id="videoShiftBackBtn" class="ghost" type="button" title="놓인 블록 전부를 한 카운트 앞으로 당깁니다. 하나라도 인트로 앞으로 나가면 옮기지 않습니다" data-title="markup.videoShiftBackBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="lbl" data-label="markup.videoShiftBackBtn">1카운트 당기기</span></button>
+                <button id="videoShiftFwdBtn" class="ghost" type="button" title="놓인 블록 전부를 한 카운트 뒤로 밉니다. 하나라도 표 끝을 넘으면 옮기지 않습니다" data-title="markup.videoShiftFwdBtn.title"><span class="lbl" data-label="markup.videoShiftFwdBtn">1카운트 밀기</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></button>
               </div>
               <div class="helper" id="videoShiftHelp"></div>
             </div>
@@ -4370,34 +4370,34 @@
                  탭 줄(#videoToolTabs)은 ui/videoPanel 이 아래 `.vtool` 의 `<summary>` 를 **읽어서** 그린다 — 이름 · 아이콘(data-icon) ·
                  순서의 주인은 마크업이고, 버튼을 여기 손으로 적지 않는다(작업 차례 줄과 같은 규약). `<summary>` 는 CSS 가 숨긴다.
                  한 번에 하나만 열린다(toggle 리스너가 나머지를 닫는다). 눕힌 띠에서는 차례와도 하나만 — 안무표가 밀려나지 않게. -->
-            <section class="video-tools" id="videoTools" aria-label="도구">
+            <section class="video-tools" id="videoTools" aria-label="도구" data-aria-label="markup.videoTools.aria">
               <div class="video-tools-head">
-                <span class="video-tools-label">도구</span>
-                <nav class="vtool-tabs" id="videoToolTabs" aria-label="도구 탭"></nav>
+                <span class="video-tools-label" data-label="markup.videoTools">도구</span>
+                <nav class="vtool-tabs" id="videoToolTabs" aria-label="도구 탭" data-aria-label="markup.videoToolTabs.aria"></nav>
               </div>
             <!-- 구간 자르기와 마커(2026-09-10). In/Out 은 확정 전 값이라 화면 상태이고, 마커와 잘라 낸 클립은 안무의 일부다. -->
             <details class="vstep vtool" data-icon="scissors" data-step="step4">
-              <summary>구간 잡고 잘라내기</summary>
-              <div class="vtool-help"><button class="help-q" type="button" data-help="video-trim" aria-label="구간 잡고 잘라내기 설명 보기" title="설명서의 이 절로">?</button></div>
+              <summary data-label="markup.videoToolTabs">구간 잡고 잘라내기</summary>
+              <div class="vtool-help"><button class="help-q" type="button" data-help="video-trim" aria-label="구간 잡고 잘라내기 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoToolTabs.aria2">?</button></div>
               <div class="vstep-body">
             <div class="video-cut">
               <div class="video-field">
                 <button id="videoInBtn" class="ghost accent" type="button" data-label="video.in" data-title="video.in.title" title="지금 영상 시각을 구간의 시작점으로 찍습니다">[ 시작점 지금 여기</button>
                 <button id="videoOutBtn" class="ghost accent" type="button" data-label="video.out" data-title="video.out.title" title="지금 영상 시각을 구간의 끝점으로 찍습니다">끝점 ] 지금 여기</button>
-                <button id="videoInGoBtn" class="ghost" type="button" title="영상을 In 지점으로 옮깁니다">In 으로</button>
-                <button id="videoOutGoBtn" class="ghost" type="button" title="영상을 Out 지점으로 옮깁니다">Out 으로</button>
-                <button id="videoLoopBtn" class="ghost" type="button" title="재생이 Out 에 닿으면 In 으로 되감습니다">구간 반복</button>
-                <button id="videoInOutClearBtn" class="ghost" type="button">In/Out 지우기</button>
+                <button id="videoInGoBtn" class="ghost" type="button" title="영상을 In 지점으로 옮깁니다" data-title="markup.videoInGoBtn.title" data-label="markup.videoInGoBtn">In 으로</button>
+                <button id="videoOutGoBtn" class="ghost" type="button" title="영상을 Out 지점으로 옮깁니다" data-title="markup.videoOutGoBtn.title" data-label="markup.videoOutGoBtn">Out 으로</button>
+                <button id="videoLoopBtn" class="ghost" type="button" title="재생이 Out 에 닿으면 In 으로 되감습니다" data-title="markup.videoLoopBtn.title" data-label="markup.videoLoopBtn">구간 반복</button>
+                <button id="videoInOutClearBtn" class="ghost" type="button" data-label="markup.videoInOutClearBtn">In/Out 지우기</button>
               </div>
               <div class="helper" id="videoInOutText"></div>
               <div class="video-field">
-                <button id="videoTrimBtn" class="primary" type="button" title="In~Out 구간을 잘라 다시 인코딩한 새 클립을 보관 폴더에 만들고 그 클립으로 갈아 끼웁니다. 원본은 그대로 남습니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scissors"></use></svg><span class="lbl">잘라서 새 클립으로</span></button>
+                <button id="videoTrimBtn" class="primary" type="button" title="In~Out 구간을 잘라 다시 인코딩한 새 클립을 보관 폴더에 만들고 그 클립으로 갈아 끼웁니다. 원본은 그대로 남습니다" data-title="markup.videoTrimBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-scissors"></use></svg><span class="lbl" data-label="markup.videoTrimBtn">잘라서 새 클립으로</span></button>
               </div>
               <div class="helper" id="videoTrimHelp"></div>
               <!-- 반대 방향(RM-31 · 2026-10-01) — 안무표에서 고른 블록을 박자로 초 구간으로 바꿔 잘라 낸다.
                    지금 영상은 그대로 두고 새 클립을 영상 목록에 더하기만 한다(위 자르기는 갈아 끼운다). -->
               <div class="video-field">
-                <button id="videoExportBtn" class="ghost accent" type="button" title="안무표에서 고른 블록의 대목을 박자로 계산해(앞 2카운트 여유) 잘라 낸 새 클립을 보관 폴더에 만들고 영상 목록에 더합니다. 지금 영상은 그대로입니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-film"></use></svg><span class="lbl">고른 대목 잘라 내보내기</span></button>
+                <button id="videoExportBtn" class="ghost accent" type="button" title="안무표에서 고른 블록의 대목을 박자로 계산해(앞 2카운트 여유) 잘라 낸 새 클립을 보관 폴더에 만들고 영상 목록에 더합니다. 지금 영상은 그대로입니다" data-title="markup.videoExportBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-film"></use></svg><span class="lbl" data-label="markup.videoExportBtn">고른 대목 잘라 내보내기</span></button>
               </div>
               <div class="helper" id="videoExportHelp"></div>
             </div>
@@ -4405,16 +4405,16 @@
             </details>
 
             <details class="vstep vtool" data-icon="flag" data-step="step5">
-              <summary>마커 — 영상 구간 ↔ 안무표 구간</summary>
-              <div class="vtool-help"><button class="help-q" type="button" data-help="video-markers" aria-label="마커 설명 보기" title="설명서의 이 절로">?</button></div>
+              <summary data-label="markup.videoExportHelp">마커 — 영상 구간 ↔ 안무표 구간</summary>
+              <div class="vtool-help"><button class="help-q" type="button" data-help="video-markers" aria-label="마커 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoExportHelp.aria">?</button></div>
               <div class="vstep-body">
             <div class="video-cut" style="border-top:none; padding-top:0;">
               <div class="video-field">
-                <button id="videoMarkerSelBtn" class="ghost accent" type="button" title="In~Out 구간을 안무표에서 선택한 블록들의 카운트 구간에 맵핑하는 마커를 만듭니다">선택한 블록에 맵핑</button>
-                <span class="video-label">마디</span>
-                <select id="videoMarkerRow" class="video-pick" title="`이 마디에 맵핑` 이 쓸 마디. ② 의 앵커 칸과는 다른 값이다 — 첫 박이 어느 마디인가와 이 구간이 어느 마디인가는 다른 물음이다"></select>
-                <button id="videoMarkerRowBtn" class="ghost accent" type="button" title="In~Out 구간을 왼쪽 칸에서 고른 마디 전체에 맵핑하는 마커를 만듭니다">이 마디에 맵핑</button>
-                <button id="videoMarkerClearBtn" class="ghost" type="button">마커 지우기</button>
+                <button id="videoMarkerSelBtn" class="ghost accent" type="button" title="In~Out 구간을 안무표에서 선택한 블록들의 카운트 구간에 맵핑하는 마커를 만듭니다" data-title="markup.videoMarkerSelBtn.title" data-label="markup.videoMarkerSelBtn">선택한 블록에 맵핑</button>
+                <span class="video-label" data-label="markup.videoMarkerSelBtn2">마디</span>
+                <select id="videoMarkerRow" class="video-pick" title="`이 마디에 맵핑` 이 쓸 마디. ② 의 앵커 칸과는 다른 값이다 — 첫 박이 어느 마디인가와 이 구간이 어느 마디인가는 다른 물음이다" data-title="markup.videoMarkerRow.title"></select>
+                <button id="videoMarkerRowBtn" class="ghost accent" type="button" title="In~Out 구간을 왼쪽 칸에서 고른 마디 전체에 맵핑하는 마커를 만듭니다" data-title="markup.videoMarkerRowBtn.title" data-label="markup.videoMarkerRowBtn">이 마디에 맵핑</button>
+                <button id="videoMarkerClearBtn" class="ghost" type="button" data-label="markup.videoMarkerClearBtn">마커 지우기</button>
               </div>
               <div class="helper" id="videoMarkerHelp"></div>
               <ul class="video-markers" id="videoMarkerList"></ul>
@@ -4424,23 +4424,23 @@
 
             <!-- 자세 분석(2026-09-12). 영상에서 관절을 찾아 영상 위에 몸을 겹쳐 그린다. -->
             <details class="vstep vtool" data-icon="target" data-step="step6">
-              <summary>자세 분석</summary>
-              <div class="vtool-help"><button class="help-q" type="button" data-help="video-pose" aria-label="자세 분석 설명 보기" title="설명서의 이 절로">?</button></div>
+              <summary data-label="markup.videoMarkerList">자세 분석</summary>
+              <div class="vtool-help"><button class="help-q" type="button" data-help="video-pose" aria-label="자세 분석 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoMarkerList.aria">?</button></div>
               <div class="vstep-body">
             <div class="video-pose-section" style="border-top:none; padding-top:0;">
               <div class="video-field">
                 <!-- 재생하며 실시간(2026-09-13). 파일 영상에서만 된다 — 유튜브는 iframe 이라 픽셀을 못 읽는다. -->
-                <button id="videoPoseLiveBtn" class="ghost" type="button" title="재생하면서 그 프레임의 관절을 그 자리에서 찾아 그립니다. 내 컴퓨터의 영상에서만 됩니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg><span class="lbl">따라 그리기</span></button>
-                <button id="videoPoseRunBtn" class="ghost accent" type="button" title="In~Out 구간(없으면 영상 전체)에서 관절을 찾습니다. 가동 범위·가속도 요약은 이쪽이 필요합니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-person"></use></svg><span class="lbl">자세 분석</span></button>
-                <button id="videoPoseMeshBtn" class="ghost" type="button" title="관절에 몸을 씌워 그립니다. 끄면 뼈대만 나옵니다">메시</button>
-                <button id="videoPoseClearBtn" class="ghost" type="button">분석 지우기</button>
+                <button id="videoPoseLiveBtn" class="ghost" type="button" title="재생하면서 그 프레임의 관절을 그 자리에서 찾아 그립니다. 내 컴퓨터의 영상에서만 됩니다" data-title="markup.videoPoseLiveBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg><span class="lbl" data-label="markup.videoPoseLiveBtn">따라 그리기</span></button>
+                <button id="videoPoseRunBtn" class="ghost accent" type="button" title="In~Out 구간(없으면 영상 전체)에서 관절을 찾습니다. 가동 범위·가속도 요약은 이쪽이 필요합니다" data-title="markup.videoPoseRunBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-person"></use></svg><span class="lbl" data-label="markup.videoMarkerList">자세 분석</span></button>
+                <button id="videoPoseMeshBtn" class="ghost" type="button" title="관절에 몸을 씌워 그립니다. 끄면 뼈대만 나옵니다" data-title="markup.videoPoseMeshBtn.title" data-label="markup.videoPoseMeshBtn">메시</button>
+                <button id="videoPoseClearBtn" class="ghost" type="button" data-label="markup.videoPoseClearBtn">분석 지우기</button>
               </div>
               <div class="video-progress" id="videoPoseProgress" hidden><span></span></div>
               <div class="video-field" id="videoPosePeopleRow" hidden>
-                <span class="video-label">인물</span>
+                <span class="video-label" data-label="markup.videoPosePeopleRow">인물</span>
                 <span class="video-people" id="videoPosePeople"></span>
-                <button id="videoPoseAddBtn" class="ghost" type="button" title="영상에서 한 사람을 더 고릅니다"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span class="lbl">사람 추가</span></button>
-                <button id="videoPosePickClearBtn" class="ghost" type="button">고른 것 지우기</button>
+                <button id="videoPoseAddBtn" class="ghost" type="button" title="영상에서 한 사람을 더 고릅니다" data-title="markup.videoPoseAddBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg><span class="lbl" data-label="markup.videoPoseAddBtn">사람 추가</span></button>
+                <button id="videoPosePickClearBtn" class="ghost" type="button" data-label="markup.videoPosePickClearBtn">고른 것 지우기</button>
               </div>
               <div class="helper" id="videoPoseHelp"></div>
               <!-- 가동 범위 표와 테이크 견주기(RM-30, 2026-11-03). 끝난 분석이 있을 때만 보인다 — 글자는 ui/poseView 가
@@ -4448,14 +4448,14 @@
               <div class="pose-rom" id="videoPoseRom" hidden>
                 <div class="video-field">
                   <span class="video-label" data-label="pose.rom">가동 범위</span>
-                  <select id="videoPoseScope" title="어느 구간의 가동 범위를 볼지 고릅니다. 마디는 이 영상의 박자로 나눕니다" aria-label="가동 범위를 볼 구간"></select>
+                  <select id="videoPoseScope" title="어느 구간의 가동 범위를 볼지 고릅니다. 마디는 이 영상의 박자로 나눕니다" aria-label="가동 범위를 볼 구간" data-title="markup.videoPoseScope.title" data-aria-label="markup.videoPoseScope.aria"></select>
                 </div>
                 <div class="helper" id="videoPoseStored"></div>
                 <table class="pose-rom-table" id="videoPoseRomTable"></table>
                 <div class="helper" id="videoPoseRomNote"></div>
                 <div class="video-field">
                   <span class="video-label" data-label="pose.compare">견줄 테이크</span>
-                  <select id="videoPoseCompare" title="자세 분석을 남겨 둔 다른 테이크와 관절마다 가동 범위를 견줍니다" aria-label="견줄 테이크"></select>
+                  <select id="videoPoseCompare" title="자세 분석을 남겨 둔 다른 테이크와 관절마다 가동 범위를 견줍니다" aria-label="견줄 테이크" data-title="markup.videoPoseCompare.title" data-aria-label="markup.videoPoseCompare.aria"></select>
                 </div>
                 <div class="pose-compare" id="videoPoseCompareBody"></div>
               </div>
@@ -4471,7 +4471,7 @@
              ⚠ order:-1 이라 DOM 순서상 영상 칸 **바로 뒤**에 선다(둘 다 -1 이면 DOM 순서가 이긴다).
              ⚠ 끄는 일은 ui/layout.js 가 한다. 여기서는 자리만 잡는다. -->
         <div class="video-divider" id="videoDivider" role="separator" aria-orientation="horizontal"
-             aria-label="영상과 안무표의 높이 나누기"></div>
+             aria-label="영상과 안무표의 높이 나누기" data-aria-label="markup.videoDivider.aria"></div>
       </div>
     </main>
   </div>
@@ -4482,23 +4482,23 @@
        닿았다 — 영상을 보면서 눌러야 하는 버튼이 화면 밖에 있는 셈이었다.
        그래서 **지금 할 일 서넛**을 화면 맨 아래, 엄지가 닿는 자리에 고정한다.
        ⚠ 여기에만 있는 기능은 없다. 전부 이미 있는 버튼을 대신 누르는 자리다(ui/thumbBar.js). -->
-  <nav class="thumb-bar" id="thumbBar" hidden aria-label="빠른 조작"></nav>
+  <nav class="thumb-bar" id="thumbBar" hidden aria-label="빠른 조작" data-aria-label="markup.thumbBar.aria"></nav>
 
   <!-- 상태줄(RM-19) — 지금 무엇이 켜져 있고 어디에 담기는지 한 줄. 안내 문장 대신 여기를 본다(ui/statusBar.js). -->
-  <footer class="status-bar" id="statusBar" aria-label="상태줄" aria-live="polite">
+  <footer class="status-bar" id="statusBar" aria-label="상태줄" aria-live="polite" data-aria-label="markup.statusBar.aria">
     <span class="status-bar-parts" id="statusBarParts"></span>
     <span class="status-bar-notice" id="statusBarNotice" role="status" hidden></span>
   </footer>
 
   <!-- 스크롤 락 버튼 (모바일용, 항상 화면에 고정) -->
   <div class="scroll-locks" id="scrollLocks">
-    <button class="scroll-lock-btn" id="sidebarLockBtn" title="사이드바 스크롤 잠금">
+    <button class="scroll-lock-btn" id="sidebarLockBtn" title="사이드바 스크롤 잠금" data-title="markup.sidebarLockBtn.title">
       <span class="lock-icon"></span>
-      <span>사이드바</span>
+      <span data-label="markup.sidebarLockBtn">사이드바</span>
     </button>
-    <button class="scroll-lock-btn" id="boardLockBtn" title="보드 스크롤 잠금">
+    <button class="scroll-lock-btn" id="boardLockBtn" title="보드 스크롤 잠금" data-title="markup.boardLockBtn.title">
       <span class="lock-icon"></span>
-      <span>보드</span>
+      <span data-label="markup.boardLockBtn">보드</span>
     </button>
   </div>
 

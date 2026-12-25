@@ -47,6 +47,24 @@ function labelledElements(html) {
   return out;
 }
 
+/**
+ * 마크업에서 속성 글자를 표 키로 가리키는 요소 — `data-title` · `data-placeholder` · `data-aria-label`(RM-84).
+ * 글자 요소(data-label)가 아니어도 된다 — 아이콘 단추의 title · 입력 칸의 placeholder 처럼.
+ */
+function keyedAttrs(html) {
+  const out = [];
+  const body = html.replace(/<!--[\s\S]*?-->/g, '');
+  for (const m of body.matchAll(/<(\w+)\b([^<>]*)>/g)) {
+    for (const [data, attr] of [['data-title', 'title'], ['data-placeholder', 'placeholder'], ['data-aria-label', 'aria-label']]) {
+      const key = (m[2].match(new RegExp(`\\b${data}="([^"]*)"`)) || [])[1];
+      if (key === undefined) continue;
+      const value = (m[2].match(new RegExp(`(?<![\\w-])${attr}="([^"]*)"`)) || [])[1];
+      out.push({ data, attr, key, value });
+    }
+  }
+  return out;
+}
+
 // ── 「요구 ↔ 시험」 표 1 · 2 · 3 · 5 ────────────────────────────────────────
 
 test('용어집이 문서 등록표에 있고 명사·동사마다 뜻이 한 줄씩 있다', () => {
@@ -110,6 +128,16 @@ test('마크업의 data-label 버튼 — 키가 표에 있고 글자가 표의 �
   for (const key of ['video.in', 'video.out']) assert.ok(els.some(e => e.key === key), `${key} 단추가 마크업에 없다`);
 });
 
+test('마크업의 data-title · data-placeholder · data-aria-label — 키가 표에 있고 속성 글자가 표의 값과 같다 (RM-84)', () => {
+  const attrs = keyedAttrs(HTML);
+  assert.ok(attrs.length >= 20, `키를 단 속성이 ${attrs.length}개뿐이다 — 읽는 법이 낡았나`);
+  for (const a of attrs) {
+    assert.ok(a.key in LABELS, `${a.data}="${a.key}" 가 표에 없다`);
+    assert.ok(a.value !== undefined, `${a.data}="${a.key}" 를 달았는데 ${a.attr} 속성이 없다`);
+    assert.equal(a.value, LABELS[a.key], `${a.key} 의 마크업 ${a.attr} 가 표와 다르다 — 둘을 함께 고친다`);
+  }
+});
+
 test('용어집과 어긋나던 옛 라벨이 표·등록부·마크업에 남지 않는다', () => {
   // 영어 표(domain/stringsEn, RM-78)는 뺀다 — 이 시험은 **한국어 화면**에 영어 낱말이 섞이던 일을 막는 것이고,
   // 영어 화면의 「Undo」는 제자리다. 영어 표의 빠짐 · 구멍은 tests/unit/language.test.mjs 가 본다.
@@ -147,6 +175,7 @@ test('src 가 부르는 키(str · fill · data-label · data-title)가 모두 �
     used.set(el.key, 'index.html');
     if (el.titleKey) used.set(el.titleKey, 'index.html');
   }
+  for (const a of keyedAttrs(HTML)) used.set(a.key, 'index.html');
   assert.ok(used.size >= 30, `부르는 자리가 ${used.size}곳뿐이다 — 읽는 법이 낡았나`);
   for (const [key, path] of used) assert.ok(key in LABELS, `${path} 가 부르는 키 '${key}' 가 표에 없다`);
   // 거꾸로 — 표에 있는데 아무도 부르지 않는 줄은 죽은 글자다

@@ -40,7 +40,7 @@ function detailsIn(html, range) {
   const out = [];
   const stack = [];
   // summary 안에는 설명서로 가는 `?` 단추(RM-26)가 들 수 있다 — 태그를 걷어 글자만 본다.
-  const re = /<details\b([^>]*)>|<\/details>|<summary>([\s\S]*?)<\/summary>/g;
+  const re = /<details\b([^>]*)>|<\/details>|<summary\b[^>]*>([\s\S]*?)<\/summary>/g;   // summary 에 data-label 키가 붙는다(RM-84)
   for (let m; (m = re.exec(slice));) {
     if (m[0].startsWith('<details')) {
       const d = { attrs: m[1], depth: stack.length, summary: '', start: range.start + m.index, end: -1 };
