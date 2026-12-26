@@ -13,14 +13,16 @@ import { CLS } from './domContract.js';
 import { bindOutsideClose } from './popup.js';
 import { confirmOnce } from './widgets.js';
 import { placePlacementActionPopup } from '../domain/popupPlacement.js';
+import { fill, str } from '../domain/strings.js';
 
 /** 메뉴의 줄 — 차례가 곧 화면의 차례다. 문서(기능 설명서 · 튜토리얼)가 이 글자를 인용한다. */
 export const ROW_MENU = Object.freeze([
-  { key: 'insertAbove', label: '위에 한 마디 끼우기' },
-  { key: 'deleteRow', label: '이 마디 지우기', danger: true, confirm: true },
-  { key: 'duplicateRow', label: '이 마디 복제' },
-  { key: 'moveUp', label: '위로 옮기기', disabledWhen: 'first' },
-  { key: 'moveDown', label: '아래로 옮기기', disabledWhen: 'last' },
+  // 글자는 그릴 때 표에서 — 모듈을 불러올 때 읽으면 부팅의 언어 고르기보다 앞서 한국어로 굳는다(RM-84)
+  { key: 'insertAbove', get label() { return str('row.insertAbove'); } },
+  { key: 'deleteRow', get label() { return str('row.delete'); }, danger: true, confirm: true },
+  { key: 'duplicateRow', get label() { return str('row.duplicate'); } },
+  { key: 'moveUp', get label() { return str('row.moveUp'); }, disabledWhen: 'first' },
+  { key: 'moveDown', get label() { return str('row.moveDown'); }, disabledWhen: 'last' },
 ]);
 
 /**
@@ -44,7 +46,7 @@ export const ROW_MENU = Object.freeze([
  */
 // @complexity time=O(1) space=O(1) cc=1
 export function createRowActionPopup(deps) {
-  const { commands, render, labelOf = (row) => `마디 ${row}`, extraItem = null } = deps;
+  const { commands, render, labelOf = (row) => fill('row.title', { row }), extraItem = null } = deps;
 
   /** @type {HTMLElement|null} */
   let popupEl = null;

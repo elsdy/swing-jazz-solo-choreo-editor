@@ -38,6 +38,7 @@ import { iconLabel, iconOnly } from './icon.js';
 import { positionPopup, qDivider, qLabel, bindOutsideClose } from './popup.js';
 import { categoryNames, categoryColor, deriveKey } from '../domain/categories.js';
 import { matchMoves, suggestMoves } from '../domain/moveMatch.js';
+import { fill, str } from '../domain/strings.js';
 
 /**
  * 노브 기본값 = **메인 판**(원본 1842·2057). 루틴 인스턴스만 값을 뒤집는다.
@@ -46,7 +47,8 @@ import { matchMoves, suggestMoves } from '../domain/moveMatch.js';
  */
 const MAIN_OPTIONS = {
   boardId: 'main',
-  title: '동작 선택',
+  // 글자는 표에서 — createQuickPicker 가 펼칠 때(부팅의 언어 고르기 뒤) 읽는다(RM-84)
+  get title() { return str('quick.title'); },
   keyboardNav: true,
   enterHint: true,
   addBtnKbActive: true,
@@ -59,7 +61,7 @@ const MAIN_OPTIONS = {
  */
 export const ROUTINE_OPTIONS = Object.freeze({
   boardId: 'routine',
-  title: '동작 선택 (루틴)',
+  get title() { return str('quick.title.routine'); },
   keyboardNav: false,
   enterHint: false,
   addBtnKbActive: false,
@@ -246,20 +248,20 @@ export function createQuickPicker(deps, options = {}) {
 
     const header = document.createElement('div');
     header.className = CLS.quickPopupHeader;
-    header.appendChild(qLabel(target.kind === 'group' ? '동작 정하기' : opts.title));
+    header.appendChild(qLabel(target.kind === 'group' ? str('block.pick') : opts.title));
     // 설명서의 그 절로 가는 작은 `?`(RM-26). 누름은 docsHub 가 문서 전체에서 위임받는다 — 여기서 걸지 않는다.
     const helpBtn = document.createElement('button');
     helpBtn.className = 'help-q';
     helpBtn.type = 'button';
     helpBtn.dataset.help = 'quick-place';
-    helpBtn.setAttribute('aria-label', '빠른 배치 설명 보기');
-    helpBtn.title = '설명서의 이 절로';
+    helpBtn.setAttribute('aria-label', str('quick.help.aria'));
+    helpBtn.title = str('markup.helpQ.title');
     helpBtn.textContent = '?';
     header.appendChild(helpBtn);
     const closeBtn = document.createElement('button');
     closeBtn.className = CLS.iconBtn;
     closeBtn.type = 'button';
-    iconOnly(closeBtn, 'x', '닫기');
+    iconOnly(closeBtn, 'x', str('quick.close'));
     closeBtn.addEventListener('click', close);   // ⚠ 감싸지 마라 — close 위 주석 참조(1852)
     header.appendChild(closeBtn);
     popup.appendChild(header);
@@ -269,10 +271,10 @@ export function createQuickPicker(deps, options = {}) {
     inputRow.style.cssText = 'display:flex;gap:6px;align-items:center;';
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
-    nameInput.placeholder = '동작 이름 검색...';
+    nameInput.placeholder = str('quick.move.placeholder');
     nameInput.style.flex = '1';
     const addBtn = makeAddBtn();
-    addBtn.title = '새 동작으로 추가';
+    addBtn.title = str('quick.move.add.title');
     inputRow.append(nameInput, addBtn);
     popup.appendChild(inputRow);
 
@@ -322,7 +324,7 @@ export function createQuickPicker(deps, options = {}) {
         const favs = suggestMoves(library, '', favNames).filter(m => favNames.has(m.name));   // 1898
         const others = library.filter(m => !favNames.has(m.name));      // 1899
         if (favs.length) {
-          resultList.appendChild(qLabel('즐겨찾기'));
+          resultList.appendChild(qLabel(str('quick.favorites')));
           favs.forEach(pushMove);
           if (others.length) resultList.appendChild(qDivider());
         }
@@ -338,8 +340,8 @@ export function createQuickPicker(deps, options = {}) {
         hint.style.cssText = 'font-size:var(--fs-1);color:var(--muted);padding:6px 10px;';
         // ⚠ 라벨 원문. 메인은 뒤에 안내가 붙고(1926) 루틴은 마침표에서 끝난다(4952).
         hint.textContent = opts.enterHint
-          ? `"${q}" 와 일치하는 동작이 없습니다. Enter를 눌러 새 동작으로 추가`
-          : `"${q}" 와 일치하는 동작이 없습니다.`;
+          ? fill('quick.move.none.enter', { q })
+          : fill('quick.move.none', { q });
         resultList.appendChild(hint);
       } else {
         const exactExists = matches.some(m => m.name.toLowerCase() === ql);     // 1929
@@ -413,25 +415,25 @@ export function createQuickPicker(deps, options = {}) {
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
     backBtn.className = CLS.iconBtn;
-    iconOnly(backBtn, 'arrow-left', '뒤로');
+    iconOnly(backBtn, 'arrow-left', str('quick.back'));
     backBtn.addEventListener('click', () => {
       // ⚠ 되돌아갈 때는 지금 팝업의 좌상단을 새 앵커로 쓴다(2067-2068).
       const rect = popup.getBoundingClientRect();
       showMoveScreen(popup, row, cellIndex, rect.left, rect.top, count);
     });
     header.appendChild(backBtn);
-    header.appendChild(qLabel('카테고리 선택'));
+    header.appendChild(qLabel(str('quick.category.title')));
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = CLS.iconBtn;
-    iconOnly(closeBtn, 'x', '닫기');
+    iconOnly(closeBtn, 'x', str('quick.close'));
     closeBtn.addEventListener('click', close);   // ⚠ 감싸지 마라(2076)
     header.appendChild(closeBtn);
     popup.appendChild(header);
 
     const badge = document.createElement('div');
     badge.style.cssText = 'font-size:var(--fs-1);color:var(--muted);padding:2px 4px 4px;';
-    badge.textContent = `동작: "${moveName}"`;
+    badge.textContent = fill('quick.category.move', { name: moveName });
     popup.appendChild(badge);
 
     // 입력 + [+] 버튼
@@ -439,10 +441,10 @@ export function createQuickPicker(deps, options = {}) {
     inputRow.style.cssText = 'display:flex;gap:6px;align-items:center;';
     const catInput = document.createElement('input');
     catInput.type = 'text';
-    catInput.placeholder = '카테고리 검색...';
+    catInput.placeholder = str('quick.category.placeholder');
     catInput.style.flex = '1';
     const addBtn = makeAddBtn();
-    addBtn.title = '새 카테고리로 추가';
+    addBtn.title = str('quick.category.add.title');
     inputRow.append(catInput, addBtn);
     popup.appendChild(inputRow);
 
@@ -456,7 +458,7 @@ export function createQuickPicker(deps, options = {}) {
     const confirmBtn = document.createElement('button');
     confirmBtn.type = 'button';
     confirmBtn.className = 'primary special';
-    iconLabel(confirmBtn, 'sparkle', '추가 & 배치');
+    iconLabel(confirmBtn, 'sparkle', str('quick.category.addPlace'));
     confirmBtn.style.flex = '1';
     newCatForm.append(catColorInput, confirmBtn);
     popup.appendChild(newCatForm);
@@ -519,7 +521,7 @@ export function createQuickPicker(deps, options = {}) {
         const favKeys = categoryNames(categories).filter(k => favCats.has(k));     // 2151
         const otherKeys = categoryNames(categories).filter(k => !favCats.has(k));  // 2152
         if (favKeys.length) {
-          resultList.appendChild(qLabel('즐겨찾기'));
+          resultList.appendChild(qLabel(str('quick.favorites')));
           favKeys.forEach(pushCat);
           if (otherKeys.length) resultList.appendChild(qDivider());
         }
@@ -533,7 +535,7 @@ export function createQuickPicker(deps, options = {}) {
         newCatForm.style.display = 'flex';
         const hint = document.createElement('div');
         hint.style.cssText = 'font-size:var(--fs-1);color:var(--muted);padding:6px 10px;';
-        hint.textContent = `"${q}" 와 일치하는 카테고리가 없습니다.`;
+        hint.textContent = fill('quick.category.none', { q });
         resultList.appendChild(hint);
       } else {
         addBtn.style.display = 'none';

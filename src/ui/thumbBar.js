@@ -26,7 +26,7 @@ import { commandFace } from './commandButtons.js';
 import { CLS } from './domContract.js';
 import { voiceLabel } from './statusBar.js';
 import { iconLabel } from './icon.js';
-import { str } from '../domain/strings.js';
+import { fill, str } from '../domain/strings.js';
 /**
  * @param {{
  *   elements?: Record<string, HTMLElement|null>,
@@ -81,8 +81,8 @@ export function createThumbBar(options) {
         ? [{
           id: 'mic',
           icon: 'mic',
-          label: voiceLabel(voice) || '말로', // 상태줄과 같은 판정(ui/statusBar.voiceLabel)
-          title: voice.wanted ? '마이크를 끕니다' : '마이크를 켜고 동작 이름을 말하면 지금 열려 있는 구간에 붙습니다',
+          label: voiceLabel(voice) || str('thumb.mic'), // 상태줄과 같은 판정(ui/statusBar.voiceLabel)
+          title: voice.wanted ? str('thumb.mic.off.title') : str('thumb.mic.on.title'),
           cls: voice.wanted ? 'warn' : 'ghost',
           run: actions.voice
         }]
@@ -111,8 +111,8 @@ export function createThumbBar(options) {
       const tapItems = st.docked && actions.tap
         ? [{
           id: 'tap',
-          label: bpmText ? `탭 (${taps}) · ${bpmText}` : (taps ? `탭 (${taps})` : '탭'),
-          title: bpmText ? `두드린 간격으로 ${bpmText} BPM — 더 두드릴수록 정확해집니다` : '박자에 맞춰 두드립니다',
+          label: bpmText ? fill('thumb.tap.bpm', { taps, bpm: bpmText }) : (taps ? fill('thumb.tap.count', { taps }) : str('video.tap')),
+          title: bpmText ? fill('thumb.tap.bpm.title', { bpm: bpmText }) : str('thumb.tap.title'),
           cls: 'warn',
           run: actions.tap
         }]
@@ -121,7 +121,7 @@ export function createThumbBar(options) {
       // ⚠ 차례가 왼쪽에서 오른쪽이다 — **되감으면 바로 재생되고 → 안무가 시작할 때 누른다**. ② 박자 맞추기는
       //   영상의 일부로 싱크를 맞추는 일이라, 여기 올 때 영상은 늘 중간 어딘가에 서 있다.
       return keep([
-        { id: 'sheet', icon: 'menu', label: '동작', title: '동작 목록을 연다', cls: 'ghost', run: actions.toggleSheet },
+        { id: 'sheet', icon: 'menu', label: str('markup.sidebarSheetBtn'), title: str('thumb.sheet.title'), cls: 'ghost', run: actions.toggleSheet },
         // ⚠ 1200px 창의 띠 조작 줄에서는 칸이 68px 라 「⏮ 처음으로」 가 「처...」 로 잘렸다(RM-63) — 넘치면 아이콘만 남긴다.
         ...(actions.rewind ? [{
           id: 'rewind',
@@ -140,7 +140,7 @@ export function createThumbBar(options) {
         // ⚠ 못 누를 때만 툴팁이 까닭을 말한다. 누를 수 있으면 등록부의 툴팁(영상 패널의 `끊기` 와 같은 글)이다.
         cmd('capture', {
           id: 'cut',
-          ...(st.canCapture ? {} : { title: '먼저 ② 박자 맞추기에서 BPM 을 정하세요' }),
+          ...(st.canCapture ? {} : { title: str('thumb.cut.noTempo.title') }),
           cls: 'warn',
           main: true,
           disabled: !st.canCapture,
@@ -154,7 +154,7 @@ export function createThumbBar(options) {
     //   짐작이 되지만 영상에서 받아 적는 길은 누르기 전에는 있는 줄도 모른다 — 안 보이는 쪽을
     //   크게 둔다. 캔버스 바에도 같은 버튼이 첫 자리에 있다(눈이 가는 자리와 엄지가 닿는 자리).
     return [
-      { id: 'sheet', icon: 'menu', label: '동작', title: '동작 목록을 연다', cls: 'ghost', run: actions.toggleSheet },
+      { id: 'sheet', icon: 'menu', label: str('markup.sidebarSheetBtn'), title: str('thumb.sheet.title'), cls: 'ghost', run: actions.toggleSheet },
       // ⚠ 토글이다(RM-36). 폰 폭에서는 캔버스 바의 `빠른 배치` 가 숨고 이것만 보이므로, 켜짐을 여기서
       //   보이지 않으면 켰는지 모른 채 칸을 누르게 된다 — 캔버스 바(ui/toolbarView)와 같은 활성 모양을 입는다.
       // 넘치면 아이콘(+)만 남긴다 — 영어 「Quick place」 는 390px 폭에서 「Quick p…」 로 잘렸다(RM-78). 한국어는 들어맞아 접히지 않는다.

@@ -26,7 +26,8 @@ const KIND_SPEC = {
   projects: {
     rootId: 'savedList',
     /** 원본 4261 — 이 목록만 빈 상태 안내가 있다. */
-    emptyHtml: '<div class="helper">저장된 프로젝트 목록이 없습니다.</div>',
+    // 글자는 그릴 때 표에서 — 모듈을 불러올 때 읽으면 언어 고르기보다 앞서 한국어로 굳는다(RM-84)
+    get emptyHtml() { return `<div class="helper">${escapeHtml(str('saved.projects.empty'))}</div>`; },
     sortable: true
   },
   // 원본 renderSavedMoveList(4287-4311) — 빈 목록이면 아무것도 그리지 않고 끝난다(4289)
@@ -155,30 +156,30 @@ export function createSavedListsView(deps) {
     if (kind === 'projects') {
       // 원본 4271 의 버튼 4개. **순서와 클래스 조합까지 그대로**다.
       actions.appendChild(makeBtn(
-        CLS.ghost, '이름 복사',
+        CLS.ghost, str('saved.copyName'),
         () => { setProjectFileName(item.fileName); },              // 4273 — 커맨드가 아니다
-        '프로젝트 이름을 입력창에 복사'
+        str('saved.copyName.title')
       ));
       actions.appendChild(makeBtn(
-        CLS.ghost + ' ' + CLS.accent, '부분 불러오기',
+        CLS.ghost + ' ' + CLS.accent, str('saved.loadPart'),
         // ⚠ 두 번째 인자로 **항목 전체**를 함께 준다(2026-09-13). 보관 폴더에서 온 항목은 `data` 가
         //   없고 이름으로 읽어 와야 한다 — 옛 항목(브라우저에 내용이 든 것)은 첫 인자만 쓰므로 그대로다.
         () => render(commands.mergeProjectFromRecent(item.data, item))   // 4274
       ));
       actions.appendChild(makeBtn(
-        CLS.ghost, '전체 불러오기',
+        CLS.ghost, str('saved.loadAll'),
         () => render(commands.loadProjectFromRecent(item.data, item))    // 4275
       ));
     } else if (kind === 'moves') {
       // 원본 4293 의 버튼 2개
       actions.appendChild(makeBtn(
-        CLS.ghost, '불러오기',
+        CLS.ghost, str('saved.load'),
         () => render(commands.loadMoveListFromRecent(item.data))   // 4295-4301
       ));
     } else {
       // 원본 4319 의 버튼 2개
       actions.appendChild(makeBtn(
-        CLS.ghost, '불러오기',
+        CLS.ghost, str('saved.load'),
         () => render(commands.loadCategoriesFromRecent(item.data)) // 4321-4327
       ));
     }

@@ -24,6 +24,7 @@ import { CLS } from './domContract.js';
 import { askText } from './inlinePrompt.js';
 import { isRoutineOverlayMode as layoutIsRoutineOverlayMode } from './layout.js';
 import { commandById } from '../domain/commands.js';
+import { fill, str } from '../domain/strings.js';
 import { iconLabel } from './icon.js';
 
 /** 루틴 편집기 보드의 store 상 id. usecases/store.BOARD_ROUTINE 과 같은 문자열이다(ui 는 usecases 를 import 하지 않는다). */
@@ -107,7 +108,7 @@ export function createRoutineEditorView(deps) {
     if (!routineId) return;
     const routine = store.routines.find(r => r.id === routineId);
     // 제목 위에서 바로 적는다(RM-04 — 원본 4678 의 prompt 자리)
-    askText({ anchor: reTitle, title: '루틴 이름', value: routine ? routine.name : '' })
+    askText({ anchor: reTitle, title: str('routine.name.title'), value: routine ? routine.name : '' })
       .then((next) => render(commands.rename(routineId, next)));
   };
 
@@ -143,8 +144,8 @@ export function createRoutineEditorView(deps) {
     if (reColsInput) reColsInput.value = board.cols;                   // 2945
     if (reRowsInput) reRowsInput.value = board.rows;                   // 2946
     const routine = store.routines.find(r => r.id === store.session.editingRoutineId);  // 2947
-    if (reTitle) reTitle.textContent = routine ? routine.name : '루틴 편집';             // 2948
-    if (reSubtitle) reSubtitle.textContent = `${board.cols}박자 × ${board.rows}행`;      // 2949
+    if (reTitle) reTitle.textContent = routine ? routine.name : str('markup.reTitle');             // 2948
+    if (reSubtitle) reSubtitle.textContent = fill('routine.size', { cols: board.cols, rows: board.rows });      // 2949
   }
 
   /**

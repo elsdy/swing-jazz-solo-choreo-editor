@@ -27,7 +27,6 @@ const FAV_HEADER_STYLE = 'font-size:var(--fs-1);font-weight:800;color:var(--now)
 /** 즐겨찾기와 나머지 사이의 구분선. 원본 4763. */
 const DIVIDER_STYLE = 'height:1px;background:var(--line);margin:6px 0 4px;';
 /** 루틴이 하나도 없을 때의 안내. 원본 4694 — 문구·인라인 스타일까지 원문 그대로. */
-const EMPTY_HTML = '<div class="helper" style="padding:4px 2px;">아직 루틴이 없습니다. + 새 루틴을 눌러 만들어 보세요.</div>';
 
 /**
  * @typedef {object} RoutineListDeps
@@ -101,10 +100,10 @@ export function createRoutineListView(deps) {
     const popup = document.createElement('div');
     popup.className = `${CLS.routineActionPopup} routine-color-popup`;
     popup.setAttribute('role', 'dialog');
-    popup.setAttribute('aria-label', '루틴 색');
+    popup.setAttribute('aria-label', str('routine.color.popup.aria'));
     const title = document.createElement('div');
     title.className = CLS.rapTitle;
-    title.textContent = `${routine.name} — 루틴 색`;
+    title.textContent = fill('routine.color.popup.title', { name: routine.name });
     popup.appendChild(title);
 
     const grid = document.createElement('div');
@@ -115,7 +114,7 @@ export function createRoutineListView(deps) {
       sw.type = 'button';
       sw.style.background = color;
       sw.title = fill('routine.swatch.title', { n: i + 1 });
-      sw.setAttribute('aria-label', `색 ${i + 1}`);
+      sw.setAttribute('aria-label', fill('routine.color.popup.swatch', { n: i + 1 }));
       const isCurrent = color.toLowerCase() === current;
       sw.setAttribute('aria-pressed', String(isCurrent));
       if (isCurrent) sw.classList.add('is-current');
@@ -171,7 +170,7 @@ export function createRoutineListView(deps) {
     chip.setAttribute('role', 'button');
     chip.tabIndex = 0;
     chip.title = str('routine.color.title');
-    chip.setAttribute('aria-label', '루틴 색 바꾸기');
+    chip.setAttribute('aria-label', str('routine.color.title'));
     chip.draggable = false;
     chip.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -187,7 +186,7 @@ export function createRoutineListView(deps) {
 
     const info = document.createElement('div');
     // 4719 — innerHTML 이라 이름은 escapeHtml 을 거친다. `박자 × `의 곱셈기호(×)는 원문 그대로.
-    info.innerHTML = `<div class="${CLS.routineNameText}">${escapeHtml(routine.name)}</div><div class="${CLS.routineMetaText}">${routine.cols}박자 × ${routine.rows}행</div>`;
+    info.innerHTML = `<div class="${CLS.routineNameText}">${escapeHtml(routine.name)}</div><div class="${CLS.routineMetaText}">${escapeHtml(fill('routine.size', { cols: routine.cols, rows: routine.rows }))}</div>`;
     info.style.minWidth = '0';                                      // 4720
     info.addEventListener('dblclick', (e) => {                      // 4721 — 이름은 그 카드 위에서 적는다(RM-04)
       askText({ anchor: info, at: { x: e.clientX, y: e.clientY }, title: str('routine.name.title'), value: routine.name })
@@ -236,7 +235,7 @@ export function createRoutineListView(deps) {
     root.innerHTML = '';                                            // 4692
     const routines = store.routines;
     if (!routines.length) {                                         // 4693
-      root.innerHTML = EMPTY_HTML;                                  // 4694
+      root.innerHTML = `<div class="helper" style="padding:4px 2px;">${escapeHtml(str('routine.list.empty'))}</div>`;                                  // 4694
       return;
     }
     const favIds = store.favorites.routineIds;
@@ -246,7 +245,7 @@ export function createRoutineListView(deps) {
     if (favs.length) {                                              // 4753
       const favHeader = document.createElement('div');
       favHeader.style.cssText = FAV_HEADER_STYLE;                   // 4755
-      iconLabel(favHeader, 'star', '즐겨찾기');                     // 4756 — 「★ 즐겨찾기」였다(RM-18)
+      iconLabel(favHeader, 'star', str('routine.favorite.title'));                     // 4756 — 「★ 즐겨찾기」였다(RM-18)
       root.appendChild(favHeader);
       favs.forEach(r => root.appendChild(buildCard(r)));            // 4758
       if (others.length) {                                          // 4759

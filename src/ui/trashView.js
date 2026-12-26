@@ -10,6 +10,7 @@
 
 import { CLS } from './domContract.js';
 import { escapeHtml } from './widgets.js';
+import { fill, str } from '../domain/strings.js';
 
 /** 한 번에 보이는 항목 수. 그 아래는 「N개 더」 한 줄이다 — 휴지통은 뒤질 곳이지 목록이 아니다. */
 const SHOW_LIMIT = 6;
@@ -45,25 +46,25 @@ export function createTrashView(deps) {
 
     const head = document.createElement('div');
     head.className = 'saved-trash-head';
-    head.textContent = `휴지통 · ${items.length}개 — 복구하면 목록으로 돌아옵니다`;
+    head.textContent = fill('trash.head', { n: items.length });
     root.appendChild(head);
 
     for (const item of items.slice(0, SHOW_LIMIT)) {
       const row = document.createElement('div');
       row.className = `${CLS.savedItem} saved-trash-item`;
       const info = document.createElement('div');
-      info.innerHTML = `<div style="font-weight:800;">${escapeHtml(item.name)}</div><div class="${CLS.helper}">${escapeHtml(whenOf(item.mtime))} 에 지움</div>`;
+      info.innerHTML = `<div style="font-weight:800;">${escapeHtml(item.name)}</div><div class="${CLS.helper}">${escapeHtml(fill('trash.when', { when: whenOf(item.mtime) }))}</div>`;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = CLS.ghost;
-      btn.textContent = '복구';
-      btn.title = '이 안무표를 보관 폴더로 되돌립니다. 같은 이름이 이미 있으면 그것은 이력에 남깁니다';
+      btn.textContent = str('trash.restore');
+      btn.title = str('trash.restore.title');
       btn.onclick = async () => {
         btn.disabled = true;
-        btn.textContent = '복구 중…';
+        btn.textContent = str('trash.restoring');
         const res = await restore(item.file);
         if (res) onRestored(res.name);
-        else { btn.disabled = false; btn.textContent = '복구'; }
+        else { btn.disabled = false; btn.textContent = str('trash.restore'); }
         render();
       };
       row.appendChild(info);
@@ -73,7 +74,7 @@ export function createTrashView(deps) {
     if (items.length > SHOW_LIMIT) {
       const more = document.createElement('div');
       more.className = CLS.helper;
-      more.textContent = `${items.length - SHOW_LIMIT}개 더 — 보관 폴더의 .trash 에 있습니다`;
+      more.textContent = fill('trash.more', { n: items.length - SHOW_LIMIT });
       root.appendChild(more);
     }
   }
