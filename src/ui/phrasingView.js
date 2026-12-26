@@ -85,45 +85,45 @@ export function createPhrasingView(deps) {
   openBtn.id = 'phrasingBtn';
   openBtn.className = CLS.ghost;
   openBtn.type = 'button';
-  iconLabel(openBtn, 'music', '프레이즈', doc);
-  openBtn.title = '프레이즈와 코러스를 색으로 구분해 보여 줍니다';
+  iconLabel(openBtn, 'music', str('phrasing.open'), doc);
+  openBtn.title = str('phrasing.open.title');
   if (container) container.appendChild(openBtn);
 
   const popup = doc.createElement('div');
   popup.className = 'phrasing-popup';
   popup.hidden = true;
   popup.innerHTML = `
-    <h3>프레이즈 · 코러스</h3>
+    <h3>${str('phrasing.title')}</h3>
     <div class="phrasing-row">
-      <button class="primary" data-act="toggle" type="button">표시 켜기</button>
+      <button class="primary" data-act="toggle" type="button">${str('phrasing.on')}</button>
       <span class="phrasing-grow"></span>
-      <button class="ghost" data-act="close" type="button">닫기</button>
+      <button class="ghost" data-act="close" type="button">${str('phrasing.close')}</button>
     </div>
     <div class="phrasing-row">
-      <span class="phrasing-label">곡 구조</span>
+      <span class="phrasing-label">${str('phrasing.preset')}</span>
       <select class="video-pick" data-role="preset" style="flex:1; min-width:0;"></select>
     </div>
     <div class="phrasing-row">
-      <span class="phrasing-label">프레이즈</span>
+      <span class="phrasing-label">${str('phrasing.rowsPerPhrase.before')}</span>
       <input class="phrasing-num" data-role="rows-per-phrase" type="number" min="1" max="64" />
-      <span class="phrasing-label">마디 ·</span>
-      <span class="phrasing-label">코러스</span>
+      <span class="phrasing-label">${str('phrasing.rowsPerPhrase.after')}</span>
+      <span class="phrasing-label">${str('phrasing.phrasesPerChorus.before')}</span>
       <input class="phrasing-num" data-role="phrases-per-chorus" type="number" min="1" max="32" />
-      <span class="phrasing-label">프레이즈</span>
+      <span class="phrasing-label">${str('phrasing.phrasesPerChorus.after')}</span>
     </div>
     <div class="phrasing-row">
-      <span class="phrasing-label">첫 코러스 시작</span>
+      <span class="phrasing-label">${str('phrasing.startRow.before')}</span>
       <input class="phrasing-num" data-role="start-row" type="number" min="1" max="9999" />
-      <span class="phrasing-label">마디</span>
+      <span class="phrasing-label">${str('phrasing.startRow.after')}</span>
     </div>
     <div class="phrasing-row">
       <label class="phrasing-check"><input type="checkbox" data-role="half-bars" /><span data-role="half-bars-label"></span></label>
     </div>
     <div class="phrasing-summary" data-role="summary"></div>
     <div class="phrasing-legend">
-      <div><span class="phrasing-swatches" data-role="phrase-swatches"></span> 가운데 트랙 테두리 = 프레이즈</div>
-      <div><span class="phrasing-swatches" data-role="chorus-swatches"></span> 마디 이름 · 비고 테두리 = 코러스</div>
-      <div>마디 이름 아래 <code>2-1</code> 은 코러스 2 의 1번째 프레이즈라는 뜻입니다.</div>
+      <div><span class="phrasing-swatches" data-role="phrase-swatches"></span> ${str('phrasing.legend.phrase')}</div>
+      <div><span class="phrasing-swatches" data-role="chorus-swatches"></span> ${str('phrasing.legend.chorus')}</div>
+      <div>${str('phrasing.legend.mark.html')}</div>
     </div>`;
   doc.body.appendChild(popup);
 
@@ -148,7 +148,7 @@ export function createPhrasingView(deps) {
   }
   const custom = doc.createElement('option');
   custom.value = '';
-  custom.textContent = '직접 정한 값';
+  custom.textContent = str('phrasing.preset.custom');
   presetSel.appendChild(custom);
 
   function paintSwatches(role, colors) {
@@ -190,7 +190,7 @@ export function createPhrasingView(deps) {
     const p = getPhrasing();
     openBtn.className = p.on ? CLS.quickBtnActive : CLS.ghost;
     if (toggleBtn) {
-      toggleBtn.textContent = p.on ? '표시 끄기' : '표시 켜기';
+      toggleBtn.textContent = p.on ? str('phrasing.off') : str('phrasing.on');
       toggleBtn.className = p.on ? 'ghost' : 'primary';
     }
     // ⚠ 타이핑 중에는 되쓰지 않는다 — 커서가 끝으로 튀고 입력이 잘린다(영상 패널과 같은 규칙).

@@ -19,13 +19,14 @@ import { applyGuide, poseGuide } from './guideLines.js';
 import { iconLabel } from './icon.js';
 
 /** 분석이 안 되는 이유 → 안내. 어댑터·서버는 사실만 주고 문구는 여기서 만든다. */
+// 글자는 읽을 때 표에서 꺼낸다 — 모듈을 불러올 때 읽으면 부팅의 언어 고르기보다 앞서 한국어로 굳는다(RM-84).
 export const POSE_TEXT = Object.freeze({
-  'no-server': '로컬 서버(server.py)가 없어 자세 분석을 할 수 없습니다. `python3 server.py` 로 열면 됩니다.',
-  'no-model': '자세 분석 모델을 아직 받지 않았습니다. `설정` 의 `자세 분석 모델` 에서 내려받으세요.',
-  'not-file': '자세 분석은 영상 **파일**에만 됩니다. 유튜브는 재생 화면의 픽셀을 읽을 수 없습니다 — `영상 파일 열기` 로 받아 온 파일이어야 합니다.',
-  'not-loaded': '영상이 아직 실리지 않았습니다. 영상이 뜬 뒤에 누르세요.',
-  'busy': '분석하는 중입니다. 구간이 길면 수십 초가 걸립니다 — 끝나면 영상 위에 관절이 겹쳐 그려집니다.',
-  'ready': 'In~Out 을 찍어 두었으면 그 구간만, 아니면 영상 전체를 봅니다. 길수록 오래 걸리니 구간을 좁히는 편이 낫습니다.'
+  get 'no-server'() { return str('pose.why.noServer'); },
+  get 'no-model'() { return str('pose.why.noModel'); },
+  get 'not-file'() { return str('pose.why.notFile'); },
+  get 'not-loaded'() { return str('pose.why.notLoaded'); },
+  get busy() { return str('pose.why.busy'); },
+  get ready() { return str('pose.why.ready'); }
 });
 
 /**
@@ -219,14 +220,14 @@ export function createPoseView(deps) {
    */
   // @complexity time=O(n)? space=O(n)? cc=4
   function liveText(p) {
-    const bits = ['재생하면 그 프레임의 관절을 그 자리에서 찾아 그립니다'];
-    if (p.liveFps > 0) bits.push(`지금 초당 ${p.liveFps}장`);
+    const bits = [str('pose.live.lead')];
+    if (p.liveFps > 0) bits.push(fill('pose.live.fps', { fps: p.liveFps }));
     if (p.delegate === 'CPU') {
-      bits.push('이 기기는 **CPU** 로 돌고 있어 끊깁니다 — 구간을 미리 `자세 분석` 하는 편이 낫습니다');
+      bits.push(str('pose.live.cpu'));
     } else if (p.delegate === 'GPU') {
-      bits.push('GPU 로 돕니다');
+      bits.push(str('pose.live.gpu'));
     }
-    bits.push('가동 범위·가속도 요약은 여전히 `자세 분석` 이 필요합니다(한 장으로는 범위를 못 잽니다)');
+    bits.push(str('pose.live.needAnalysis'));
     return bits.join(' · ') + '.';
   }
 
@@ -240,15 +241,15 @@ export function createPoseView(deps) {
     if (liveBtn) {
       liveBtn.disabled = why !== 'ready' || running;
       liveBtn.className = p.live ? CLS.quickBtnActive : CLS.ghost;
-      iconLabel(liveBtn, p.live ? 'square' : 'play', p.live ? '따라 그리기 끄기' : '따라 그리기');
+      iconLabel(liveBtn, p.live ? 'square' : 'play', p.live ? str('pose.live.off') : str('markup.videoPoseLiveBtn'));
     }
     if (runBtn) {
       runBtn.disabled = why !== 'ready';
-      iconLabel(runBtn, 'person', running ? '분석하는 중…' : (p.state === 'done' ? '다시 분석' : '자세 분석'));
+      iconLabel(runBtn, 'person', running ? str('pose.run.busy') : (p.state === 'done' ? str('pose.run.again') : str('markup.videoMarkerList')));
     }
     if (meshBtn) {
       meshBtn.className = p.showMesh ? CLS.quickBtnActive : CLS.ghost;
-      meshBtn.textContent = p.showMesh ? '메시' : '뼈대';
+      meshBtn.textContent = p.showMesh ? str('markup.videoPoseMeshBtn') : str('pose.mesh.off');
     }
     if (clearBtn) clearBtn.disabled = p.state === 'idle' && p.anchors.length === 0;
 
@@ -267,8 +268,8 @@ export function createPoseView(deps) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = id === p.activeId ? CLS.quickBtnActive : CLS.ghost;
-        b.textContent = `${i + 1}번`;
-        b.title = '이 사람의 관절을 진하게 그립니다';
+        b.textContent = fill('pose.person', { n: i + 1 });
+        b.title = str('pose.person.title');
         b.onclick = () => { render(commands.setActiveTrack({ id })); onChange(); };
         peopleBox.appendChild(b);
       });
@@ -281,13 +282,13 @@ export function createPoseView(deps) {
       // 준비됐을 때의 설명(POSE_TEXT.ready)은 처음 한 번 안내(ui/onceHint 의 step6)로 갔다.
       let text = '';
       if (running) {
-        text = p.total > 0 ? `${p.done}/${p.total} 프레임 — ${POSE_TEXT.busy}` : POSE_TEXT.busy;
+        text = p.total > 0 ? fill('pose.run.progress', { done: p.done, total: p.total, busy: POSE_TEXT.busy }) : POSE_TEXT.busy;
       } else if (p.state === 'done') {
-        const bits = [`${clock(p.fromSec)}~${clock(p.toSec)} 에서 ${p.frames}장을 봤습니다`];
-        bits.push(p.maxSubjects > 1 ? `한 화면에 최대 ${p.maxSubjects}명` : '한 사람');
-        if (p.ambiguous > 0) bits.push(`헷갈린 구간 ${p.ambiguous}곳 — 그 대목에서 영상 위의 사람을 눌러 다시 고르세요`);
-        if (p.lost > 0) bits.push(`놓친 구간 ${p.lost}곳`);
-        if (many) bits.push('영상 위의 사람을 누르면 그 사람으로 바뀝니다');
+        const bits = [fill('pose.done.frames', { from: clock(p.fromSec), to: clock(p.toSec), frames: p.frames })];
+        bits.push(p.maxSubjects > 1 ? fill('pose.done.many', { n: p.maxSubjects }) : str('pose.done.one'));
+        if (p.ambiguous > 0) bits.push(fill('pose.done.ambiguous', { n: p.ambiguous }));
+        if (p.lost > 0) bits.push(fill('pose.done.lost', { n: p.lost }));
+        if (many) bits.push(str('pose.done.pick'));
         text = bits.join(' · ') + '.';
       } else if (p.live) {
         text = liveText(p);

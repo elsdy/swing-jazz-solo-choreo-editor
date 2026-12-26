@@ -18,7 +18,7 @@
 // ⚠ 영상 줄의 `이 테이크 기록` 은 그 영상과 찍은 날을 채운 연습 기록 초안을 연다(RM-29 · ui/practiceLogView).
 //   판본 목록(ui/versionListView)과 연습 기록은 같은 칸 아래의 형제 상자다 — 이 파일은 영상 목록만 그린다.
 
-import { str } from '../domain/strings.js';
+import { fill, str } from '../domain/strings.js';
 
 import { iconLabel, iconOnly } from './icon.js';
 
@@ -81,7 +81,7 @@ export function createProjectPanel(options) {
     if (clips.length === 0) {
       const empty = doc.createElement('div');
       empty.className = 'project-empty';
-      empty.textContent = '아직 영상이 없습니다. 영상을 열면 이 안무의 기록으로 여기에 쌓입니다.';
+      empty.textContent = str('clips.empty');
       listEl.appendChild(empty);
     }
   }
@@ -96,11 +96,11 @@ export function createProjectPanel(options) {
     const head = doc.createElement('button');
     head.className = 'project-clip-head';
     head.type = 'button';
-    head.title = isActive ? '지금 보고 있는 영상입니다' : '이 영상으로 갈아탑니다';
+    head.title = isActive ? str('clips.active.title') : str('clips.switch.title');
 
     const when = doc.createElement('span');
     when.className = 'project-clip-when';
-    when.textContent = formatDate(clip.takenAt) || '날짜 없음';
+    when.textContent = formatDate(clip.takenAt) || str('clips.noDate');
     if (!clip.takenAt) when.classList.add('is-unknown');
 
     const name = doc.createElement('span');
@@ -111,7 +111,7 @@ export function createProjectPanel(options) {
     if (isActive) {
       const now = doc.createElement('span');
       now.className = 'project-clip-now';
-      iconLabel(now, 'play', '지금', doc);
+      iconLabel(now, 'play', str('clips.now'), doc);
       head.appendChild(now);
     }
     // ⚠ 지금 보고 있는 것을 다시 누르면 **영상 패널을 연다**(갈아타기가 아니다). 폰에서는 패널이
@@ -121,8 +121,8 @@ export function createProjectPanel(options) {
 
     const meta = doc.createElement('div');
     meta.className = 'project-clip-meta';
-    meta.appendChild(chip(clip.tempo && clip.tempo.bpm > 0 ? `박자 ${Math.round(clip.tempo.bpm)}` : '박자 —'));
-    meta.appendChild(chip(`마커 ${(clip.markers || []).length}`));
+    meta.appendChild(chip(clip.tempo && clip.tempo.bpm > 0 ? fill('clips.tempo', { bpm: Math.round(clip.tempo.bpm) }) : str('clips.tempo.none')));
+    meta.appendChild(chip(fill('clips.markers', { n: (clip.markers || []).length })));
     // 자세 분석을 짝 파일로 남겨 둔 테이크(RM-30). 지금 보는 것이 아닌 줄에서는 그 자리에서 견주기로 들어간다.
     const posed = hasPose(clip);
     if (posed) {
@@ -149,9 +149,9 @@ export function createProjectPanel(options) {
     const edit = doc.createElement('button');
     edit.className = 'ghost project-clip-edit';
     edit.type = 'button';
-    if (openId === clip.id) iconLabel(edit, '', '접기', doc);
-    else iconOnly(edit, 'pencil', '고치기', doc);
-    edit.title = '날짜·이름·메모를 고칩니다';
+    if (openId === clip.id) iconLabel(edit, '', str('clips.edit.close'), doc);
+    else iconOnly(edit, 'pencil', str('clips.edit'), doc);
+    edit.title = str('clips.edit.title');
     edit.onclick = () => { openId = openId === clip.id ? '' : clip.id; render(); };
     meta.appendChild(edit);
     if (logTake) {
@@ -183,7 +183,7 @@ export function createProjectPanel(options) {
 
     const dateRow = doc.createElement('label');
     dateRow.className = 'project-field';
-    dateRow.append(fieldLabel('찍은 날'));
+    dateRow.append(fieldLabel(str('clips.field.date')));
     const date = doc.createElement('input');
     date.type = 'date';
     date.value = clip.takenAt || '';
@@ -194,21 +194,21 @@ export function createProjectPanel(options) {
 
     const nameRow = doc.createElement('label');
     nameRow.className = 'project-field';
-    nameRow.append(fieldLabel('이름'));
+    nameRow.append(fieldLabel(str('clips.field.name')));
     const name = doc.createElement('input');
     name.type = 'text';
     name.value = clip.name;
-    name.placeholder = '공연본 · 3주차 연습';
+    name.placeholder = str('clips.field.name.placeholder');
     name.onchange = () => commands.rename(clip.id, name.value);
     nameRow.appendChild(name);
 
     const noteRow = doc.createElement('label');
     noteRow.className = 'project-field';
-    noteRow.append(fieldLabel('메모'));
+    noteRow.append(fieldLabel(str('clips.field.note')));
     const note = doc.createElement('input');
     note.type = 'text';
     note.value = clip.note || '';
-    note.placeholder = '한 줄 — 무대가 어두움 · 앞쪽 8마디만';
+    note.placeholder = str('clips.field.note.placeholder');
     note.onchange = () => commands.setMeta(clip.id, { note: note.value });
     noteRow.appendChild(note);
 
@@ -217,10 +217,10 @@ export function createProjectPanel(options) {
     const del = doc.createElement('button');
     del.className = 'danger project-clip-del';
     del.type = 'button';
-    del.textContent = '목록에서 빼기';
-    del.title = '이 영상에 찍어 둔 박자와 마커가 함께 사라집니다. 보관 폴더의 파일은 그대로 남습니다';
+    del.textContent = str('clips.remove');
+    del.title = str('clips.remove.title');
     // ⚠ `confirm()` 이 아니라 confirmOnce 다 — 이 저장소의 확인 방식이고, 되돌리는 길은 Undo 하나다.
-    del.onclick = () => confirmOnce(del, '목록에서 빼기', () => { openId = ''; commands.remove(clip.id); });
+    del.onclick = () => confirmOnce(del, str('clips.remove'), () => { openId = ''; commands.remove(clip.id); });
     actions.appendChild(del);
 
     box.append(dateRow, nameRow, noteRow, actions);

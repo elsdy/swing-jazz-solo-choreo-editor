@@ -16,6 +16,8 @@ import { rowIndices } from '../domain/grid.js';
 import { isTempoUsable } from '../domain/tempo.js';
 import { countRangeLabel, normalizeCountRange, placementsToCountRange, rowsToCountRange } from '../domain/practice.js';
 import { activeClipOf } from '../domain/project/media.js';
+import { commandById } from '../domain/commands.js';
+import { fill, str } from '../domain/strings.js';
 
 /** 메인 보드의 store 상 id(ui 는 usecases 를 import 하지 않는다). */
 const BOARD_MAIN = 'main';
@@ -120,7 +122,7 @@ export function createPracticeBar(deps) {
   function renderPlay() {
     if (!playBtn) return;
     const playing = (getPlayerState() || {}).play === 'playing';
-    iconLabel(playBtn, playing ? 'pause' : 'play', playing ? '멈춤' : '재생');
+    iconLabel(playBtn, playing ? 'pause' : 'play', playing ? str('practice.pause') : commandById('play').button);
     playBtn.disabled = !hasPlayer();
   }
 
@@ -181,10 +183,10 @@ export function createPracticeBar(deps) {
     if (ready && practice) {
       const where = countRangeLabel(practice, b.cols);
       text = span
-        ? `${where} · ${clock(span.startSec)} ~ ${clock(span.endSec)}` + (p.loop ? ' — 반복 중' : ' — `반복` 을 켜면 끝에서 처음으로 되감습니다')
-        : `${where} — 박자가 맞지 않아 반복할 수 없습니다.`;
+        ? fill('practice.span', { where, from: clock(span.startSec), to: clock(span.endSec) }) + (p.loop ? str('practice.span.looping') : str('practice.span.loopHint'))
+        : fill('practice.noTempo', { where });
     } else if (ready && span && p.loop) {
-      text = `In ${clock(span.startSec)} ~ Out ${clock(span.endSec)} 을 반복합니다(도구 「구간 잡고 잘라내기」 의 In/Out).`;
+      text = fill('practice.inout', { from: clock(span.startSec), to: clock(span.endSec) });
     }
     applyGuide(help, practiceGuide({ ready, text }), CLS.isError);
   }
