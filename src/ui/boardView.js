@@ -17,6 +17,7 @@ import { SEL, CLS, DATA } from './domContract.js';
 import { createPlacementEl, renderRowNotes } from './placementView.js';
 import { readCellH, setNoteWidth } from './cssVars.js';
 import * as Grid from '../domain/grid.js';
+import { fill, str } from '../domain/strings.js';
 
 /**
  * 보드에 「손가락 그리기를 받는다」를 적는다(RM-11). 값이 같으면 DOM 을 건드리지 않는다.
@@ -132,7 +133,7 @@ export function createBoardView(options) {
     const header = document.createElement('div');
     header.className = CLS.boardHeader;
     header.style.gridTemplateColumns = `var(--rowLabelW) calc(var(--cellW) * ${cols}) var(--noteCol, var(--noteW))`;
-    header.innerHTML = `<div class="${CLS.corner}">마디</div><div class="${CLS.headerCells}" style="grid-template-columns:repeat(${cols}, var(--cellW));">${Array.from({ length: cols }, (_, i) => `<div>${i + 1}</div>`).join('')}</div><div class="${CLS.noteHeader}">비고</div>`;
+    header.innerHTML = `<div class="${CLS.corner}">${str('board.head.bar')}</div><div class="${CLS.headerCells}" style="grid-template-columns:repeat(${cols}, var(--cellW));">${Array.from({ length: cols }, (_, i) => `<div>${i + 1}</div>`).join('')}</div><div class="${CLS.noteHeader}">${str('board.head.note')}</div>`;
     el.appendChild(header);
 
     // @complexity time=O(c) space=O(c) cc=1
@@ -339,7 +340,7 @@ export function createBoardView(options) {
       rowEl.style.setProperty('--phraseColor', mark.phraseColor);
       rowEl.style.setProperty('--chorusColor', mark.chorusColor);
       label.dataset[DATA.phraseTag] = mark.tag;
-      label.title = `코러스 ${mark.chorus} · 프레이즈 ${mark.phraseInChorus} (전체 ${mark.phrase}번째)`;
+      label.title = fill('board.phrase.title', { chorus: mark.chorus, phrase: mark.phraseInChorus, total: mark.phrase });
     }
   }
 

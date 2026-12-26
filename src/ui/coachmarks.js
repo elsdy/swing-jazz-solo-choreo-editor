@@ -12,6 +12,9 @@
 // ⚠ ui 는 localStorage 를 모른다(check-arch). 본 기록의 읽고 쓰기는 adapters/localStore 의 것을 app/main 이 주입한다.
 // ⚠ 3장의 차례 · 문구 · 대상 id 의 주인은 아래 COACHMARKS 표 하나다. 화면 코드에 손으로 적지 않는다.
 
+import { commandById } from '../domain/commands.js';
+import { str } from '../domain/strings.js';
+
 /**
  * @typedef {{
  *   id: string,          표에서의 이름
@@ -27,22 +30,23 @@ export const COACHMARKS = Object.freeze([
   Object.freeze({
     id: 'fill',
     target: 'modeBar',
-    title: '① 채우기 줄',
-    text: '안무표를 채우는 길이 여기 모여 있습니다. 처음이면 격자 안의 예제 열기 로 결과물부터 보고, 영상을 보며 받아 적으려면 영상으로 채우기 를 누릅니다.',
+    // 글자는 그릴 때 표에서 읽는다 — 모듈을 불러올 때 읽으면 부팅의 언어 고르기보다 앞서 한국어로 굳는다(RM-84)
+    get title() { return str('coach.fill.title'); },
+    get text() { return str('coach.fill.text'); },
     // 되살린 안무표가 이미 있으면 「무엇으로 채울까」는 지난 이야기다 — ② 부터 낸다.
     when: (ctx) => !ctx.hasPlacements
   }),
   Object.freeze({
     id: 'palette',
     target: 'paletteSearch',
-    title: '② 동작 목록',
-    text: '동작 카드를 격자에 끌어다 놓습니다. 없는 동작은 바로 아래 목록에 없는 동작 만들기 에서 만듭니다.'
+    get title() { return str('coach.palette.title'); },
+    get text() { return str('coach.palette.text'); }
   }),
   Object.freeze({
     id: 'video',
     target: 'videoPanelBtn',
-    title: '③ 영상',
-    text: '참고 영상을 붙이고 박자를 맞추면, 재생하면서 동작이 시작하는 자리를 찍어 안무표에 놓을 수 있습니다.'
+    get title() { return str('coach.video.title'); },
+    get text() { return str('coach.video.text'); }
   })
 ]);
 
@@ -149,15 +153,15 @@ export function createCoachmarks({ flow, doc = document, byId = (id) => doc.getE
   const box = doc.createElement('div');
   box.className = 'coachmark';
   box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-label', '처음 한 번 안내');
+  box.setAttribute('aria-label', str('coach.aria'));
   box.hidden = true;
   box.innerHTML = `
     <b data-role="title"></b>
     <p data-role="text"></p>
     <div class="coachmark-row">
       <span class="coachmark-count" data-role="count"></span>
-      <button class="ghost" type="button" data-act="skip">건너뛰기</button>
-      <button class="primary" type="button" data-act="next">다음</button>
+      <button class="ghost" type="button" data-act="skip">${commandById('skip').button}</button>
+      <button class="primary" type="button" data-act="next">${str('coach.next')}</button>
     </div>`;
   doc.body.appendChild(box);
   const titleEl = box.querySelector('[data-role="title"]');
@@ -205,7 +209,7 @@ export function createCoachmarks({ flow, doc = document, byId = (id) => doc.getE
     textEl.textContent = step.text;
     const total = flow.total();
     countEl.textContent = `${shown} / ${total}`;
-    nextBtn.textContent = shown >= total ? '끝' : '다음';
+    nextBtn.textContent = shown >= total ? str('coach.end') : str('coach.next');
     target = byId(step.target);
     if (target) {
       target.dataset.coach = '1';

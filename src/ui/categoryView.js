@@ -152,7 +152,7 @@ export function createCategoryView(deps) {
       del.addEventListener('click', () => {
         // ⚠ 가드가 confirmOnce **밖**이다(3012). 마지막 하나는 '정말요?' 없이 즉시 막힌다.
         if (categoryNames(store.categories).length <= 1) {
-          render({ notify: { kind: 'toast', message: '카테고리는 최소 1개 이상 있어야 합니다.' } });
+          render({ notify: { kind: 'toast', message: str('category.keepOne') } });
           return;
         }
         confirmOnce(del, str('category.delete.title'), () => {

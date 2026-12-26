@@ -159,7 +159,7 @@ export function createLinksBarView(deps) {
     if (fetchState.status === 'loading') {
       const spinner = document.createElement('span');
       spinner.className = CLS.linkTitleFetching;
-      spinner.textContent = '제목 불러오는 중…';
+      spinner.textContent = str('link.title.loading');
       group.appendChild(spinner);
     }
     // ↗ 버튼은 group 바깥 row 에 (5151).

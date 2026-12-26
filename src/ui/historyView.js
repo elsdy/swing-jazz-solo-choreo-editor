@@ -17,9 +17,11 @@
 
 import { CLS } from './domContract.js';
 import { escapeHtml } from './widgets.js';
+import { fill, str } from '../domain/strings.js';
 
 /** 종류 꼬리표. 서버의 `kind`(manual | auto)를 사람 말로. 모르는 값은 손 저장으로 본다(옛 파일과 같은 규칙). */
-export const KIND_LABEL = Object.freeze({ manual: '손 저장', auto: '자동 담기' });
+// 글자는 읽을 때 표에서 — 모듈을 불러올 때 읽으면 부팅의 언어 고르기보다 앞서 한국어로 굳는다(RM-84)
+export const KIND_LABEL = Object.freeze({ get manual() { return str('history.kind.manual'); }, get auto() { return str('history.kind.auto'); } });
 
 /**
  * 이력 파일 이름의 시각(`YYYYMMDD-HHMMSS[-n]`)을 지금 기준의 읽기 좋은 말로.
@@ -40,9 +42,9 @@ export function whenLabel(stamp, nowMs) {
   const dayOf = (t) => Math.floor((t.getTime() - t.getTimezoneOffset() * 60000) / 86400000);
   const days = dayOf(now) - dayOf(at);
   const clock = `${hh}:${mm}`;
-  if (days === 0) return `오늘 ${clock}`;
-  if (days === 1) return `어제 ${clock}`;
-  if (days > 1 && days < 7) return `${days}일 전 ${clock}`;
+  if (days === 0) return fill('history.when.today', { clock });
+  if (days === 1) return fill('history.when.yesterday', { clock });
+  if (days > 1 && days < 7) return fill('history.when.daysAgo', { days, clock });
   if (now.getFullYear() === at.getFullYear()) return `${mo}-${d} ${clock}`;
   return `${y}-${mo}-${d} ${clock}`;
 }
@@ -104,7 +106,7 @@ export function createHistoryView(deps) {
 
     const head = doc.createElement('div');
     head.className = 'saved-history-head';
-    head.textContent = `지난 판 · ${items.length}개 — 되살리면 지금 판도 이력에 한 장 남습니다`;
+    head.textContent = fill('history.head', { n: items.length });
     root.appendChild(head);
 
     const nowMs = now();
@@ -120,13 +122,13 @@ export function createHistoryView(deps) {
       const btn = doc.createElement('button');
       btn.type = 'button';
       btn.className = CLS.ghost;
-      btn.textContent = '되살리기';
-      btn.title = '묶인 파일을 이 판으로 되돌리고 바로 엽니다. 지금 판은 먼저 이력에 남습니다';
+      btn.textContent = str('history.restore');
+      btn.title = str('history.restore.title');
       btn.onclick = async () => {
         btn.disabled = true;
-        btn.textContent = '되살리는 중…';
+        btn.textContent = str('history.restoring');
         const ok = await restore(item.file);
-        if (!ok) { btn.disabled = false; btn.textContent = '되살리기'; }
+        if (!ok) { btn.disabled = false; btn.textContent = str('history.restore'); }
         render();
       };
       row.appendChild(info);

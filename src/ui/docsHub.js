@@ -9,6 +9,7 @@
 import { DOCS, DOC_GROUPS, DEFAULT_DOC_ID, docsByGroup, resolveDoc, idForFileName } from './docsRegistry.js';
 import { helpLinkFor } from './helpLinks.js';
 import { iconLabelHtml, iconOnly } from './icon.js';
+import { fill, str } from '../domain/strings.js';
 
 const STYLE_ID = 'docs-hub-style';
 const CSS = `
@@ -321,19 +322,19 @@ export function createDocsHub({ container, doc = document, fetchImpl } = {}) {
   openBtn.id = 'docsOpenBtn';
   openBtn.className = 'ghost';
   openBtn.type = 'button';
-  openBtn.textContent = '문서';
-  openBtn.title = '프로젝트 문서를 앱 안에서 읽는다';
+  openBtn.textContent = str('docs.open');
+  openBtn.title = str('docs.open.title');
   if (container) container.appendChild(openBtn);
 
   const overlay = doc.createElement('div');
   overlay.className = 'docs-overlay';
   overlay.innerHTML = `
-    <div class="docs-shell" role="dialog" aria-modal="true" aria-label="프로젝트 문서">
+    <div class="docs-shell" role="dialog" aria-modal="true" aria-label="${escapeHtml(str('docs.aria'))}">
       <div class="docs-head">
-        <h2>문서</h2>
-        <span class="docs-sub">저장소를 열지 않고 여기서 읽는다</span>
+        <h2>${escapeHtml(str('docs.open'))}</h2>
+        <span class="docs-sub">${escapeHtml(str('docs.sub'))}</span>
         <span class="docs-spacer"></span>
-        <button class="ghost" data-act="close" type="button">${iconLabelHtml('x', '닫기')}</button>
+        <button class="ghost" data-act="close" type="button">${iconLabelHtml('x', str('docs.close'))}</button>
       </div>
       <nav class="docs-side"></nav>
       <article class="docs-body" tabindex="-1"></article>
@@ -412,7 +413,7 @@ export function createDocsHub({ container, doc = document, fetchImpl } = {}) {
       twisty.className = 'docs-toc-twisty';
       twisty.type = 'button';
       twisty.dataset.twisty = node.id;
-      iconOnly(twisty, expanded.has(node.id) ? 'chevron-down' : 'chevron-right', expanded.has(node.id) ? '접기' : '펴기', doc);
+      iconOnly(twisty, expanded.has(node.id) ? 'chevron-down' : 'chevron-right', expanded.has(node.id) ? str('docs.toc.collapse') : str('docs.toc.expand'), doc);
       twisty.hidden = node.children.length === 0;
       const link = doc.createElement('button');
       link.className = 'docs-toc-link';
@@ -458,7 +459,7 @@ export function createDocsHub({ container, doc = document, fetchImpl } = {}) {
 
     let text = cache.get(entry.id);
     if (text === undefined) {
-      bodyEl.innerHTML = '<p class="docs-note">문서를 불러오는 중…</p>';
+      bodyEl.innerHTML = `<p class="docs-note">${escapeHtml(str('docs.loading'))}</p>`;
       try {
         const res = await doFetch(entry.path, { cache: 'no-cache' });
         if (!res.ok) throw new Error(String(res.status));
@@ -466,9 +467,9 @@ export function createDocsHub({ container, doc = document, fetchImpl } = {}) {
         cache.set(entry.id, text);
       } catch (err) {
         const local = doc.defaultView.location.protocol === 'file:';
-        bodyEl.innerHTML = `<div class="docs-note">${escapeHtml(entry.path)} 를 불러오지 못했다`
+        bodyEl.innerHTML = `<div class="docs-note">${escapeHtml(fill('docs.loadFailed', { path: entry.path }))}`
           + (local
-            ? ' — 이 페이지를 <code>file://</code> 로 열었다. 문서는 서버로 열어야 읽힌다: 저장소 폴더에서 <code>python3 -m http.server 8000</code> 을 실행하고 <code>http://localhost:8000</code> 으로 접속한다.'
+            ? str('docs.loadFailed.file.html')
             : ` (${escapeHtml(String(err.message))}).`)
           + '</div>';
         toc = [];
@@ -479,7 +480,7 @@ export function createDocsHub({ container, doc = document, fetchImpl } = {}) {
 
     const { html, headings } = renderMarkdown(text);
     bodyEl.innerHTML = html
-      + `<div class="docs-crumb">${escapeHtml(entry.path)} · 이 문서는 저장소 파일 그대로다</div>`;
+      + `<div class="docs-crumb">${escapeHtml(fill('docs.crumb', { path: entry.path }))}</div>`;
     toc = buildToc(headings);
     renderSide();
     bodyEl.scrollTop = 0;

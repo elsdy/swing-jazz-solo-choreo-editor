@@ -11,6 +11,7 @@
 // ⚠ Promise 로 돌려준다 — 창이 모달이 아니므로 값이 나중에 온다. 호출부는 then 에서 커맨드를 부른다.
 
 import { joinJamo } from '../domain/hangul.js';
+import { str } from '../domain/strings.js';
 
 /** @type {null | ((value: string|null) => void)} */
 let closeCurrent = null;
@@ -43,7 +44,7 @@ export function askText(opts) {
     input.setAttribute('aria-label', opts.title);
     const hint = doc.createElement('div');
     hint.className = 'inline-prompt-hint';
-    hint.textContent = 'Enter 확정 · Esc 취소';
+    hint.textContent = str('inline.hint');
     box.append(label, input, hint);
 
     place(box, opts.anchor, doc, opts.at);
@@ -136,7 +137,7 @@ export function askName(opts) {
     list.className = 'inline-prompt-list';
     const hint = doc.createElement('div');
     hint.className = 'inline-prompt-hint';
-    hint.textContent = 'Enter 확정 · Tab 다음 ? · Esc 취소';
+    hint.textContent = str('inline.hint.next');
     box.append(label, input, list, hint);
 
     place(box, opts.anchor, doc, opts.at);

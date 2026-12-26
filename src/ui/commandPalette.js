@@ -13,6 +13,7 @@
 import { COMMANDS, commandById } from '../domain/commands.js';
 import { HOTKEY_ACTIONS, eventKey, keysLabel } from '../domain/hotkeys.js';
 import { iconLabel } from './icon.js';
+import { fill, str } from '../domain/strings.js';
 
 /**
  * 검색어에 맞는 명령. 라벨 · 버튼 글자 · 설명 · id 에 **들어 있으면** 맞는다(띄어쓰기 · 대소문자 무시).
@@ -88,12 +89,12 @@ export function createCommandPalette(deps) {
 
   // ── 명령 팔레트 ────────────────────────────────────────────────────────────
   function openPalette() {
-    const box = mount('command-palette', '명령 찾기');
+    const box = mount('command-palette', commandById('palette').label);
     const input = doc.createElement('input');
     input.type = 'text';
     input.className = 'command-palette-input';
-    input.placeholder = '명령 이름을 몇 글자 — Enter 로 실행, Esc 로 닫기';
-    input.setAttribute('aria-label', '명령 찾기');
+    input.placeholder = str('palette.find.placeholder');
+    input.setAttribute('aria-label', commandById('palette').label);
     const list = doc.createElement('ul');
     list.className = 'command-palette-list';
     list.setAttribute('role', 'listbox');
@@ -114,7 +115,7 @@ export function createCommandPalette(deps) {
       if (!items.length) {
         const empty = doc.createElement('li');
         empty.className = 'command-palette-empty';
-        empty.textContent = '맞는 명령이 없습니다.';
+        empty.textContent = str('palette.find.empty');
         list.appendChild(empty);
         return;
       }
@@ -174,16 +175,16 @@ export function createCommandPalette(deps) {
   // ── 단축키 일람 ────────────────────────────────────────────────────────────
   // @complexity time=O(n)? space=O(n)? cc=3
   function openSheet() {
-    const box = mount('shortcut-sheet', '단축키 일람');
+    const box = mount('shortcut-sheet', commandById('shortcuts').label);
     box.tabIndex = -1;
     const head = doc.createElement('div');
     head.className = 'shortcut-sheet-head';
     const title = doc.createElement('b');
-    title.textContent = '단축키 일람';
+    title.textContent = commandById('shortcuts').label;
     const closeBtn = doc.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'ghost';
-    iconLabel(closeBtn, 'x', '닫기', doc);
+    iconLabel(closeBtn, 'x', str('palette.sheet.close'), doc);
     closeBtn.onclick = close;
     head.append(title, closeBtn);
 
@@ -196,7 +197,7 @@ export function createCommandPalette(deps) {
       const name = doc.createElement('b');
       name.textContent = a.label;
       const hint = doc.createElement('small');
-      hint.textContent = a.fixed ? `${a.hint} · 고정` : a.hint;
+      hint.textContent = a.fixed ? fill('palette.sheet.fixed', { hint: a.hint }) : a.hint;
       dd.append(name, hint);
       table.append(dt, dd);
     }
@@ -204,11 +205,11 @@ export function createCommandPalette(deps) {
     const foot = doc.createElement('div');
     foot.className = 'shortcut-sheet-foot';
     const note = doc.createElement('small');
-    note.textContent = '글자를 치는 중(이름칸 · 검색창)에는 Escape · Ctrl+K · Ctrl+S 만 먹습니다 — 화살표 · Delete · Ctrl+Z 는 글자 편집입니다. 글쇠는 설정에서 바꿉니다.';
+    note.textContent = str('palette.sheet.note');
     const toSettings = doc.createElement('button');
     toSettings.type = 'button';
     toSettings.className = 'ghost';
-    toSettings.textContent = '단축키 바꾸기';
+    toSettings.textContent = str('palette.sheet.toSettings');
     toSettings.onclick = () => { close(); run('openSettings'); };
     foot.append(note, toSettings);
 

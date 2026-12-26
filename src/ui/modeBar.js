@@ -16,6 +16,8 @@
 // 2026-11-02(RM-26): 빈 안무표 안내의 `예제 열기` 와, 아직 쓸 수 없는 입구를 흐리게 두고 까닭을 적는 일이
 // 더해졌다. 막힘의 판정(entryStates)은 **이미 있는 상태**(서버 유무 · LLM 설정)를 읽기만 한다 — 새 판정을 짓지 않는다.
 
+import { str } from '../domain/strings.js';
+
 /**
  * 서버 · LLM 상태에서 채우기 줄 입구 넷의 막힘 여부와 까닭 한 줄을 정한다. 순수 함수 — app/main 이
  * clipServer.probe() 와 llm.getConfig() 의 결과를 넣고, 돌려받은 표를 setEntryStates 에 준다.
@@ -29,8 +31,8 @@ export function entryStates(status) {
   const { server = false, llm = null } = status || {};
   const open = { blocked: false, reason: '' };
   let compose = open;
-  if (!server) compose = { blocked: true, reason: '말로 채우기 는 로컬 서버가 있어야 됩니다 — python3 server.py 로 열면 켜집니다.' };
-  else if (!llm || !llm.available) compose = { blocked: true, reason: '말로 채우기 는 LLM 키가 있어야 됩니다 — 설정 의 「말로 채우기 — LLM」에서 넣습니다.' };
+  if (!server) compose = { blocked: true, reason: str('mode.compose.noServer') };
+  else if (!llm || !llm.available) compose = { blocked: true, reason: str('mode.compose.noLlm') };
   return { compose, video: open, quickPlace: open, manual: open };
 }
 
