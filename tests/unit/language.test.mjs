@@ -172,3 +172,24 @@ test('마크업 — data-placeholder · data-aria-label 도 원본과 같을 때
     applyLanguage('ko');
   }
 });
+
+test('마크업 — data-command-text 는 글자 · 툴팁만 명령 등록부에서, 원본과 같을 때만 갈아 적는다 (RM-84)', () => {
+  const specs = () => [
+    { dataset: { commandText: 'play' }, lbl: '재생' },
+    { dataset: { commandText: 'practiceSelection' }, text: '고른 블록 반복', title: '안무표에서 고른 블록들이 덮는 구간을 반복합니다' },
+    { dataset: { commandText: 'play' }, lbl: '멈춤' },                    // 뷰가 바꿔 적은 상태 글자 — 그대로
+  ];
+  const ko = fakeDoc(specs());
+  assert.equal(applyMarkupLanguage(ko, languageInfo('ko')), 0);
+  try {
+    applyLanguage('en');
+    const en = fakeDoc(specs());
+    assert.equal(applyMarkupLanguage(en, languageInfo('en')), 3);
+    assert.equal(en.els[0].span.textContent, COMMANDS_EN.play.button);
+    assert.equal(en.els[1].textContent, COMMANDS_EN.practiceSelection.button);
+    assert.equal(en.els[1].title, COMMANDS_EN.practiceSelection.title);
+    assert.equal(en.els[2].span.textContent, '멈춤');
+  } finally {
+    applyLanguage('ko');
+  }
+});

@@ -7,6 +7,8 @@
 // ⚠ **마크업의 글자가 한국어 원본과 같을 때만** 바꾼다. 상태에 따라 뷰가 글자를 바꿔 적는 단추(이름칸의 안무표 이름,
 //   `다른 파일 열기`)는 원본과 다르므로 건드리지 않는다 — 그 글자의 주인은 그 뷰다.
 // ⚠ 툴팁(`data-command` 의 title)은 여기서 쓰지 않는다 — ui/commandButtons 의 syncCommandTitles 가 이미 표에서 단다.
+// ⚠ 글자만 명령 등록부에서 받고 누름은 뷰가 따로 거는 단추는 `data-command-text="<명령 id>"` 를 단다(RM-84) —
+//   `data-command` 를 달면 controls 가 누름까지 그 명령으로 건다. 단추 글자와 툴팁이 원본과 같을 때만 바꾼다.
 // ⚠ 입력 칸의 안내글 · 읽기 이름은 `data-placeholder="<키>"` · `data-aria-label="<키>"` 로 가리킨다(RM-84) — title 과 같은 규칙
 //   (속성 값이 한국어 원본과 같을 때만 바꾼다).
 
@@ -34,7 +36,7 @@ const ATTR_KEYS = Object.freeze([
 
 /**
  * 마크업의 표 글자를 고른 언어로. `<html lang>` 도 맞춘다.
- * @complexity time=O(n) space=O(1) cc=13
+ * @complexity time=O(n) space=O(1) cc=18
  * @param {Document} doc
  * @param {{ id: string, htmlLang: string }} language domain/language 의 languageInfo
  * @returns {number} 바꿔 적은 자리 수
@@ -61,6 +63,14 @@ export function applyMarkupLanguage(doc, language) {
     const base = commandBaseText(id, 'button');
     const slot = base ? textSlot(el) : null;
     if (slot && slot.textContent.trim() === base) { slot.textContent = commandById(id).button; n += 1; }
+  }
+  for (const el of doc.querySelectorAll('[data-command-text]')) {
+    const id = el.dataset.commandText;
+    const base = commandBaseText(id, 'button');
+    const slot = base ? textSlot(el) : null;
+    if (slot && slot.textContent.trim() === base) { slot.textContent = commandById(id).button; n += 1; }
+    const baseTitle = commandBaseText(id, 'title');
+    if (baseTitle && el.getAttribute('title') === baseTitle) { el.setAttribute('title', commandById(id).title); n += 1; }
   }
   return n;
 }
