@@ -103,7 +103,7 @@ export function confirmOnce(btn, label, fn) {
   }
   btn.dataset.pendingConfirm = '1';
   btn._confirmKids = btn.childNodes ? Array.from(btn.childNodes) : undefined;
-  btn.textContent = '정말요?';
+  btn.textContent = str('confirm.again');
   btn._confirmTimer = setTimeout(() => {
     delete btn.dataset.pendingConfirm;
     restore();

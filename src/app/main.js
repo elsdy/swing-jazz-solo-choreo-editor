@@ -3287,7 +3287,7 @@ function openExample(btn) {
     render(openLinksIfAny(ProjectCmd.loadProjectFromRecent(projectDeps, data)));
     syncSaveTargetNote();
   };
-  if (store.board(BOARD_MAIN).placements.length > 0) confirmOnce(btn, '예제 열기', run);
+  if (store.board(BOARD_MAIN).placements.length > 0) confirmOnce(btn, str('markup.openExampleMenuBtn'), run);
   else run();
 }
 

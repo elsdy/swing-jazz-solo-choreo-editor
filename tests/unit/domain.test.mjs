@@ -65,7 +65,10 @@ import { applySnapshot, pickUndoFields, toLinkBundle } from '../../src/domain/pr
 import * as History from '../../src/usecases/historyCommands.js';
 import { clearBoard, setBoardRows, shiftAllCounts, splitAtPlayhead } from '../../src/usecases/boardCommands.js';
 import { serializeLinks } from '../../src/domain/links.js';
-import { CLEAR_BOARD_BTN_LABEL, CLEAR_BTN_LABEL } from '../../src/input/controls.js';
+import { LABELS as CLEAR_LABELS } from '../../src/domain/strings.js';
+// 두 단추의 글자는 글자 표가 주인이다(RM-84) — controls.js 는 누를 때 그 키를 읽어 confirmOnce 에 준다.
+const CLEAR_BTN_LABEL = CLEAR_LABELS['markup.clearBtn'];
+const CLEAR_BOARD_BTN_LABEL = CLEAR_LABELS['markup.clearBoardBtn'];
 import { detectSchemaVersion, migrateProjectFile } from '../../src/domain/project/migrations.js';
 import {
   DEFAULT_MEDIA, SOURCELESS_CLIP_ID, activeClipOf, clipCoverage, clipIdOf, defaultClipName,
@@ -889,8 +892,8 @@ test('categories: normalizeInOrder 는 순서를 지키고 normalize 는 가나�
 });
 
 /**
- * `전체 초기화` 버튼의 라벨은 index.html 과 controls.js 에 **손으로 맞춘 쌍**이다.
- * confirmOnce 가 확인 뒤 CLEAR_BTN_LABEL 로 버튼을 되돌리므로, 한쪽만 바꾸면 확인 2차 클릭
+ * `전체 초기화` 버튼의 라벨은 index.html 과 글자 표(markup.clearBtn)에 **손으로 맞춘 쌍**이다.
+ * confirmOnce 가 확인 뒤 표의 글자로 버튼을 되돌리므로, 한쪽만 바꾸면 확인 2차 클릭
  * 뒤에 버튼 이름이 조용히 달라진다. 다른 검사 스크립트는 이 쌍을 보지 않는다.
  */
 test('controls: #clearBtn 의 마크업 글자와 CLEAR_BTN_LABEL 이 같다', () => {

@@ -974,6 +974,7 @@ export const LABELS_EN = Object.freeze({
   'block.merge': 'Merge with neighbor',
   'toast.close': 'Close',
   'toast.ok': 'OK',
+  'confirm.again': 'Sure?',
   'log.rate': '{r}×',
   'selection.count': '{n} picked',
   'board.title': '8x{rows} choreo table',

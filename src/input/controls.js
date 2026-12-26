@@ -26,19 +26,10 @@ import { str } from '../domain/strings.js';
  */
 const changed = (dirty) => !!dirty && Object.keys(dirty).some(k => k !== 'notify');
 
-/**
- * `전체 초기화` 버튼의 라벨. index.html 의 `#clearBtn` 글자와 **한 글자도 다르면 안 된다** —
- * confirmOnce 가 확인 뒤 이 문자열로 버튼을 되돌리기 때문이다.
- * ⚠ 원본은 '전체 초기화' 였다. 이 버튼이 링크바까지 비운다는 것(4484-4490)이 어디에도 적혀
- *   있지 않아 괄호를 달았다 — 확인 문구('정말요?')는 confirmOnce 가 고정으로 쓴다.
- */
-export const CLEAR_BTN_LABEL = '전체 초기화(링크 포함)';
-
-/**
- * `안무표만 비우기` 버튼의 라벨. 위와 같은 규약이다 — 마크업의 글자와 **한 글자도 다르면 안 된다**
- * (confirmOnce 가 확인 뒤 이 문자열로 버튼을 되돌린다).
- */
-export const CLEAR_BOARD_BTN_LABEL = '안무표만 비우기';
+// `전체 초기화(링크 포함)` · `안무표만 비우기` 단추의 글자는 글자 표의 markup.clearBtn · markup.clearBoardBtn 이다(RM-84).
+// confirmOnce 가 확인 뒤 그 글자로 단추를 되돌리므로 **누를 때 표에서 읽는다** — 모듈 상수(옛 CLEAR_BTN_LABEL ·
+// CLEAR_BOARD_BTN_LABEL)였을 때는 영어 화면에서 확인한 뒤 단추가 한국어로 돌아갔다. 마크업 글자와 표가 같은지는
+// strings.test 「마크업의 data-label 버튼」 이, 두 글자의 뜻(링크를 비우나)은 domain.test 가 본다.
 
 /**
  * 사이드바·툴바 바인딩 일체.
@@ -123,7 +114,7 @@ export function bindControls(deps) {
   //   쓴다. 확인 문구는 confirmOnce 가 고정으로 쓴다(`정말요?`).
   if (els.clearBoardBtn) {
     els.clearBoardBtn.addEventListener('click', (e) => {
-      confirmOnce(e.currentTarget, CLEAR_BOARD_BTN_LABEL, () => {
+      confirmOnce(e.currentTarget, str('markup.clearBoardBtn'), () => {
         apply(commands.clearPlacements());
         apply(commands.commitHistory('main'));
       });
@@ -131,7 +122,7 @@ export function bindControls(deps) {
   }
 
   els.clearBtn.addEventListener('click', (e) => {
-    confirmOnce(e.currentTarget, CLEAR_BTN_LABEL, () => {
+    confirmOnce(e.currentTarget, str('markup.clearBtn'), () => {
       apply(commands.clearBoard());              // 4482-4490 (링크 초기화 포함)
       apply(commands.commitHistory('main'));     // 4491 — 링크까지 한 스냅샷에 담긴다
     });

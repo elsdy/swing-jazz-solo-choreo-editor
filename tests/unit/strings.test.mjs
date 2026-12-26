@@ -191,3 +191,16 @@ test('구멍이 있는 값은 fill 로, 없는 값은 str 로 부른다', () => 
     if (holes) assert.ok(!viaStr, `${k} 에는 구멍이 있는데 str 로 부른다 — fill 로 채운다`);
   }
 });
+
+// RM-84: confirmOnce 는 확인 뒤 둘째 인자의 글자로 단추를 되돌린다. 그 글자를 글자 그대로 · 모듈 상수(대문자 이름)로
+// 주면 부팅 때 고른 언어를 모르는 한국어가 되돌아온다 — 영어 화면에서 「전체 초기화」 를 확인하면 단추가 한국어가 됐다.
+test('confirmOnce 의 되돌릴 글자는 누를 때 표에서 읽는다 — 글자 그대로 · 대문자 상수를 주지 않는다 (RM-84)', () => {
+  const bad = [];
+  for (const [path, text] of Object.entries(srcFiles())) {
+    for (const m of text.matchAll(/confirmOnce\(\s*[^,()]+(?:\([^)]*\))?\s*,\s*(['"`]|[A-Z][A-Z0-9_]+\b)/g)) {
+      const line = text.slice(0, m.index).split('\n').length;
+      bad.push(`${path}:${line}`);
+    }
+  }
+  assert.deepEqual(bad, [], `confirmOnce 에 표 밖의 글자를 준 자리: ${bad.join(', ')}`);
+});

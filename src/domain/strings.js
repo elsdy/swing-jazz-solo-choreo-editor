@@ -1021,6 +1021,7 @@ export const LABELS = Object.freeze({
   'block.merge': '옆과 합치기',
   'toast.close': '닫기',
   'toast.ok': '확인',
+  'confirm.again': '정말요?',
   'log.rate': '{r}배',
   'selection.count': '{n}개 고름',
   'board.title': '8x{rows} 안무 테이블',
