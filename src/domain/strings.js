@@ -1026,6 +1026,19 @@ export const LABELS = Object.freeze({
   'selection.count': '{n}개 고름',
   'board.title': '8x{rows} 안무 테이블',
 
+  // ── 문서 창의 갈래 이름 (ui/docsRegistry 의 DOC_GROUPS, RM-84 — 문서 제목 · 설명은 한국어 문서를 가리키므로 등록부에 남긴다) ──
+  'docs.group.help': '도움말',
+  'docs.group.help.hint': '쓰는 사람이 읽는 것 — 튜토리얼 · 기능 · 바뀐 것',
+  'docs.group.dev': '개발',
+  'docs.group.dev.hint': '만드는 사람이 읽는 것 — 고치기 전에',
+
+  // ── 마크업의 자식 섞인 문단 (index.html — 글자 칸을 span 으로 감싸 키를 단다, RM-84) ──
+  'markup.fileNameLabel': '안무표 이름',
+  'markup.boardEmpty.lead': '아직 놓인 동작이 없습니다 —',
+  'markup.videoFrameSlot.lead': '영상은 큰 창으로 띄워 두었습니다 — 창의',
+  'markup.videoFrameSlot.tail': '로 되돌립니다',
+  'markup.videoCaptureStep': '③ 받아 적기 — 보면서 표에 놓기',
+
   // ── 여러 자리가 같이 쓰는 것 ──────────────────────────────────────────────
   'favorite.quickPlace.title': FAVORITE_QUICK,
 });

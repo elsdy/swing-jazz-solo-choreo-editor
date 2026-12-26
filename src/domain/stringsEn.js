@@ -978,6 +978,17 @@ export const LABELS_EN = Object.freeze({
   'log.rate': '{r}×',
   'selection.count': '{n} picked',
   'board.title': '8x{rows} choreo table',
+
+  'docs.group.help': 'Help',
+  'docs.group.help.hint': 'For people using the app — tutorial · features · what changed (in Korean)',
+  'docs.group.dev': 'Development',
+  'docs.group.dev.hint': 'For people building the app — read before changing it (in Korean)',
+
+  'markup.fileNameLabel': 'Sheet name',
+  'markup.boardEmpty.lead': 'No moves placed yet —',
+  'markup.videoFrameSlot.lead': 'The video is in a large floating window — press',
+  'markup.videoFrameSlot.tail': 'in that window to bring it back',
+  'markup.videoCaptureStep': '③ Capture — place on the sheet while watching',
 });
 
 /**

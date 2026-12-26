@@ -51,7 +51,8 @@ function detailsIn(html, range) {
       d.end = range.start + m.index + m[0].length;
     } else {
       const top = stack[stack.length - 1];
-      if (top && !top.summary) top.summary = m[2].replace(/<[^>]*>[^<]*<\/[^>]*>|<[^>]*>/g, '').trim();
+      // `?` 단추는 통째로 걷고, 글자 칸(차례 머리의 span data-label, RM-84)은 태그만 걷어 글자를 남긴다
+      if (top && !top.summary) top.summary = m[2].replace(/<button\b[^>]*>[\s\S]*?<\/button>/g, '').replace(/<[^>]*>/g, '').trim();
     }
   }
   assert.equal(stack.length, 0, '<details> 가 닫히지 않았다');

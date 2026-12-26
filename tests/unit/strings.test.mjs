@@ -204,3 +204,18 @@ test('confirmOnce 의 되돌릴 글자는 누를 때 표에서 읽는다 — 글
   }
   assert.deepEqual(bad, [], `confirmOnce 에 표 밖의 글자를 준 자리: ${bad.join(', ')}`);
 });
+
+// RM-84: 글자만 명령 등록부에서 받는 단추(data-command-text). 마크업 글자 · 툴팁이 원본과 다르면 영어 갈아 적기가 건너뛴다.
+test('마크업의 data-command-text 단추 — 명령이 있고 글자 · 툴팁이 등록부 원본과 같다 (RM-84)', () => {
+  const found = [...HTML.matchAll(/<(\w+)\b([^>]*\bdata-command-text="([^"]+)"[^>]*)>([\s\S]*?)<\/\1>/g)];
+  assert.ok(found.length >= 2, 'data-command-text 단추가 마크업에 있다');
+  for (const [, , attrs, id, inner] of found) {
+    const c = COMMANDS.find(x => x.id === id);
+    assert.ok(c, `data-command-text="${id}" — 명령 등록부에 없다`);
+    const lbl = /<span class="lbl">([^<]*)<\/span>/.exec(inner);
+    const text = (lbl ? lbl[1] : inner).trim();
+    assert.equal(text, c.button, `${id} 단추 글자가 등록부의 button 과 다르다`);
+    const title = /\btitle="([^"]*)"/.exec(attrs);
+    if (title && !/\bdata-title=/.test(attrs)) assert.equal(title[1], c.title, `${id} 툴팁이 등록부의 title 과 다르다`);
+  }
+});

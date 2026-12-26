@@ -3905,7 +3905,7 @@
                **어느 파일에 담기는지**가 적혀 있어야 한다. 앱바가 아니라 이 패널에 두는 까닭:
                앱바에 상태 글자를 넣으면 길이가 변해 옆의 Undo 가 밀린다(기준 박자 배지와 같은 교훈). -->
           <div class="file-menu-save" id="fileMenuSaveNote"></div>
-          <label class="file-menu-label" for="fileNameInput">안무표 이름 <button class="help-q" type="button" data-help="file-menu" aria-label="파일 메뉴 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.fileMenuSaveNote.aria">?</button></label>
+          <label class="file-menu-label" for="fileNameInput"><span data-label="markup.fileNameLabel">안무표 이름</span> <button class="help-q" type="button" data-help="file-menu" aria-label="파일 메뉴 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.fileMenuSaveNote.aria">?</button></label>
           <div class="appbar-file">
             <input id="fileNameInput" type="text" placeholder="프로젝트 파일 이름" data-placeholder="markup.fileNameInput.placeholder" />
             <button id="saveBtn" class="primary" data-command="saveProject">파일로 내보내기</button>
@@ -4130,7 +4130,7 @@
                2026-11-02(RM-26): 네 갈래 나열 대신 **한 걸음**만 말하고 곁에 `예제 열기` 를 둔다. 단추는 부팅의
                「작업 중 문서 되살리기」가 끝나야 켜진다(app/main) — 그 전에 열면 되살릴 것을 예제가 이긴다. -->
           <div class="board-empty" id="boardEmpty" hidden>
-            <span>아직 놓인 동작이 없습니다 — <b data-label="markup.boardEmpty">예제를 열어 보거나, 영상을 넣으세요.</b></span>
+            <span><span data-label="markup.boardEmpty.lead">아직 놓인 동작이 없습니다 —</span> <b data-label="markup.boardEmpty">예제를 열어 보거나, 영상을 넣으세요.</b></span>
             <div class="board-empty-actions">
               <button id="openExampleBtn" class="ghost accent" type="button" disabled title="Shim Sham 8마디 예제를 엽니다 — 영상 링크와 박자까지" data-title="markup.openExampleBtn.title" data-label="markup.openExampleMenuBtn">예제 열기</button>
               <button class="help-q" type="button" data-help="example" aria-label="예제 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.openExampleBtn.aria">?</button>
@@ -4188,14 +4188,14 @@
               <button id="videoPipSideBtn" class="video-pip-side" type="button" data-keep="1" title="영상을 반대쪽 구석으로 보냅니다" aria-label="영상을 반대쪽 구석으로" data-title="markup.videoPipSideBtn.title" data-aria-label="markup.videoPipSideBtn.aria"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-swap"></use></svg></button>
             </div>
             <!-- 띄운 동안 패널에 남는 빈 자리. 영상이 어디로 갔는지 말해 준다. -->
-            <div class="video-frame-slot" id="videoFrameSlot">영상은 큰 창으로 띄워 두었습니다 — 창의 <b data-label="markup.videoFloatDockBtn">제자리로</b> 로 되돌립니다</div>
+            <div class="video-frame-slot" id="videoFrameSlot"><span data-label="markup.videoFrameSlot.lead">영상은 큰 창으로 띄워 두었습니다 — 창의</span> <b data-label="markup.videoFloatDockBtn">제자리로</b> <span data-label="markup.videoFrameSlot.tail">로 되돌립니다</span></div>
             <div class="video-status" id="videoStatus"></div>
             <!-- 연습 조작 줄(RM-22 · 2026-10-01) — 유튜브 · 내 영상 · 영상 없는 박자 시계가 함께 쓴다.
                  반복 구간은 초가 아니라 마디·블록(카운트)으로 잡는다. 전부 화면 상태라 저장하지 않는다.
                  그리는 것은 ui/practiceBar.js 다. -->
             <div class="video-practice" id="videoPractice">
               <div class="video-field">
-                <button id="practicePlayBtn" class="primary" type="button" title="재생과 멈춤을 번갈아 합니다. 영상이 없으면 박자 시계가 돕니다" data-title="markup.practicePlayBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg><span class="lbl">재생</span></button>
+                <button id="practicePlayBtn" class="primary" type="button" title="재생과 멈춤을 번갈아 합니다. 영상이 없으면 박자 시계가 돕니다" data-title="markup.practicePlayBtn.title" data-command-text="play"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg><span class="lbl">재생</span></button>
                 <span class="video-label" data-label="markup.practicePlayBtn">배속</span>
                 <select id="practiceRate" class="video-pick" title="재생 빠르기. 카운트 소리도 함께 느려집니다" data-title="markup.practiceRate.title"></select>
                 <button id="practiceLoopBtn" class="ghost" type="button" title="반복 구간의 끝에 닿으면 처음으로 되감습니다" data-title="markup.practiceLoopBtn.title"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repeat"></use></svg><span class="lbl" data-label="markup.practiceLoopBtn">반복</span></button>
@@ -4207,7 +4207,7 @@
                 <span class="video-label">~</span>
                 <select id="practiceToRow" class="video-pick" title="반복할 마지막 마디" data-title="markup.practiceToRow.title"></select>
                 <button id="practiceRowsBtn" class="ghost accent" type="button" title="고른 마디들을 반복 구간으로 잡고 그 처음부터 재생합니다" data-title="markup.practiceRowsBtn.title" data-label="markup.practiceRowsBtn">마디 반복</button>
-                <button id="practiceSelBtn" class="ghost accent" type="button" title="안무표에서 고른 블록들이 덮는 구간을 반복합니다">고른 블록 반복</button>
+                <button id="practiceSelBtn" class="ghost accent" type="button" title="안무표에서 고른 블록들이 덮는 구간을 반복합니다" data-command-text="practiceSelection">고른 블록 반복</button>
                 <button id="practiceClearBtn" class="ghost" type="button" title="마디 반복 구간을 풉니다. In/Out 이 있으면 그 구간으로 돌아갑니다" data-title="markup.practiceClearBtn.title" data-label="markup.practiceClearBtn">구간 풀기</button>
               </div>
               <div class="helper" id="practiceHelp"></div>
@@ -4225,7 +4225,7 @@
                  ⚠ 여기에 버튼을 손으로 적지 마라. 차례를 하나 더하면 `<details data-step>` 만 더하면 된다. -->
             <nav class="flow-steps" id="videoFlowSteps" aria-label="작업 차례" data-aria-label="markup.videoFlowSteps.aria"></nav>
             <details class="vstep" open data-icon="play" data-step="step1">
-              <summary>① 영상 고르기<button class="help-q" type="button" data-help="video-pick" aria-label="영상 고르기 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoFlowSteps.aria2">?</button></summary>
+              <summary><span data-label="settings.flow.step1">① 영상 고르기</span><button class="help-q" type="button" data-help="video-pick" aria-label="영상 고르기 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoFlowSteps.aria2">?</button></summary>
               <div class="vstep-body">
             <!-- 유튜브 주소 칸 — 영상을 넣는 첫 입구라 ① 맨 위다(RM-20). 안무표 위 링크 줄에서 **같은 엘리먼트를** 옮겼다 —
                  저장 · 제목 조회 · 영상 소스 확정은 ui/linksBarView 가 id 로 묶어 그대로 한다. 칸을 둘 두지 마라(상태를 두 곳에 두지 않는다). -->
@@ -4249,7 +4249,7 @@
               </div>
             </details>
             <details class="vstep" id="videoTempoStep" open data-icon="music" data-step="step2">
-              <summary>② 박자 맞추기<button class="help-q" type="button" data-help="video-tempo" aria-label="박자 맞추기 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoTempoStep.aria">?</button></summary>
+              <summary><span data-label="settings.flow.step2">② 박자 맞추기</span><button class="help-q" type="button" data-help="video-tempo" aria-label="박자 맞추기 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoTempoStep.aria">?</button></summary>
               <div class="vstep-body">
             <div class="video-tempo">
               <div class="video-bpm" id="videoBpmText"></div>
@@ -4308,7 +4308,7 @@
 
             <!-- 받아 적기(2026-09-12). 영상을 보면서 표에 바로 놓는 길 — docs/EDITING_FLOWS.md 1단계. -->
             <details class="vstep" open data-icon="pencil" data-step="step3">
-              <summary>③ 받아 적기 — 보면서 표에 놓기<button class="help-q" type="button" data-help="video-capture" aria-label="받아 적기 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoPointHelp.aria">?</button></summary>
+              <summary><span data-label="markup.videoCaptureStep">③ 받아 적기 — 보면서 표에 놓기</span><button class="help-q" type="button" data-help="video-capture" aria-label="받아 적기 설명 보기" title="설명서의 이 절로" data-title="markup.helpQ.title" data-aria-label="markup.videoPointHelp.aria">?</button></summary>
               <div class="vstep-body">
             <div class="video-cut" style="border-top:none; padding-top:0;">
               <!-- 받아 적기는 **두 걸음**이다(2026-09-22). ② 박자 맞추기는 영상의 **일부**로 싱크를

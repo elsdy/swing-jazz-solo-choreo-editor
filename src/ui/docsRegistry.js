@@ -6,15 +6,19 @@
 // ⚠ 보안: 문서를 읽어 오는 코드는 여기 있는 id 만 받는다. 요청에서 받은 경로로 fetch 하지 않는다.
 //    임의 경로를 허용하면 같은 출처의 아무 파일이나 화면에 띄우는 창이 된다.
 
+import { str } from '../domain/strings.js';
+
 /**
  * 갈래는 코드 구조가 아니라 **읽는 사람**으로 나눈다. 둘뿐이다(2026-11-02, RM-26) — 쓰는 사람이 읽는 「도움말」과
  * 만드는 사람이 읽는 「개발」. 「개발」은 `hidden` 이라 문서 창 목록에서 평소에 접혀 있고, 문서끼리의 링크 · 주소로는 열린다.
  * 그전의 넷(시작하기 · 기능과 사용법 · 바뀐 것 · 만드는 사람을 위해)은 사용자가 읽을 글을 개발용 글 사이에 묻었다.
  * @typedef {'help'|'dev'} DocGroup
  */
+// 갈래의 이름 · 힌트는 화면 글자라 글자 표에서 읽을 때 꺼낸다(RM-84). 문서의 제목 · 설명(아래 DOCS)은 한국어로만 있는
+// 문서 자체의 이름이라 이 등록부에 남긴다 — 영어 화면에서도 문서 본문은 한국어다.
 export const DOC_GROUPS = [
-  { id: 'help', label: '도움말', hint: '쓰는 사람이 읽는 것 — 튜토리얼 · 기능 · 바뀐 것' },
-  { id: 'dev',  label: '개발',   hint: '만드는 사람이 읽는 것 — 고치기 전에', hidden: true },
+  { id: 'help', get label() { return str('docs.group.help'); }, get hint() { return str('docs.group.help.hint'); } },
+  { id: 'dev',  get label() { return str('docs.group.dev'); },  get hint() { return str('docs.group.dev.hint'); }, hidden: true },
 ];
 
 /**
