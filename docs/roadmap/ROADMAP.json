@@ -6406,7 +6406,7 @@
           "questions": [],
           "defaults": [],
           "what": "RM-78 은 글자 표(301자리)를 거치는 글자만 영어로 옮긴다 — 화면 전체 글자로는 약 21%다. src/ui · src/input 의 템플릿 문자열과 index.html 마크업에 박힌 한국어 글자를 domain/strings.js 의 LABELS(또는 명령 등록부)로 옮겨 영어 표가 덮을 수 있게 한다. 옮기는 동안 문서 라벨 대조(check-docs ⑤)와 strings.test 의 data-label 대조가 함께 지켜져야 한다.",
-          "stage": null,
+          "stage": "merged",
           "pr": null,
           "files": [
             "src/ui/",
@@ -6425,9 +6425,17 @@
             "7270a50",
             "30faf4f",
             "ae168a6",
-            "a1577d9"
+            "a1577d9",
+            "9667eae",
+            "54be99c",
+            "126cffa",
+            "26fac79",
+            "306caf7",
+            "9cc0631",
+            "cb3b19a"
           ],
-          "note": "RM-78 레인 보고에서 판에 올릴 후보로 남김 · 2026-12-26 1걸음 합침 — 영상 패널 · 설정 창 · index.html 마크업 · 안내 줄 · 배지 · 상태 줄 · 말로 채우기 창, 593/915자리. 남은 것: phrasingView 17 · boardView 6 · docsRegistry 44 · helpLinks 25 · docsHub 19 · poseView 27 · projectPanel 18 · quickPicker 18 · coachmarks 12 · onceHint 11 · thumbBar 11 · historyView 9 · commandPalette 8 · routineListView 8 · trashView 7 · practiceBar 6 · rowActionPopup 6 · savedListsView 6 · 그 밖 · index.html 25(명령 등록부와 같은 글자 12 · 자식 섞인 문단)"
+          "note": "RM-78 레인 보고에서 판에 올릴 후보로 남김 · 2026-12-26 1걸음 합침 — 영상 패널 · 설정 창 · index.html 마크업 · 안내 줄 · 배지 · 상태 줄 · 말로 채우기 창, 593/915자리. · 2026-12-26 2걸음 합침 — 남은 224자리를 표로(영어 첫 화면 한글 237 → 59자), 확인 단추가 한국어로 되돌던 것 고침. 일부러 남긴 98자리: 문서 제목 · 설명(docsRegistry 40) · helpLinks 앵커 25 · CSS 주석 · 개발자 오류 문장 · 폴더 기본값. 영어 화면에 남은 한글은 대부분 domain · app(supportMatrix · themes · media · main.js)에서 온다 — 범위 밖",
+          "mergedAt": "2026-12-26"
         }
       ]
     }
