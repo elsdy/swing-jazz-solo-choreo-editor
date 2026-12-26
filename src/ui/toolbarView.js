@@ -23,6 +23,7 @@
 //   clearBoard 가 두 번 돈다. 원본에도 리스너는 2360 한 곳뿐이다.
 
 import { CLS } from './domContract.js';
+import { fill } from '../domain/strings.js';
 
 /** 메인 보드의 store 상 id. usecases/store.BOARD_MAIN 과 같은 문자열이다(ui 는 usecases 를 import 하지 않는다). */
 const BOARD_MAIN = 'main';
@@ -70,7 +71,7 @@ export function createToolbarView(deps) {
   function renderToolbar() {
     const board = store.board(BOARD_MAIN);
     if (rowsInput) rowsInput.value = board.rows;                                  // 2939
-    if (boardTitle) boardTitle.textContent = `8x${board.rows} 안무 테이블`;         // 2940
+    if (boardTitle) boardTitle.textContent = fill('board.title', { rows: board.rows });         // 2940
 
     // ⚠ 2단계 계약: setDefaultCount 가 {toolbar:true} 만 돌려주므로 여기서 반드시 동기화해야
     //   원본 2374 의 '무효 입력 되돌리기'가 재현된다.

@@ -15,6 +15,7 @@
 
 import { SEL, CLS } from '../ui/domContract.js';
 import { categoryColor } from '../domain/categories.js';
+import { str } from '../domain/strings.js';
 
 /**
  * 팔레트 카드 입력 배선을 만든다.
@@ -188,7 +189,7 @@ export function createPaletteInput(deps) {
       e.stopPropagation();
       const move = store.get().library.find(m => m.id === moveId);
       if (!move) return;
-      askText({ anchor: nameEl, at: { x: e.clientX, y: e.clientY }, title: '동작 이름 변경', value: move.name }).then((next) => {
+      askText({ anchor: nameEl, at: { x: e.clientX, y: e.clientY }, title: str('move.rename.title'), value: move.name }).then((next) => {
         const dirty = commands.renameMove(moveId, next);
         apply(dirty);
         // 3195: 취소·빈 이름이면 원본도 saveHistory 를 부르지 않는다(조기 반환).

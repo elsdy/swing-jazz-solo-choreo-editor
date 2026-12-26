@@ -8,7 +8,7 @@
 // ⚠ 기록은 되돌리기를 타지 않는다 — 삭제는 confirmOnce 로 묻고, 낱말도 「삭제」다(docs/GLOSSARY.md).
 // ⚠ 글자는 domain/strings 의 표가 주인이다(str · fill).
 
-import { str } from '../domain/strings.js';
+import { fill, str } from '../domain/strings.js';
 
 import { iconLabel } from './icon.js';
 import { PRACTICE_RATES } from '../domain/practice.js';
@@ -127,7 +127,7 @@ export function createPracticeLogView(options) {
     const scope = input('text', scopeLabel(cur.scope, ctx.cols), str('log.scope.placeholder'));
     const bpm = input('number', cur.bpm === null ? '' : String(cur.bpm), str('log.bpm.placeholder'));
     bpm.min = '1'; bpm.step = '1'; bpm.inputMode = 'numeric';
-    const rate = select([['', str('log.none')], ...PRACTICE_RATES.map(r => [String(r), `${r}배`])],
+    const rate = select([['', str('log.none')], ...PRACTICE_RATES.map(r => [String(r), fill('log.rate', { r })])],
       cur.rate === null ? '' : String(cur.rate));
     const clean = input('number', cur.cleanRuns === null ? '' : String(cur.cleanRuns));
     const attempts = input('number', cur.attempts === null ? '' : String(cur.attempts));

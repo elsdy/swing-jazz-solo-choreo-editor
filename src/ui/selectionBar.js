@@ -10,6 +10,7 @@
 // ⚠ 보일지는 `hidden` 속성으로 정한다. 끌 때는 속성을 없앤다(U-11).
 
 import { commandFace } from './commandButtons.js';
+import { fill } from '../domain/strings.js';
 
 /** 바에 놓는 명령 — 차례가 화면의 차례다. */
 export const SELECTION_BAR_COMMANDS = Object.freeze([
@@ -28,7 +29,7 @@ export function selectionBarModel(count, opts = {}) {
   if (!count) return { visible: false, countLabel: '', buttons: [] };
   return {
     visible: true,
-    countLabel: `${count}개 고름`,
+    countLabel: fill('selection.count', { n: count }),
     buttons: SELECTION_BAR_COMMANDS.map(id => ({ id, ...face(id), disabled: !canRun(id) })),
   };
 }

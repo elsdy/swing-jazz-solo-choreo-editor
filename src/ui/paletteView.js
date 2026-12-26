@@ -312,7 +312,7 @@ export function createPaletteView(deps) {
     if (favs.length > 0) {
       const favHeader = document.createElement('div');
       favHeader.style.cssText = 'font-size:var(--fs-1);font-weight:800;color:var(--now);padding:4px 2px 2px;letter-spacing:0.04em;';
-      iconLabel(favHeader, 'star', '즐겨찾기');                       // 「★ 즐겨찾기」였다(RM-18)
+      iconLabel(favHeader, 'star', str('quick.favorites'));                       // 「★ 즐겨찾기」였다(RM-18)
       paletteListEl.appendChild(favHeader);
       favs.forEach(m => paletteListEl.appendChild(buildCard(m)));
       if (others.length > 0) {

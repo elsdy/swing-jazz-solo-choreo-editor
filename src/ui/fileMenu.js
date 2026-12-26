@@ -60,7 +60,7 @@ export function createFileMenu(options = {}) {
     // 문장은 문자열 표(domain/strings, RM-10)에 있고, 인용하는 단추 글자 `{save}` 는 명령 등록부의 것이다 — 같은 글자를 두 곳에 적지 않는다.
     const save = commandById('saveProject').button;
     if (state === 'stop-conflict' || state === 'stop-future') {
-      const what = bound || '작업 문서';
+      const what = bound || str('file.workDoc');
       saveNote.dataset.bound = 'stop';
       saveNote.textContent = state === 'stop-conflict'
         // 덮어쓰지 않기로 한 것이므로 사용자에게 고를 것을 준다 — 새로고침(저쪽) 또는 다른 이름(이쪽).

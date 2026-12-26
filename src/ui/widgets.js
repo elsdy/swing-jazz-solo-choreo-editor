@@ -9,10 +9,11 @@
 //   adapters/browser.browserDialogs.confirm 으로 바꾸지 마라 — 오늘 window.confirm 호출은 0곳이고,
 //   확인 UX 는 버튼 라벨을 2초간 '정말요?' 로 바꾸는 방식이다(모달이 뜨지 않는다).
 //
-// ⚠ import 는 같은 계층의 ui/icon.js 하나뿐이다(RM-18 — 즐겨찾기 별의 아이콘). ui 계층이므로 타이머·DOM 을 써도 된다
+// ⚠ import 는 같은 계층의 ui/icon.js(RM-18 — 즐겨찾기 별의 아이콘)와 글자 표 domain/strings(RM-84)뿐이다. ui 계층이므로 타이머·DOM 을 써도 된다
 //   (tools/check-arch.mjs 의 순수성 검사는 domain/ports/usecases 에만 걸린다).
 
 import { iconLabel } from './icon.js';
+import { str } from '../domain/strings.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 이스케이프
@@ -142,7 +143,7 @@ export function makeInlineStarBtn(isActive, onToggle, options = {}) {
   btn.type = 'button';
   btn.className = 'star-btn' + (isActive() ? ' active' : '');
   iconLabel(btn, 'star');                  // 「★」 글자였다(~2026-11-03, RM-18) — 이름은 title · aria-label 이 말한다
-  btn.setAttribute('aria-label', title || '즐겨찾기');
+  btn.setAttribute('aria-label', title || str('routine.favorite.title'));
   if (title != null) btn.title = title;
   btn.addEventListener('click', (e) => {
     if (stopPropagation) e.stopPropagation();

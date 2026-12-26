@@ -128,8 +128,8 @@ export function createVersionListView(options) {
     const edit = doc.createElement('button');
     edit.className = 'ghost project-clip-edit';
     edit.type = 'button';
-    if (openId === v.id) iconLabel(edit, '', '접기', doc);
-    else iconOnly(edit, 'pencil', '고치기', doc);
+    if (openId === v.id) iconLabel(edit, '', str('clips.edit.close'), doc);
+    else iconOnly(edit, 'pencil', str('clips.edit'), doc);
     edit.title = str('version.edit.title');
     edit.onclick = () => { openId = openId === v.id ? '' : v.id; render(); };
     meta.appendChild(edit);

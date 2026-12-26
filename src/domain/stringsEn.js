@@ -963,6 +963,20 @@ export const LABELS_EN = Object.freeze({
   'saved.loadPart': 'Load part',
   'saved.loadAll': 'Load all',
   'saved.load': 'Load',
+
+  'file.invalidProject': 'Not a valid project file.',
+  'file.invalidMoves': 'Cannot read the move file.',
+  'file.invalidCategories': 'Cannot read the category file.',
+  'file.workDoc': 'the working document',
+  'block.split.at': 'At which count',
+  'block.copyAfter': 'Copy after',
+  'block.split': 'Split here',
+  'block.merge': 'Merge with neighbor',
+  'toast.close': 'Close',
+  'toast.ok': 'OK',
+  'log.rate': '{r}×',
+  'selection.count': '{n} picked',
+  'board.title': '8x{rows} choreo table',
 });
 
 /**

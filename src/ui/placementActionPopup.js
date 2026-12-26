@@ -107,7 +107,7 @@ export function createPlacementActionPopup(deps) {
     // @complexity time=O(c) space=O(c) cc=2
     const openCountChooser = () => {
       [...popup.querySelectorAll('button')].forEach(b => b.remove());
-      title.textContent = '몇 번째 카운트에서';
+      title.textContent = str('block.split.at');
       const grid = document.createElement('div');
       grid.className = CLS.rapCounts;
       for (let n = 2; n <= count; n++) {
@@ -127,12 +127,12 @@ export function createPlacementActionPopup(deps) {
       row(on ? 'square-check' : 'square', on ? str('block.deselect') : str('block.select'), () => render(commands.toggleSelection(groupId)));
     }
     // 손가락에는 마우스의 Alt+끌기 복사가 없다 — 그 블록 바로 뒤에 같은 복사 커맨드로 놓는다(RM-11).
-    row('copy', '뒤에 복사', () => render(commands.copyAfter(groupId)));
+    row('copy', str('block.copyAfter'), () => render(commands.copyAfter(groupId)));
     // 분할 · 병합(RM-16). 1카운트 블록은 자를 데가 없고, 루틴 블록은 이 팝업에 오지 않는다.
     if (commands.splitAtCount && Number.isFinite(count) && count >= 2) {
       const splitBtn = document.createElement('button');
       splitBtn.type = 'button';
-      iconLabel(splitBtn, 'scissors', '여기서 자르기');
+      iconLabel(splitBtn, 'scissors', str('block.split'));
       splitBtn.addEventListener('click', () => {
         const dirty = commands.splitAtPlayhead ? commands.splitAtPlayhead(groupId) : null;
         if (dirty) { close(); render(dirty); return; }
@@ -141,7 +141,7 @@ export function createPlacementActionPopup(deps) {
       popup.appendChild(splitBtn);
     }
     if (commands.mergeWithNeighbor && commands.mergePartner && commands.mergePartner(groupId)) {
-      row('merge', '옆과 합치기', () => render(commands.mergeWithNeighbor(groupId)));
+      row('merge', str('block.merge'), () => render(commands.mergeWithNeighbor(groupId)));
     }
     row('x', str('block.remove'), () => render(commands.removeGroup(groupId)), CLS.danger);
 

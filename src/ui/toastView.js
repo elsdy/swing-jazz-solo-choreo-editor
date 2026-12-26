@@ -12,6 +12,7 @@
 //   토스트로 덮인다.
 
 import { iconOnly } from './icon.js';
+import { str } from '../domain/strings.js';
 
 /** 토스트가 떠 있는 시간(ms). 되돌리기 버튼이 있으면 손이 갈 시간을 더 준다. */
 export const TOAST_MS = 3200;
@@ -90,7 +91,7 @@ export function createToastView(deps = {}) {
     const close = doc.createElement('button');
     close.type = 'button';
     close.className = 'toast-close';
-    iconOnly(close, 'x', '닫기', doc);
+    iconOnly(close, 'x', str('toast.close'), doc);
     close.addEventListener('click', () => removeToast(el));
     el.appendChild(close);
 
@@ -123,7 +124,7 @@ export function createToastView(deps = {}) {
     const ok = doc.createElement('button');
     ok.type = 'button';
     ok.className = 'notice-modal-ok';
-    ok.textContent = '확인';
+    ok.textContent = str('toast.ok');
     ok.addEventListener('click', closeModal);
     box.append(text, ok);
     modal.appendChild(box);

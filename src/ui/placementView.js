@@ -98,13 +98,13 @@ export function createPlacementEl(placement, visualSubRow, deps) {
   // 고르는 순간 라벨이 밀려서, 지우려고 더블클릭하는 손이 첫 클릭 뒤에 과녁을 잃는다.
   // ⚠ 고를 수 없는 보드(루틴 편집기)에는 아예 만들지 않는다 — 영영 안 보이는 DOM 을 두지 않는다.
   const nameBtn = policy?.allowsSelection
-    ? `<button class="${CLS.nameBtn}" type="button" title="동작 정하기" aria-label="동작 정하기">${iconHtml('pencil')}</button>`
+    ? `<button class="${CLS.nameBtn}" type="button" title="${escapeHtml(str('block.pick'))}" aria-label="${escapeHtml(str('block.pick'))}">${iconHtml('pencil')}</button>`
     : '';
   // 양쪽 가장자리 손잡이(RM-12) — 왼쪽은 시작점, 오른쪽은 길이. **장식일 뿐**이다: 누른 자리가 가장자리인지는
   // domain/gestureMath.resolveGrabZone 이 블록 폭으로 잰다(손잡이가 숨어 있어도 같다). 손잡이는 자리를 차지하지 않아
   // (CSS absolute) 짧은 블록의 이름을 밀지 않고, 마우스를 올렸거나 고른 블록에만 보인다.
   // ⚠ draggable 이 없다 — 옮기기는 네이티브 드래그가 아니라 몸통 포인터 끌기다(input/boardController).
-  el.innerHTML = `<div class="${CLS.tooltip}">${placement.pending ? '이름 없는 블록' : escapeHtml(placement.name)} ${cnt}c</div>`
+  el.innerHTML = `<div class="${CLS.tooltip}">${placement.pending ? escapeHtml(str('block.untitled')) : escapeHtml(placement.name)} ${cnt}c</div>`
     + `<div class="${CLS.trimHandle}" title="${str('block.trimStart.title')}"></div>`
     + `<div class="${CLS.label}">${shown} <span style="opacity:.72; font-size:var(--fs-1);">${cnt}c</span></div>`
     + `<div class="${CLS.resizeHandle}" title="${str('block.resize.title')}"></div>`

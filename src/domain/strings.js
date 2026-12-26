@@ -1010,6 +1010,21 @@ export const LABELS = Object.freeze({
   'saved.loadAll': '전체 불러오기',
   'saved.load': '불러오기',
 
+  // ── 블록 팝업 · 블록 이름 · 확인 · 알림 · 판 목록 · 파일 메뉴 · 연습 기록 · 고름 줄 · 표 제목 · 동작 이름 바꾸기 (ui · input 의 작은 자리, RM-84) ──
+  'file.invalidProject': '올바른 프로젝트 파일이 아닙니다.',
+  'file.invalidMoves': '동작 파일을 읽을 수 없습니다.',
+  'file.invalidCategories': '카테고리 파일을 읽을 수 없습니다.',
+  'file.workDoc': '작업 문서',
+  'block.split.at': '몇 번째 카운트에서',
+  'block.copyAfter': '뒤에 복사',
+  'block.split': '여기서 자르기',
+  'block.merge': '옆과 합치기',
+  'toast.close': '닫기',
+  'toast.ok': '확인',
+  'log.rate': '{r}배',
+  'selection.count': '{n}개 고름',
+  'board.title': '8x{rows} 안무 테이블',
+
   // ── 여러 자리가 같이 쓰는 것 ──────────────────────────────────────────────
   'favorite.quickPlace.title': FAVORITE_QUICK,
 });

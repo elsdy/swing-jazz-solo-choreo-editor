@@ -18,6 +18,7 @@
 
 import { SEL } from '../ui/domContract.js';
 import { DEFAULT_HOTKEYS, commandForKey, eventKey } from '../domain/hotkeys.js';
+import { str } from '../domain/strings.js';
 
 /**
  * 커맨드가 실제로 무언가를 바꿨는가. store.NONE 은 얼어붙은 빈 객체다.
@@ -144,22 +145,22 @@ export function bindControls(deps) {
   els.fileLoader.addEventListener('change', (e) => {
     fileIO.readJsonFromInput(e.target,
       (data, file) => apply(commands.loadProjectFromFile({ data, fileName: file.name })),
-      fail('block', '올바른 프로젝트 파일이 아닙니다.'));
+      fail('block', str('file.invalidProject')));
   });
   els.mergeFileLoader.addEventListener('change', (e) => {
     fileIO.readJsonFromInput(e.target,
       (data, file) => apply(commands.mergeProjectFromFile({ data, fileName: file.name })),
-      fail('block', '올바른 프로젝트 파일이 아닙니다.'));
+      fail('block', str('file.invalidProject')));
   });
   els.moveListLoader.addEventListener('change', (e) => {
     fileIO.readJsonFromInput(e.target,
       (data, file) => apply(commands.loadMoveListFromFile({ data, fileName: file.name })),
-      fail('toast', '동작 파일을 읽을 수 없습니다.'));
+      fail('toast', str('file.invalidMoves')));
   });
   els.categoryLoader.addEventListener('change', (e) => {
     fileIO.readJsonFromInput(e.target,
       (data, file) => apply(commands.loadCategoriesFromFile({ data, fileName: file.name })),
-      fail('toast', '카테고리 파일을 읽을 수 없습니다.'));
+      fail('toast', str('file.invalidCategories')));
   });
 
   // ── 안무표 크기 알약 (2367-2370) ───────────────────────────────────────────
